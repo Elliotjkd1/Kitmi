@@ -96,7 +96,8 @@ export interface DesignIntent {
   mode: InventoryMode;
   budget?: number; // USD, customer-facing price limit
   budgetScope?: 'total' | 'additional'; // "under $75" vs "no more than $30 in additional pieces"
-  targetPieces?: number; // e.g. "600 piece" requests
+  targetPieces?: number; // e.g. "600 piece" requests (a guide)
+  maxPieces?: number; // e.g. "no more than 180 pieces" (a hard limit)
   allowColorSubstitution: boolean;
   smoothTops?: boolean; // cap exposed flat tops with tiles (decorative finish)
   partSize?: 'small' | 'mixed'; // small = bricks up to 4 studs long (realistic detail); mixed = any length (fewer pieces)

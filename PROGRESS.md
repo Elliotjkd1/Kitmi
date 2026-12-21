@@ -26,6 +26,13 @@ Session 3: the AI designer replaced the 16 templates and the rule-based parser (
 - Willowbank reference kit copied to `examples/willowbank/` (36 MB, with licences); the zip in the repo root is git-ignored.
 - `qa:browser` now passes `--bypass-lock` so it can run while the founder's own dev server is open.
 
+## Session 5 (2026-12-21): review loop on the alpha branch
+- `main` = commit 35c0687 (pushed). New work goes on `alpha` (local until the founder asks to push).
+- Review loop tooling in `app/review/`: `npm run review:design` (ROUND=n, live designs, separate vitest config so `npm test` never calls the AI), `node review/shoot.mjs docs/review/roundN name answer.json ...` (replay screenshots), `node review/codex-review.mjs N` (Codex gpt-6.2-astra medium, read-only, structured review).
+- Round 1 reviewed (docs/review/round1/review.json) and applied: wheel_pair (4870 + 4624 + 3139), mustSee visibility check, prompt rules, honest piece-target reporting, collapsible chat details. Also hard piece limits (maxPieces) and a new friendly-brick logo.
+- Round 2 stopped: Codex reported the workspace is out of credits. Per the founder: wait for the reset, never buy credits. Resume with ROUND=2 (prompts in review/prompts.json).
+- Round 1 review items not done yet: sourced per-part colour availability (needs real data), roof rise/ridge capping, a per-design "preview build" action.
+
 ## Current application state
 Runs locally with `start.bat` → http://127.0.0.1:5173/. `app/.env.local` sets `KW_AI_PROVIDER=codex` (ChatGPT sign-in via the Codex CLI; works).
 

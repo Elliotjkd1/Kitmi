@@ -37,7 +37,7 @@ const OP_SCHEMA = {
 export const DESIGN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['reply', 'plan', 'title', 'summary', 'mode', 'budget', 'budgetScope', 'targetPieces', 'partSize', 'smoothTops', 'ops'],
+  required: ['reply', 'plan', 'title', 'summary', 'mode', 'budget', 'budgetScope', 'targetPieces', 'maxPieces', 'partSize', 'smoothTops', 'ops'],
   properties: {
     reply: { type: 'string', description: 'Empty when you produced a design. A short question when the request is unclear or not buildable (then ops is empty).' },
     plan: {
@@ -59,7 +59,8 @@ export const DESIGN_SCHEMA = {
     mode: { type: 'string', enum: ['market', 'owned', 'hybrid'] },
     budget: { type: 'number', description: 'USD limit the customer stated; 0 when none.' },
     budgetScope: { type: 'string', enum: ['total', 'additional'] },
-    targetPieces: { type: 'integer', description: 'Piece count the customer asked for; 0 when none.' },
+    targetPieces: { type: 'integer', description: 'Approximate piece count the customer asked for ("a 600 piece house"); 0 when none.' },
+    maxPieces: { type: 'integer', description: 'Hard piece limit ("no more than 180 pieces", "under 200 pieces"); 0 when none. Stay at or under it.' },
     partSize: { type: 'string', enum: ['small', 'mixed'] },
     smoothTops: { type: 'boolean' },
     ops: { type: 'array', items: OP_SCHEMA },
@@ -70,7 +71,7 @@ export interface DesignPlan { definingFeatures: string[]; mustSee: string[]; sca
 
 export interface DesignResponse {
   reply: string; plan: DesignPlan; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
-  targetPieces: number; partSize: 'small' | 'mixed'; smoothTops: boolean; ops: BuildOp[];
+  targetPieces: number; maxPieces: number; partSize: 'small' | 'mixed'; smoothTops: boolean; ops: BuildOp[];
 }
 
 export function buildDesignerPrompt(): string {
@@ -159,7 +160,7 @@ export function buildDesignerMessage(text: string, current: DesignIntent | null,
   if (current) {
     parts.push(`Current design (edit this): ${JSON.stringify({
       title: current.title, mode: current.mode, budget: current.budget ?? 0, budgetScope: current.budgetScope ?? 'total',
-      targetPieces: current.targetPieces ?? 0, partSize: current.partSize ?? 'small', smoothTops: !!current.smoothTops, plan: current.script.plan ?? null, ops: current.script.ops,
+      targetPieces: current.targetPieces ?? 0, maxPieces: current.maxPieces ?? 0, partSize: current.partSize ?? 'small', smoothTops: !!current.smoothTops, plan: current.script.plan ?? null, ops: current.script.ops,
     })}`);
   }
   const inv = stockSummary(stock);
@@ -196,6 +197,7 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
       title: script.title, script, mode, budget,
       budgetScope: r.budgetScope === 'additional' ? 'additional' : 'total',
       targetPieces: n0(r.targetPieces) > 0 ? Math.min(5000, Math.round(n0(r.targetPieces))) : undefined,
+      maxPieces: n0(r.maxPieces) > 0 ? Math.min(5000, Math.round(n0(r.maxPieces))) : undefined,
       partSize: r.partSize === 'mixed' ? 'mixed' : 'small',
       smoothTops: !!r.smoothTops,
       allowColorSubstitution: current?.allowColorSubstitution ?? true,
@@ -225,6 +227,7 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
   if (t && (n < t * 0.75 || n > t * 1.25)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Consolidate hidden courses and repeated area first (keep the labelled focal features)'} to get closer.` });
+  if (r.intent.maxPieces && n > r.intent.maxPieces) out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}. Shrink hidden courses and filler first and keep the must-see features.` });
   for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: `"${f}" is a must-see feature but is hidden from the opening front view (south-east, above), or no op label contains that word. Move it to the south or east face or the top, or open the wall in front of it.` });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;

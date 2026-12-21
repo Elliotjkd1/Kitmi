@@ -43,7 +43,7 @@ it('design round', async () => {
       writeFileSync(`${OUT}${slug(text)}.answer.json`, JSON.stringify(answer, null, 1));
       const ans = answer as { title?: string; summary?: string; plan?: unknown };
       entry = { ...entry, seconds: Math.round((Date.now() - t0) / 1000), revised, title: ans.title, summary: ans.summary, plan: ans.plan, metrics: metrics(r) };
-    } catch (e) { entry.error = String(e).slice(0, 300); if (/limit|quota|429/i.test(String(e))) { index.push(entry); break; } }
+    } catch (e) { entry.error = String(e).slice(0, 300); if (/limit|quota|429|credits/i.test(String(e))) { index.push(entry); break; } }
     index.push(entry);
   }
   writeFileSync(`${OUT}designs.json`, JSON.stringify(index, null, 1));

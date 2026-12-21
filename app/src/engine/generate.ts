@@ -185,6 +185,10 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
   if (pass.build.floating.cells) messages.push(`Removed ${pass.build.floating.cells} cells that would have floated in mid-air (${pass.build.floating.near.join(', ')}).`);
   if (pass.pruned.length) messages.push(`Removed loose parts that could not attach: ${pass.pruned.join('; ')}.`);
   if (pass.build.issues.length) messages.push(`Design script problems: ${pass.build.issues.slice(0, 3).map((i) => `${i.label}: ${i.message}`).join('; ')}.`);
+  if (intent.maxPieces) {
+    const n = pass.bom.reduce((a, l) => a + l.qty, 0);
+    messages.push(n > intent.maxPieces ? `Over the ${intent.maxPieces}-piece limit: ${n} pieces.` : `Within the ${intent.maxPieces}-piece limit: ${n} pieces.`);
+  }
   if (intent.targetPieces) {
     const n = pass.bom.reduce((a, l) => a + l.qty, 0), diff = Math.round(((n - intent.targetPieces) / intent.targetPieces) * 100);
     messages.push(`Piece target ${intent.targetPieces} (a guide, design comes first): built ${n} (${diff >= 0 ? '+' : ''}${diff}%).`);
