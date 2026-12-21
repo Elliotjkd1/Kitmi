@@ -57,6 +57,10 @@ npm run qa:dashboard     # 7 headless checks of the dashboard over file://
 
 The browser QA scripts drive your installed Microsoft Edge or Google Chrome through `playwright-core`; no browser download is needed.
 
+## Smooth tiled tops (optional finish)
+
+Say "give it a smooth tiled finish" (or tick *Smooth tiled tops* under Customize) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.
+
 ## Connect an AI model (optional)
 
 Off by default. When connected, the model only turns your sentence into a structured plan; the same deterministic engine still builds, validates and prices the bricks, and anything outside the catalogue is dropped or clamped (`app/src/engine/aiPlan.ts`). The chat says which interpreter handled each request, and a checkbox under the message box switches back to the rule-based parser. If the AI call fails, the app falls back to the parser and tells you.

@@ -1,7 +1,8 @@
-﻿import type { BomLine, DesignIntent, Inventory, Placement, Subject, SubjectType, ValidationReport } from './types';
+import type { BomLine, DesignIntent, Inventory, Placement, Subject, SubjectType, ValidationReport } from './types';
 import { COLOR_BY_ID, colorDistance, colorName } from './catalog';
 import { VoxelGrid } from './voxel';
 import { plinth } from './primitives';
+import { tileCaps } from './tiles';
 import { RECIPE_BY_TYPE, buildSubject } from './templates';
 import { decompose, repairSeams, type Shortfall, type Stock } from './decompose';
 import { components, connectionGraph, validate } from './validate';
@@ -132,6 +133,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     return { count: det.size, detached: det };
   };
   if (!fast && detached(placements).count > 0) placements = repairSeams(placements, intent.mode, intent.mode === 'market' ? null : stock, detached);
+  if (intent.smoothTops) placements = [...placements, ...tileCaps(placements, intent.mode, intent.mode === 'market' ? null : stock).tiles];
   const steps = assignSteps(placements);
   const validation = validate(placements, intent.mode === 'market' ? null : stock);
   const sv = verifySteps(placements, steps);

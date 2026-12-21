@@ -6,7 +6,7 @@ import { emptyInventory } from './inventory';
 import { RECIPES } from './templates';
 
 const base: AiPlan = {
-  action: 'new', clarification: '', mode: 'market', budget: 75, budgetScope: 'total', allowColorSubstitution: true, unsupported: [], summary: 'A castle.',
+  action: 'new', clarification: '', mode: 'market', budget: 75, budgetScope: 'total', allowColorSubstitution: true, smoothTops: false, unsupported: [], summary: 'A castle.',
   subjects: [{ type: 'castle', scale: 0.75, relation: 'primary', label: 'Medieval castle', text: '', colors: [{ role: 'roof', color: 'Blue' }], params: [{ name: 'towers', value: 2 }], features: [{ name: 'drawbridge', enabled: true }] }],
 };
 

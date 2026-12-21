@@ -45,10 +45,11 @@ function geometryFor(p: Placement): THREE.BufferGeometry {
     return merged;
   }
   const round = def?.kind === 'round';
-  const body = round ? new THREE.CylinderGeometry(0.48, 0.48, H - GAP, 20) : new THREE.BoxGeometry(p.w - GAP, H - GAP, p.d - GAP);
-  body.translate(p.w / 2, (H - GAP) / 2, p.d / 2);
+  const bh = def?.kind === 'tile' ? H / 3 - GAP : H - GAP; // tiles are a third of a brick tall
+  const body = round ? new THREE.CylinderGeometry(0.48, 0.48, bh, 20) : new THREE.BoxGeometry(p.w - GAP, bh, p.d - GAP);
+  body.translate(p.w / 2, bh / 2, p.d / 2);
   parts.push(body.toNonIndexed());
-  for (const [x, z] of studCells({ ...p, x: 0, z: 0 })) parts.push(studAt(x + 0.5, z + 0.5, H - GAP).toNonIndexed());
+  for (const [x, z] of studCells({ ...p, x: 0, z: 0 })) parts.push(studAt(x + 0.5, z + 0.5, bh).toNonIndexed());
   const merged = mergeGeometries(parts.map((g) => { g.deleteAttribute('uv'); return g; }))!;
   geoCache.set(key, merged);
   return merged;

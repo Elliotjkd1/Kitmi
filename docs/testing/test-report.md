@@ -1,14 +1,15 @@
 # Test report
 
-Run date: 2026-12-20 · Windows 11, Node 24.15, headless Microsoft Edge via playwright-core.
+Run date: 2026-12-20; re-run 2026-12-21 after the AI interpreter and smooth-tiles work · Windows 11, Node 24.15, headless Microsoft Edge via playwright-core.
 
 ## Summary
 | Suite | Command (in `app/`) | Result |
 |---|---|---|
-| Engine unit tests | `npm test` | **38 / 38 pass** (~5 s) |
+| Engine unit tests | `npm test` | **61 / 61 pass** (~6 s): 38 original + 5 AI-plan contract + 18 smooth-tiles |
 | Type-check + production build | `npm run build` | **Pass** (bundle ~945 kB, mostly three.js) |
-| Lint | `npm run lint` | **0 errors**, 26 advisory warnings (16 stylistic `no-this-alias` in recipes; React hook hints) |
-| Browser walkthrough | `npm run dev` + `npm run qa:browser` | **17 / 17 pass**, no console errors |
+| Lint | `npm run lint` | **0 errors**, 25 advisory warnings (16 stylistic `no-this-alias` in recipes; React hook hints) |
+| Browser walkthrough | `npm run dev` + `npm run qa:browser` | **19 / 19 pass**, no console errors (adds tiles on/off) |
+| AI interpreter wiring | `npm run mock:model` + dev server with `KW_AI_PROVIDER=ollama`, `OLLAMA_URL=http://127.0.0.1:11999` + `npm run qa:ai` | **6 / 6 pass** against a mock model; proxy rejects cross-origin POSTs (403). **No real model was called** (no Ollama install or Anthropic account was available), so real interpretation quality is untested. |
 | Dashboard over file:// | `npm run qa:dashboard` | **7 / 7 pass**, no external resources, no console errors |
 
 Screenshots: `docs/testing/screenshots/` (01–14 app, 20–26 dashboard).

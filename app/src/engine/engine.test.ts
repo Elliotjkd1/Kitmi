@@ -118,6 +118,38 @@ describe('every recipe generates a valid, connected model', () => {
   }
 });
 
+describe('smooth tiled tops', () => {
+  for (const r of RECIPES) {
+    it(`${r.type} stays valid with tiles`, () => {
+      const intent: DesignIntent = { subjects: [{ id: 'x', type: r.type, scale: 1, colors: {}, params: {}, features: {}, label: r.label, text: 'AB' }], mode: 'market', allowColorSubstitution: true, hollow: true, unsupported: [], notes: [], smoothTops: true };
+      const res = generateDesign(intent, emptyInventory(), cfg);
+      const plain = generateDesign({ ...intent, smoothTops: false }, emptyInventory(), cfg);
+      const tiles = res.placements.filter((p) => p.feature.endsWith('-tile'));
+      expect(res.placements.length).toBe(plain.placements.length + tiles.length);
+      expect(res.validation.floatingCount).toBe(0);
+      expect(res.validation.connected).toBe(true);
+      assertConsistent(res.placements, res as ReturnType<typeof gen>);
+      // nothing rests on a tile, and no tile covers a display base
+      for (const t of tiles) {
+        expect(res.placements.some((p) => p.y === t.y + 1 && p.x <= t.x && t.x < p.x + p.w && p.z <= t.z && t.z < p.z + p.d)).toBe(false);
+        expect(t.feature).not.toMatch(/base-tile$|stand-tile$/);
+      }
+    });
+  }
+  it('parser understands smooth finish requests and edits', () => {
+    const o = parseNew('a small red house with a smooth tiled finish');
+    expect(o.intent!.smoothTops).toBe(true);
+    const off = interpret('show the studs again', o.intent);
+    expect(off.intent!.smoothTops).toBe(false);
+    expect(interpret('make the tops smooth finish', off.intent).intent!.smoothTops).toBe(true);
+  });
+  it('owned mode only uses tiles the customer owns', () => {
+    const o = parseNew('a house using only my bricks with a smooth finish');
+    const res = generateDesign(o.intent!, invWith('SAMPLE-STARTER'), cfg);
+    expect(res.placements.filter((p) => p.feature.endsWith('-tile') && p.source !== 'owned')).toHaveLength(0);
+  });
+});
+
 describe('generation scenarios', () => {
   it('A: castle under $75 produces a priced, consistent model', () => {
     const r = gen('Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75.');

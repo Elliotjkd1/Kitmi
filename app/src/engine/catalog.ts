@@ -21,6 +21,13 @@ export const PARTS: PartDef[] = [
   { id: '3040', name: 'Slope 45° 2 x 1', kind: 'slope', w: 1, d: 2, h: 1, basePrice: 0.08 },
   { id: '3039', name: 'Slope 45° 2 x 2', kind: 'slope', w: 2, d: 2, h: 1, basePrice: 0.11 },
   { id: '3062b', name: 'Brick Round 1 x 1', kind: 'round', w: 1, d: 1, h: 1, basePrice: 0.07 },
+  // tiles: 1/3 brick height, smooth top (used by the optional "smooth tops" finish)
+  { id: '3070b', name: 'Tile 1 x 1', kind: 'tile', w: 1, d: 1, h: 1, basePrice: 0.06 },
+  { id: '3069b', name: 'Tile 1 x 2', kind: 'tile', w: 2, d: 1, h: 1, basePrice: 0.07 },
+  { id: '63864', name: 'Tile 1 x 3', kind: 'tile', w: 3, d: 1, h: 1, basePrice: 0.10 },
+  { id: '2431', name: 'Tile 1 x 4', kind: 'tile', w: 4, d: 1, h: 1, basePrice: 0.12 },
+  { id: '3068b', name: 'Tile 2 x 2', kind: 'tile', w: 2, d: 2, h: 1, basePrice: 0.11 },
+  { id: '87079', name: 'Tile 2 x 4', kind: 'tile', w: 4, d: 2, h: 1, basePrice: 0.25 },
 ];
 
 export const PART_BY_ID: Record<PartId, PartDef> = Object.fromEntries(PARTS.map((p) => [p.id, p]));
@@ -81,6 +88,7 @@ const AVAILABILITY: Record<PartId, number[]> = {
   '3005': [...COMMON, 47], '3004': [...COMMON, 47], '3622': COMMON, '3010': COMMON, '3009': LIMITED, '3008': LIMITED,
   '3003': COMMON, '3002': COMMON, '3001': COMMON, '2456': LIMITED, '3007': LIMITED,
   '3040': COMMON, '3039': COMMON, '3062b': [...COMMON, 47],
+  '3070b': [...COMMON, 47], '3069b': COMMON, '63864': LIMITED, '2431': COMMON, '3068b': COMMON, '87079': LIMITED,
 };
 
 export const isAvailable = (part: PartId, color: ColorId) => AVAILABILITY[part]?.includes(color) ?? false;

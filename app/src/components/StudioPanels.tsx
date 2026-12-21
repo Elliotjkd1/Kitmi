@@ -14,7 +14,8 @@ export function MiniBrick({ part, color }: { part: string; color: number }) {
   const def = PART_BY_ID[part];
   const w = def ? Math.min(40, 8 + Math.max(def.w, def.d) * 4) : 20;
   const slope = def?.kind === 'slope';
-  return <span className="mini-brick" title={`${partName(part)} — ${colorName(color)}`} style={{ width: w, background: colorHex(color), clipPath: slope ? 'polygon(0 0, 45% 0, 100% 100%, 0 100%)' : undefined }} />;
+  const tile = def?.kind === 'tile';
+  return <span className="mini-brick" title={`${partName(part)} — ${colorName(color)}`} style={{ width: w, background: colorHex(color), clipPath: slope ? 'polygon(0 0, 45% 0, 100% 100%, 0 100%)' : tile ? 'inset(62% 0 0 0)' : undefined }} />;
 }
 
 const MODE_LABEL: Record<InventoryMode, string> = { market: 'Complete kit', hybrid: 'My bricks + missing', owned: 'Only my bricks' };
@@ -266,6 +267,7 @@ export function CustomizePanel({ intent, onChange }: { intent: DesignIntent; onC
         <label className="field">Budget (USD, blank = none)
           <input className="input" type="number" min={1} defaultValue={intent.budget ?? ''} onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : undefined; if (v !== intent.budget) onChange({ ...intent, budget: v && v > 0 ? v : undefined }, v ? `Budget set to $${v}.` : 'Budget removed.'); }} />
         </label>
+        <label className="toggle"><input type="checkbox" checked={!!intent.smoothTops} onChange={() => onChange({ ...intent, smoothTops: !intent.smoothTops }, `Smooth tiled tops ${intent.smoothTops ? 'removed' : 'added'}.`)} />Smooth tiled tops (caps exposed studs with flat tiles; more pieces)</label>
         <label className="toggle"><input type="checkbox" checked={intent.allowColorSubstitution} onChange={() => onChange({ ...intent, allowColorSubstitution: !intent.allowColorSubstitution }, `Colour substitutions ${intent.allowColorSubstitution ? 'disabled' : 'allowed'}.`)} />Allow colour substitutions from my bricks (always listed)</label>
         <label className="field">Material / supplier profile (pricing)
           <select className="select" value={state.pricing.supplier} onChange={(e) => dispatch({ type: 'setPricing', pricing: { ...state.pricing, supplier: e.target.value as keyof typeof SUPPLIERS } })}>

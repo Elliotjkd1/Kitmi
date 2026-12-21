@@ -49,6 +49,14 @@ try {
   await shot('03-scenario-b-modified');
   check('Scenario B: modification changes piece count', bPieces !== aPieces && bPieces > 0, `${aPieces} → ${bPieces}`);
 
+  // smooth tiled tops on, then off again (later checks expect the plain model)
+  await send('Give it a smooth tiled finish');
+  const tPieces = Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]);
+  await shot('03b-smooth-tiles');
+  check('Smooth tiled tops add tile pieces', tPieces > bPieces, `${bPieces} → ${tPieces}`);
+  await send('Show the studs again');
+  check('Tiles removed on request', Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]) === bPieces);
+
   // parts tab + instructions
   await page.click('.tab:has-text("Parts")');
   await page.waitForTimeout(300);

@@ -142,13 +142,6 @@ export default function Studio() {
     }
   }, [curIntent, currentProj, result, state.inventory, state.pricing, dispatch, commit, aiOn, ai]);
 
-  // prompt handed over from the landing page
-  useEffect(() => {
-    if (!aiChecked) return; // wait until we know whether an AI interpreter is connected
-    const p = sessionStorage.getItem(PENDING_PROMPT_KEY);
-    if (p) { sessionStorage.removeItem(PENDING_PROMPT_KEY); dispatch({ type: 'open', id: null }); setTimeout(() => sendNew(p), 0); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiChecked]);
   const sendNew = (p: string) => {
     if (aiOn) { dispatch({ type: 'open', id: null }); void send(p, true); return; }
     const out = interpret(p, null);
@@ -156,6 +149,13 @@ export default function Studio() {
     else if (out.action === 'autoOwned') { dispatch({ type: 'open', id: null }); void send(p, true); }
     else dispatch({ type: 'newProject', project: { id: uid('p'), name: 'New design', created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', p), msg('assistant', out.clarification ?? 'Could you rephrase that?', { tone: 'warn' })] } });
   };
+  // prompt handed over from the landing page
+  useEffect(() => {
+    if (!aiChecked) return; // wait until we know whether an AI interpreter is connected
+    const p = sessionStorage.getItem(PENDING_PROMPT_KEY);
+    if (p) { sessionStorage.removeItem(PENDING_PROMPT_KEY); dispatch({ type: 'open', id: null }); setTimeout(() => sendNew(p), 0); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiChecked]);
 
   const sel = result?.placements.find((p) => p.uid === selected);
   const totalSteps = result?.steps.length ?? 0;

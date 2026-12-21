@@ -33,6 +33,7 @@ export interface AiPlan {
   budget: number; // 0 = no budget
   budgetScope: 'total' | 'additional';
   allowColorSubstitution: boolean;
+  smoothTops: boolean;
   unsupported: string[];
   summary: string;
 }
@@ -43,7 +44,7 @@ const SUBJECT_TYPES = RECIPES.map((r) => r.type);
 export const AI_PLAN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['action', 'clarification', 'subjects', 'mode', 'budget', 'budgetScope', 'allowColorSubstitution', 'unsupported', 'summary'],
+  required: ['action', 'clarification', 'subjects', 'mode', 'budget', 'budgetScope', 'allowColorSubstitution', 'smoothTops', 'unsupported', 'summary'],
   properties: {
     action: { type: 'string', enum: ['new', 'edit', 'clarify', 'build_from_owned', 'show_missing', 'show_parts', 'show_instructions'] },
     clarification: { type: 'string' },
@@ -69,6 +70,7 @@ export const AI_PLAN_SCHEMA = {
     budget: { type: 'number' },
     budgetScope: { type: 'string', enum: ['total', 'additional'] },
     allowColorSubstitution: { type: 'boolean' },
+    smoothTops: { type: 'boolean' },
     unsupported: { type: 'array', items: { type: 'string' } },
     summary: { type: 'string' },
   },
@@ -95,6 +97,7 @@ export function buildSystemPrompt(): string {
     '- mode: "market" = complete kit (default), "owned" = only bricks the user owns, "hybrid" = their bricks first, buy the rest.',
     '- budget in US dollars, 0 if none. budgetScope "additional" when the limit is on extra pieces to buy, else "total".',
     '- allowColorSubstitution true unless the user insists on exact colours.',
+    '- smoothTops true when the user wants a smooth, tiled or studless finish on top surfaces (adds pieces); false otherwise. On edits keep the current value unless asked.',
     '- unsupported: things the user asked for that the catalogue cannot represent (e.g. dragon, minifigure, moat). Never approximate them with a different subject without saying so in summary.',
     '- Never reproduce trademarked characters, logos or licensed designs; build a generic original instead and say so in summary.',
     '- summary: one or two plain sentences describing what you understood or changed.',
@@ -118,7 +121,7 @@ export function intentToPlanSubjects(intent: DesignIntent): AiSubject[] {
 
 export function buildUserMessage(text: string, current: DesignIntent | null): string {
   if (!current) return `Request: ${text}`;
-  const cur = { subjects: intentToPlanSubjects(current), mode: current.mode, budget: current.budget ?? 0, budgetScope: current.budgetScope ?? 'total', allowColorSubstitution: current.allowColorSubstitution };
+  const cur = { subjects: intentToPlanSubjects(current), mode: current.mode, budget: current.budget ?? 0, budgetScope: current.budgetScope ?? 'total', allowColorSubstitution: current.allowColorSubstitution, smoothTops: !!current.smoothTops };
   return `Current design (JSON):\n${JSON.stringify(cur)}\n\nRequest: ${text}`;
 }
 
@@ -144,6 +147,7 @@ export function planToOutcome(raw: unknown, current: DesignIntent | null, source
   intent.hollow = current?.hollow ?? true;
   intent.mode = (['market', 'owned', 'hybrid'] as const).includes(plan.mode as never) ? plan.mode! : 'market';
   intent.allowColorSubstitution = plan.allowColorSubstitution !== false;
+  if (plan.smoothTops === true) intent.smoothTops = true;
   const budget = Number(plan.budget);
   if (Number.isFinite(budget) && budget > 0) { intent.budget = Math.round(budget * 100) / 100; intent.budgetScope = plan.budgetScope === 'additional' ? 'additional' : 'total'; }
   intent.unsupported = Array.isArray(plan.unsupported) ? plan.unsupported.map(str).filter(Boolean).slice(0, 8) : [];

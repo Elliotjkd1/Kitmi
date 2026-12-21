@@ -15,6 +15,7 @@ export function footprint(p: Placement): [number, number][] {
 /** Cells on top of a brick that carry studs (a slope's sloped half has none). */
 export function studCells(p: Placement): [number, number][] {
   const fp = footprint(p);
+  if (PART_BY_ID[p.part]?.kind === 'tile') return []; // tiles are smooth on top
   if (PART_BY_ID[p.part]?.kind !== 'slope' || !p.facing) return fp;
   const [fx, fz] = FACING_VEC[p.facing];
   const set = new Set(fp.map(([x, z]) => `${x},${z}`));

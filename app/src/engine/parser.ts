@@ -25,6 +25,8 @@ const UNSUPPORTED = ['dragon', 'horse', 'unicorn', 'person', 'people', 'man', 'w
   'flowers', 'train', 'helicopter', 'dinosaur', 't-rex', 'shark', 'fish', 'moat', 'flag', 'river', 'statue', 'logo', 'portrait', 'photo', 'face',
   'mountain', 'volcano', 'motorcycle', 'bike', 'bicycle', 'skyscraper', 'eiffel', 'airport', 'garden', 'pool', 'lake', 'waterfall', 'cloud', 'moon', 'planet'];
 
+const SMOOTH_CUE = /\b(tiled|tiles|studless|smooth (tops?|finish|surfaces?|look)|finished (look|tops?)|hide (the )?studs|no studs)\b/;
+
 export const TRADEMARK_HINTS = ['star wars', 'millennium falcon', 'hogwarts', 'harry potter', 'marvel', 'batman', 'spider-man', 'spiderman', 'mario', 'pokemon',
   'pikachu', 'disney', 'mickey', 'minecraft', 'ferrari', 'lamborghini', 'porsche', 'nike', 'coca-cola', 'tardis', 'enterprise'];
 
@@ -233,6 +235,7 @@ export function parseNew(raw: string): ParseOutcome {
 
   const prim = intent.subjects[0];
   changes.push(`Understood: ${describeSubject(prim)}${intent.subjects.length > 1 ? `, plus ${intent.subjects.slice(1).map((s) => `${describeSubject(s)} (${s.relation === 'on' ? 'on top' : s.relation})`).join(', ')}` : ''}.`);
+  if (SMOOTH_CUE.test(t)) { intent.smoothTops = true; changes.push('Smooth tiled tops: exposed studs capped with flat tiles.'); }
   if (intent.budget) changes.push(`Budget: $${intent.budget}${intent.budgetScope === 'additional' ? ' of additional pieces' : ' total'}.`);
   if (intent.mode !== 'market') changes.push(intent.mode === 'owned' ? 'Mode: build only with bricks you own.' : 'Mode: use your bricks first, buy the rest.');
   if (intent.unsupported.length) changes.push(`Not supported yet: ${intent.unsupported.join(', ')} — left out of the model rather than faked.`);
@@ -298,6 +301,8 @@ export function applyEdit(raw: string, current: DesignIntent, ctx: { lastPrice?:
   // ---- mode
   const mode = parseMode(t);
   if (mode && mode !== intent.mode) { intent.mode = mode; changes.push(mode === 'owned' ? 'Now building only with bricks you own.' : mode === 'hybrid' ? 'Now using your bricks first and buying the rest.' : 'Now pricing every piece as a new purchase.'); }
+  if (/\b(no|remove|without|drop)\b[^.]*\b(tiles?|smooth tops?|smooth finish)\b|\b(show|keep|with) (the )?studs\b/.test(t)) { if (intent.smoothTops) { intent.smoothTops = false; changes.push('Smooth tiled tops removed (studs showing).'); } }
+  else if (SMOOTH_CUE.test(t)) { if (!intent.smoothTops) { intent.smoothTops = true; changes.push('Added smooth tiled tops: exposed studs are capped with flat tiles (adds pieces).'); } }
   if (/\b(don't|do not|no)\b[^.]*\b(substitut|change (the )?colou?rs?|swap colou?rs?)/.test(t)) { intent.allowColorSubstitution = false; changes.push('Colour substitutions disabled.'); }
   else if (/\b(allow|ok|okay|fine)\b[^.]*\b(substitut|other colou?rs?|different colou?rs?)/.test(t)) { intent.allowColorSubstitution = true; changes.push('Colour substitutions allowed (always listed).'); }
 

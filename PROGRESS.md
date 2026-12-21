@@ -1,6 +1,6 @@
-﻿# PROGRESS: authoritative recovery checkpoint
+# PROGRESS: authoritative recovery checkpoint
 
-**Last updated:** 2026-12-20 (session 1, end)
+**Last updated:** 2026-12-21 (session 2)
 
 ## Current phase
 **All phases complete (0–6).** FINAL_REPORT.md says `Status: COMPLETE`. The project is in handoff; further work comes from BACKLOG.md when the founder asks.
@@ -14,11 +14,15 @@
 - Phase 5: `business-dashboard/index.html` (single file, file://-safe, interactive 12-month model, sensitivity, scenarios).
 - Phase 6: docs, senior review fixes, test report, FINAL_REPORT.
 
+## Session 2 (2026-12-21)
+- Optional AI interpreter (D13): local proxy `app/server/aiProxy.ts`, Claude or open-source Ollama model, plan validated by `src/engine/aiPlan.ts`, UI label + toggle, fallback to the parser. Verified with a mock model only.
+- Smooth tiled tops (part of B2): 6 tile parts, `src/engine/tiles.ts`, opt-in via chat ("smooth tiled finish"), Customize toggle, or the AI plan.
+
 ## Current application state
 Runs locally with `start.bat`, or `cd app; npm run dev` → http://127.0.0.1:5173/. All acceptance scenarios A–H pass.
 
 ## Last successful commands (in `app/`)
-`npm test` (38/38) · `npm run build` (pass) · `npm run lint` (0 errors, 26 advisory warnings) · `npm run qa:browser` with the dev server running (17/17) · `npm run qa:dashboard` (7/7).
+`npm test` (61/61) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (19/19) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
 
 ## Tests completed
 See `docs/testing/test-report.md` (unit, build, lint, headless browser, dashboard; 7 bugs found and fixed).
@@ -40,4 +44,4 @@ BACKLOG.md P1: plates and baseplate (B2), physical build tests (B3), trademark s
 Installed; not used (the founder asked to minimize delegation).
 
 ## Exact next action
-None required. If resumed: ask the founder which BACKLOG item to take next (suggest B2, plates and baseplate).
+Founder: connect a model (README, "Connect an AI model") and try real requests. Next engineering candidate: plates (1/3-height layers) for finer detail, the rest of B2.

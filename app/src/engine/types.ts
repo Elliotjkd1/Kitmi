@@ -9,7 +9,7 @@ export type Facing = 'N' | 'S' | 'E' | 'W'; // N = -z, S = +z, E = +x, W = -x
 export interface PartDef {
   id: PartId;
   name: string;
-  kind: 'brick' | 'slope' | 'round';
+  kind: 'brick' | 'slope' | 'round' | 'tile';
   w: number; // studs along x (default orientation)
   d: number; // studs along z
   h: number; // layers (always 1 in this prototype)
@@ -82,6 +82,7 @@ export interface DesignIntent {
   budgetScope?: 'total' | 'additional'; // "under $75" vs "no more than $30 in additional pieces"
   allowColorSubstitution: boolean;
   hollow: boolean;
+  smoothTops?: boolean; // cap exposed flat tops with tiles (decorative finish)
   unsupported: string[]; // requested things the engine could not represent
   notes: string[];
 }
