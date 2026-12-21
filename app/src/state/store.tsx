@@ -1,0 +1,80 @@
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import type { DesignIntent, Inventory } from '../engine/types';
+import { emptyInventory } from '../engine/inventory';
+import { DEFAULT_PRICING, type PricingConfig } from '../engine/pricing';
+
+export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; bullets?: string[]; tone?: 'info' | 'warn' | 'error'; at: number }
+export interface Version { id: string; at: number; intent: DesignIntent; summary: string; price?: number; pieces?: number }
+export interface Project { id: string; name: string; created: number; updated: number; versions: Version[]; chat: ChatMessage[] }
+export interface SimOrder { id: string; at: number; projectId: string; product: string; total: number; pieces: number }
+
+export interface AppState {
+  inventory: Inventory;
+  projects: Project[];
+  currentId: string | null;
+  pricing: PricingConfig;
+  orders: SimOrder[];
+}
+
+type Action =
+  | { type: 'setInventory'; inventory: Inventory }
+  | { type: 'newProject'; project: Project }
+  | { type: 'updateProject'; id: string; patch: Partial<Project> }
+  | { type: 'addVersion'; id: string; version: Version; chat?: ChatMessage[] }
+  | { type: 'appendChat'; id: string; messages: ChatMessage[] }
+  | { type: 'open'; id: string | null }
+  | { type: 'deleteProject'; id: string }
+  | { type: 'setPricing'; pricing: PricingConfig }
+  | { type: 'addOrder'; order: SimOrder }
+  | { type: 'reset' };
+
+const KEY = 'kitwright:v1';
+
+const initial = (): AppState => ({ inventory: emptyInventory(), projects: [], currentId: null, pricing: DEFAULT_PRICING, orders: [] });
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return initial();
+    const s = JSON.parse(raw) as AppState;
+    return { ...initial(), ...s, pricing: { ...DEFAULT_PRICING, ...s.pricing } };
+  } catch { return initial(); }
+}
+
+function reducer(s: AppState, a: Action): AppState {
+  switch (a.type) {
+    case 'setInventory': return { ...s, inventory: a.inventory };
+    case 'newProject': return { ...s, projects: [a.project, ...s.projects], currentId: a.project.id };
+    case 'updateProject': return { ...s, projects: s.projects.map((p) => (p.id === a.id ? { ...p, ...a.patch, updated: Date.now() } : p)) };
+    case 'addVersion': return { ...s, projects: s.projects.map((p) => (p.id === a.id ? { ...p, versions: [...p.versions, a.version].slice(-40), chat: a.chat ? [...p.chat, ...a.chat] : p.chat, updated: Date.now() } : p)) };
+    case 'appendChat': return { ...s, projects: s.projects.map((p) => (p.id === a.id ? { ...p, chat: [...p.chat, ...a.messages].slice(-200), updated: Date.now() } : p)) };
+    case 'open': return { ...s, currentId: a.id };
+    case 'deleteProject': return { ...s, projects: s.projects.filter((p) => p.id !== a.id), currentId: s.currentId === a.id ? null : s.currentId };
+    case 'setPricing': return { ...s, pricing: a.pricing };
+    case 'addOrder': return { ...s, orders: [a.order, ...s.orders] };
+    case 'reset': return initial();
+  }
+}
+
+const Ctx = createContext<{ state: AppState; dispatch: (a: Action) => void } | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, load);
+  useEffect(() => {
+    const t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota: ignore */ } }, 150);
+    return () => clearTimeout(t);
+  }, [state]);
+  const value = useMemo(() => ({ state, dispatch }), [state]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useStore() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('StoreProvider missing');
+  return v;
+}
+
+export const uid = (p = 'id') => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+export function currentProject(s: AppState) { return s.projects.find((p) => p.id === s.currentId) ?? null; }
+export function latestIntent(p: Project | null) { return p?.versions[p.versions.length - 1]?.intent ?? null; }

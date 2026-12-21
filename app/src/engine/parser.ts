@@ -73,11 +73,6 @@ function findSubjects(t: string): { type: SubjectType; start: number; end: numbe
   return hits.sort((a, b) => a.start - b.start);
 }
 
-function colorAt(t: string, pos: number): { color: ColorId; len: number } | null {
-  for (const [w, c] of COLOR_WORDS) if (t.startsWith(w, pos) && !/[a-z]/.test(t[pos + w.length] ?? '')) return { color: c, len: w.length };
-  return null;
-}
-
 /** "blue roofs", "roofs in blue", "roof to red", "red hat" -> role colours within a text window. */
 function roleColors(win: string, recipe: Recipe): { role: string; color: ColorId; enables?: string }[] {
   const out: { role: string; color: ColorId; enables?: string }[] = [];
@@ -205,11 +200,20 @@ export function parseNew(raw: string): ParseOutcome {
     return { intent: null, changes: [], clarification: `I couldn't find something I know how to build in that request.${intent.unsupported.length ? ` (I can't build ${intent.unsupported.join(', ')} yet.)` : ''} ${tips}`, isNew: true };
   }
 
+  // each subject's noun phrase starts after the last connector ("with", "and", "next to"...) before its noun,
+  // so "a green turtle with a tiny red house" gives "tiny red" to the house, not the turtle
+  const CONNECTOR = /\b(with|and|plus|beside|next to|near|behind|in front of|on|carrying|wearing|riding)\b|,/g;
+  const bounds = hits.map((h, i) => {
+    if (i === 0) return 0;
+    const seg = t.slice(hits[i - 1].end, h.start);
+    let last = -1, m: RegExpExecArray | null;
+    CONNECTOR.lastIndex = 0;
+    while ((m = CONNECTOR.exec(seg))) last = m.index + m[0].length;
+    return hits[i - 1].end + Math.max(0, last);
+  });
   hits.forEach((h, i) => {
-    const prevEnd = i === 0 ? 0 : hits[i - 1].end;
-    const nextStart = i + 1 < hits.length ? hits[i + 1].start : t.length;
-    // window: text after previous subject up to the next subject (modifiers precede and follow nouns)
-    const win = t.slice(prevEnd, nextStart);
+    const nextStart = i + 1 < hits.length ? bounds[i + 1] : t.length;
+    const win = t.slice(bounds[i], nextStart);
     const s = makeSubject(h.type, win);
     if (h.type === 'sign' && !s.text) s.text = parseText(raw) ?? 'HI';
     if (h.type === 'car' && /sports|race/.test(h.word + win)) { s.label = 'Sports car'; if (!('spoiler' in s.features) && /sports|race/.test(win)) s.features.spoiler = true; }

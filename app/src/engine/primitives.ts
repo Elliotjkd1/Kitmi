@@ -47,7 +47,7 @@ export function cylinder(g: VoxelGrid, cx: number, y0: number, cz: number, r: nu
     }
 }
 
-/** Integer disc offsets centred on (0,0) â€” r is in studs; r=1.5 gives a 3x3 plus shape etc. */
+/** Integer disc offsets centred on (0,0) — r is in studs; r=1.5 gives a 3x3 plus shape etc. */
 export function disc(r: number): [number, number][] {
   const out: [number, number][] = [];
   const R = Math.ceil(r);
@@ -81,7 +81,7 @@ function outwardFacing(set: Set<string>, x: number, z: number, preferAxis: 'x' |
 
 /**
  * Stepped roof over a footprint: each layer shrinks by one stud; perimeter cells become
- * slope cells facing outward (decomposed later into real 45Â° slope parts).
+ * slope cells facing outward (decomposed later into real 45° slope parts).
  * style 'hip' shrinks on all sides, 'gable' only along z (ridge runs along x), 'cone' for round footprints.
  */
 export function roof(g: VoxelGrid, footprint: [number, number][], y0: number, color: ColorId, feature: string,

@@ -207,8 +207,8 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
       status = 'infeasible';
       const hybrid = { ...original, mode: 'hybrid' as const };
       pass = buildPass(hybrid, stock, cfg);
-      messages.push(`This can't be built from your bricks alone, even at the smallest size I tried. Shown below as your bricks plus ${pass.quotes.missing.pieces} pieces to buy (â‰ˆ$${pass.quotes.missing.partsCost.toFixed(2)} in parts).`);
-      alternatives.push({ label: 'Buy only the missing pieces', detail: `Switch to hybrid mode: ${pass.quotes.missing.pieces} pieces, missing-parts order â‰ˆ $${pass.quotes.missing.price.toFixed(2)}.`, intent: hybrid });
+      messages.push(`This can't be built from your bricks alone, even at the smallest size I tried. Shown below as your bricks plus ${pass.quotes.missing.pieces} pieces to buy (≈$${pass.quotes.missing.partsCost.toFixed(2)} in parts).`);
+      alternatives.push({ label: 'Buy only the missing pieces', detail: `Switch to hybrid mode: ${pass.quotes.missing.pieces} pieces, missing-parts order ≈ $${pass.quotes.missing.price.toFixed(2)}.`, intent: hybrid });
       const auto = autoOwned(inventory, cfg, 2);
       for (const a of auto) alternatives.push({ label: `Fits your bricks: ${describeSubject(a.intent.subjects[0])}`, detail: `${a.placements.length} pieces, $0 additional.`, intent: a.intent });
       return finish(hybrid, pass, status, messages, alternatives);
@@ -235,8 +235,8 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
       messages.push(`To meet your $${intent.budget} budget (was $${startPrice.toFixed(2)}), I ${steps.join(', then ')}. Features you asked for were kept.`);
     } else {
       status = 'infeasible';
-      messages.push(`I couldn't get this under $${intent.budget}: the lowest I reached was $${endPrice.toFixed(2)} after I ${steps.join(', ') || 'tried every reduction'}. Fixed costs (packing, labour, shipping, payment fees â‰ˆ $${(pass.quotes.kit.packaging + pass.quotes.kit.labor + pass.quotes.kit.shipping + pass.quotes.kit.cac).toFixed(2)}) dominate small kits.`);
-      alternatives.push({ label: 'Digital instructions only', detail: `$${pass.quotes.digital.price.toFixed(2)} â€” build it with your own bricks or buy parts yourself.` });
+      messages.push(`I couldn't get this under $${intent.budget}: the lowest I reached was $${endPrice.toFixed(2)} after I ${steps.join(', ') || 'tried every reduction'}. Fixed costs (packing, labour, shipping, payment fees ≈ $${(pass.quotes.kit.packaging + pass.quotes.kit.labor + pass.quotes.kit.shipping + pass.quotes.kit.cac).toFixed(2)}) dominate small kits.`);
+      alternatives.push({ label: 'Digital instructions only', detail: `$${pass.quotes.digital.price.toFixed(2)} — build it with your own bricks or buy parts yourself.` });
       if (haveInventory && intent.mode === 'market') alternatives.push({ label: 'Use the bricks you own', detail: 'Hybrid mode only charges for pieces you are missing.', intent: { ...intent, mode: 'hybrid' } });
       alternatives.push({ label: `Raise the budget to $${Math.ceil(endPrice)}`, detail: 'Keeps the reduced design shown.', intent: { ...intent, budget: Math.ceil(endPrice) } });
     }
@@ -250,7 +250,7 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     if (!shortCells(p)) alternatives.push({ label: 'Zero-purchase version', detail: `At ${Math.round(ownedTry.subjects[0].scale * 100)}% scale this builds entirely from your bricks (${p.placements.length} pieces).`, intent: ownedTry });
   }
 
-  if (pass.substitutions.length) messages.push(`Colour substitutions (from your inventory): ${pass.substitutions.map((s) => `${s.count}Ã— ${colorName(s.from)} â†’ ${colorName(s.to)}`).join('; ')}.`);
+  if (pass.substitutions.length) messages.push(`Colour substitutions (from your inventory): ${pass.substitutions.map((s) => `${s.count}× ${colorName(s.from)} → ${colorName(s.to)}`).join('; ')}.`);
   if (intent.unsupported.length) messages.push(`Not included (not supported yet): ${intent.unsupported.join(', ')}.`);
   messages.push(...intent.notes.filter((n) => n !== 'economy'));
   return finish(intent, pass, status, messages, alternatives);

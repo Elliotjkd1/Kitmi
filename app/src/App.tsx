@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react';
+import { StoreProvider } from './state/store';
+import Landing from './pages/Landing';
+import Studio from './pages/Studio';
+import InventoryPage from './pages/InventoryPage';
+import ProjectsPage from './pages/ProjectsPage';
+import AboutPage from './pages/AboutPage';
 
-function App() {
-  const [count, setCount] = useState(0)
+export const BRAND = 'Kitwright';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function useHashRoute() {
+  const get = () => (window.location.hash.replace(/^#\/?/, '').split('?')[0] || '');
+  const [route, setRoute] = useState(get);
+  useEffect(() => {
+    const on = () => { setRoute(get()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
 }
 
-export default App
+export function go(path: string) { window.location.hash = `#/${path}`; }
+
+export function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden>
+      <i style={{ background: 'var(--red)' }} /><i style={{ background: 'var(--yellow)' }} />
+      <i style={{ background: 'var(--blue)' }} /><i style={{ background: 'var(--green)' }} />
+    </span>
+  );
+}
+
+function Header({ route }: { route: string }) {
+  const link = (path: string, label: string, short: string) => <a href={`#/${path}`} className={route === path ? 'active' : ''} aria-label={label}><span className="nav-long">{label}</span><span className="nav-short">{short}</span></a>;
+  return (
+    <header className="topbar">
+      <a className="brand" href="#/"><BrandMark />{BRAND}</a>
+      <nav className="nav" aria-label="Main">
+        {link('studio', 'Design studio', 'Studio')}
+        {link('inventory', 'My bricks', 'Bricks')}
+        {link('projects', 'Projects', 'Projects')}
+        {link('about', 'How pricing works', 'Pricing')}
+      </nav>
+      <span className="proto-pill" title="This is a local prototype. Orders and payments are simulated.">Prototype · orders are simulated</span>
+    </header>
+  );
+}
+
+export default function App() {
+  const route = useHashRoute();
+  return (
+    <StoreProvider>
+      <Header route={route} />
+      {route === 'studio' ? <Studio /> : route === 'inventory' ? <InventoryPage /> : route === 'projects' ? <ProjectsPage /> : route === 'about' ? <AboutPage /> : <Landing />}
+    </StoreProvider>
+  );
+}

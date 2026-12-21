@@ -63,7 +63,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
   };
   const owner = new Map<string, string>(); // cell -> uid of the brick occupying it
 
-  /** Number of distinct bricks directly below a footprint â€” bridging several ties the structure together. */
+  /** Number of distinct bricks directly below a footprint — bridging several ties the structure together. */
   const distinctBelow = (x0: number, y: number, z0: number, w: number, d: number) => {
     if (y === 0) return 0;
     const s = new Set<string>();
@@ -106,7 +106,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
 
     // ---- 2. rectangular bricks
     // Cells with nothing directly below are tiled FIRST, with bricks allowed to shift so they reach back over
-    // supported cells â€” otherwise a brick can end up entirely under an overhang, touching the model only sideways.
+    // supported cells — otherwise a brick can end up entirely under an overhang, touching the model only sideways.
     // ground layer: a cell is "anchored" if something sits on it; upper layers: if something is below it
     const supported = (x: number, z: number) => (y === 0 ? grid.has(x, 1, z) : grid.has(x, y - 1, z));
     const dir = opts.variant & 2 ? -1 : 1; // variants with bit 2 scan in reverse to explore other layouts
@@ -126,10 +126,9 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
         }
         return true;
       };
-      const fits = (cand: Candidate, color: ColorId) => fitsAt(cand, color, x, z);
       if (!supported(ax, az)) {
         // find the largest brick containing the anchor and at least one supported cell
-        // score = area - 1.5 Ã— anchored cells used: reach support, but leave anchored cells for other overhangs
+        // score = area - 1.5 × anchored cells used: reach support, but leave anchored cells for other overhangs
         let best: { x0: number; z0: number; score: number; cand: Candidate } | null = null;
         for (const part of RECT_BRICKS) for (const [w, d, rot] of [[part.w, part.d, 0], [part.d, part.w, 90]] as const) {
           const allowed = opts.mode === 'owned' ? owned(part.id, c.color) : usable(part.id, c.color);

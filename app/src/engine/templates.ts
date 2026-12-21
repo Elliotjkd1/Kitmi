@@ -399,7 +399,7 @@ const FONT: Record<string, string[]> = {
   '3': ['XXX', '..X', 'XXX', '..X', 'XXX'], '4': ['X.X', 'X.X', 'XXX', '..X', '..X'], '5': ['XXX', 'X..', 'XXX', '..X', 'XXX'],
   '6': ['XXX', 'X..', 'XXX', 'X.X', 'XXX'], '7': ['XXX', '..X', '..X', '..X', '..X'], '8': ['XXX', 'X.X', 'XXX', 'X.X', 'XXX'],
   '9': ['XXX', 'X.X', 'XXX', '..X', 'XXX'], '&': ['.X.', 'X.X', '.X.', 'X.X', 'XXX'], '+': ['...', '.X.', 'XXX', '.X.', '...'],
-  'â™¥': ['X.X', 'XXX', 'XXX', '.X.', '...'],
+  '♥': ['X.X', 'XXX', 'XXX', '.X.', '...'],
 };
 // Note: X and Z glyphs contain diagonal steps; they are stud-connected via the base and row merges.
 const sign: Recipe = {

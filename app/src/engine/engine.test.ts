@@ -48,6 +48,10 @@ describe('parser', () => {
     expect(o.intent!.subjects.map((s) => s.type)).toEqual(['turtle', 'house']);
     expect(o.intent!.subjects[1].relation).toBe('on');
     expect(o.intent!.subjects[0].colors.shell).toBe(2);
+    // modifiers belong to the noun they precede
+    expect(o.intent!.subjects[0].scale).toBe(1);
+    expect(o.intent!.subjects[1].scale).toBe(0.6);
+    expect(o.intent!.subjects[1].colors.wall ?? o.intent!.subjects[1].colors.roof).toBe(4);
   });
   it('parses colour + role for cars and hats', () => {
     const car = parseNew('Design a red sports car with black wheels').intent!.subjects[0];
@@ -67,7 +71,7 @@ describe('parser', () => {
   });
   it('asks for clarification instead of guessing', () => {
     const o = parseNew('Create a personalized anniversary gift representing the location of our first date');
-    // "anniversary" maps to the heart recipe â€” a supported, honest nearest alternative
+    // "anniversary" maps to the heart recipe — a supported, honest nearest alternative
     expect(o.intent?.subjects[0].type ?? 'none').toBe('heart');
     const o2 = parseNew('something with quantum flux');
     expect(o2.intent).toBeNull();
@@ -156,7 +160,7 @@ describe('generation scenarios', () => {
       expect(a.validation.inventoryVerified).toBe(true);
     }
   });
-  it('D: hybrid counts owned vs missing exactly (5 needed, 3 owned â†’ 2 missing)', () => {
+  it('D: hybrid counts owned vs missing exactly (5 needed, 3 owned → 2 missing)', () => {
     const placements: Placement[] = Array.from({ length: 5 }, (_, i) => ({ uid: `p${i}`, part: '3001', color: 4, x: i * 4, y: 0, z: 0, w: 4, d: 2, rot: 0, feature: 't', step: 1, source: i < 3 ? 'owned' : 'purchase' }));
     const bom = buildBom(placements, cfg);
     expect(bom[0].qty).toBe(5); expect(bom[0].owned).toBe(3); expect(bom[0].missing).toBe(2);
