@@ -28,6 +28,9 @@ export interface AiConfig {
   timeoutMs: number;
   anthropicKey?: string;
   openaiKey?: string;
+  ollamaNumCtx: number;
+  /** Free local model tried when the main one fails (limits, outages). Only Ollama is allowed: a fallback never bills. */
+  fallback?: AiConfig;
 }
 
 export function readAiConfig(env: Env): AiConfig {
@@ -45,6 +48,10 @@ export function readAiConfig(env: Env): AiConfig {
     timeoutMs: Math.max(30, Number(env.KW_AI_TIMEOUT_SECONDS) || 300) * 1000,
     anthropicKey: env.ANTHROPIC_API_KEY || undefined,
     openaiKey: env.OPENAI_API_KEY || undefined,
+    ollamaNumCtx: Math.max(4096, Number(env.OLLAMA_NUM_CTX) || 16384),
+    fallback: provider !== 'ollama' && provider !== 'off' && (env.KW_AI_FALLBACK ?? '').trim().toLowerCase() === 'ollama'
+      ? readAiConfig({ ...env, KW_AI_PROVIDER: 'ollama', KW_AI_FALLBACK: '' })
+      : undefined,
   };
 }
 
@@ -54,10 +61,26 @@ export const providerLabel = (c: AiConfig) =>
     : c.provider === 'anthropic' ? `Claude (${c.model})`
     : c.provider === 'ollama' ? `open-source model ${c.model} via Ollama` : 'off';
 
+export const providerLabelWithFallback = (c: AiConfig) =>
+  providerLabel(c) + (c.fallback ? `, falls back to ${providerLabel(c.fallback)}` : '');
+
 export interface ModelResult { json: unknown; model: string; usage: { input: number; output: number } }
 type Schema = Record<string, unknown>;
 
 export async function callModel(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+  try {
+    return await callOne(cfg, system, user, schema);
+  } catch (e) {
+    if (!cfg.fallback) throw e;
+    const why = friendlyError(e).split('\n')[0].slice(0, 160);
+    const out = await callOne(cfg.fallback, system, user, schema).catch((e2: unknown) => {
+      throw new Error(`${providerLabel(cfg)} failed: ${why}. The free fallback failed too: ${friendlyError(e2)}`);
+    });
+    return { ...out, model: `${out.model} via Ollama (fallback: ${providerLabel(cfg)} failed: ${why})` };
+  }
+}
+
+async function callOne(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
   switch (cfg.provider) {
     case 'codex': return callCodex(cfg, system, user, schema);
     case 'openai': return callOpenAI(cfg, system, user, schema);
@@ -141,7 +164,7 @@ async function callOllama(cfg: AiConfig, system: string, user: string, schema: S
   const r = await fetch(`${cfg.ollamaUrl}/api/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.model, stream: false, format: schema, options: { temperature: 0.4 }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+    body: JSON.stringify({ model: cfg.model, stream: false, format: schema, options: { temperature: 0.4, num_ctx: cfg.ollamaNumCtx }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
     signal: AbortSignal.timeout(cfg.timeoutMs),
   }).catch(() => { throw new Error(`Could not reach Ollama at ${cfg.ollamaUrl}. Is it running?`); });
   if (!r.ok) throw new Error(`Ollama returned ${r.status}: ${(await r.text()).slice(0, 200)}`);

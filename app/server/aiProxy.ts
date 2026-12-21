@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { DESIGN_SCHEMA, buildDesignerPrompt } from '../src/engine/designer';
-import { callModel, friendlyError, providerLabel, readAiConfig } from './providers';
+import { callModel, friendlyError, providerLabelWithFallback, readAiConfig } from './providers';
 
 /**
  * Local AI proxy, mounted on the Vite dev/preview server at /api/ai/*.
@@ -37,7 +37,7 @@ export function aiProxy(env: Env): Plugin {
     if (!req.url?.startsWith('/api/ai/')) return next();
     if (!sameOrigin(req)) return send(res, 403, { error: 'Cross-origin requests are not allowed.' });
     if (req.url === '/api/ai/status' && req.method === 'GET') {
-      return send(res, 200, { provider: cfg.provider, model: cfg.provider === 'off' ? null : cfg.model, label: providerLabel(cfg), billed: cfg.provider === 'anthropic' || cfg.provider === 'openai', maxPerHour: cfg.maxPerHour });
+      return send(res, 200, { provider: cfg.provider, model: cfg.provider === 'off' ? null : cfg.model, label: providerLabelWithFallback(cfg), billed: cfg.provider === 'anthropic' || cfg.provider === 'openai', maxPerHour: cfg.maxPerHour });
     }
     if (req.url === '/api/ai/design' && req.method === 'POST') {
       if (cfg.provider === 'off') return send(res, 409, { error: 'AI is not configured. See .env.example.' });

@@ -334,3 +334,16 @@ describe('review round 1 fixes', () => {
     expect(r.messages.join(' ')).toMatch(/Piece target 300.*built \d+ \(\+\d+%\)/);
   });
 });
+
+describe('AI provider config', () => {
+  it('only allows a free Ollama fallback, never a billed one', async () => {
+    const { readAiConfig, providerLabelWithFallback } = await import('../../server/providers');
+    const a = readAiConfig({ KW_AI_PROVIDER: 'codex', KW_AI_FALLBACK: 'ollama' });
+    expect(a.fallback?.provider).toBe('ollama');
+    expect(a.fallback?.fallback).toBeUndefined();
+    expect(a.fallback?.ollamaNumCtx).toBeGreaterThanOrEqual(16384);
+    expect(providerLabelWithFallback(a)).toContain('falls back to open-source model qwen3:8b');
+    expect(readAiConfig({ KW_AI_PROVIDER: 'codex', KW_AI_FALLBACK: 'anthropic' }).fallback).toBeUndefined();
+    expect(readAiConfig({ KW_AI_PROVIDER: 'ollama', KW_AI_FALLBACK: 'ollama' }).fallback).toBeUndefined();
+  });
+});

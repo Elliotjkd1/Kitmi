@@ -12,7 +12,8 @@ import { PART_BY_ID } from '../src/engine/catalog';
 
 const round = process.env.ROUND ?? '1';
 const OUT = `../docs/review/round${round}/`;
-const cfg = readAiConfig(loadEnv('development', process.cwd(), ''));
+// The review loop judges the main model only: never fall back, so a usage limit stops the round.
+const cfg = { ...readAiConfig(loadEnv('development', process.cwd(), '')), fallback: undefined };
 const prompts: string[] = JSON.parse(readFileSync('review/prompts.json', 'utf8'));
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/-$/, '');
 export const metrics = (r: DesignResult) => ({
