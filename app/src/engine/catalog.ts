@@ -1,0 +1,98 @@
+import type { ColorDef, ColorId, PartDef, PartId } from './types';
+
+/**
+ * Part catalog. Design IDs are the standard LDraw/BrickLink element design numbers
+ * (e.g. 3001 = Brick 2 x 4), which are widely documented.
+ * basePrice values are CONFIGURABLE SAMPLE ESTIMATES of typical genuine marketplace prices,
+ * not live supplier quotes. See docs/research/sourcing-fulfillment.md.
+ */
+export const PARTS: PartDef[] = [
+  { id: '3005', name: 'Brick 1 x 1', kind: 'brick', w: 1, d: 1, h: 1, basePrice: 0.06 },
+  { id: '3004', name: 'Brick 1 x 2', kind: 'brick', w: 2, d: 1, h: 1, basePrice: 0.07 },
+  { id: '3622', name: 'Brick 1 x 3', kind: 'brick', w: 3, d: 1, h: 1, basePrice: 0.09 },
+  { id: '3010', name: 'Brick 1 x 4', kind: 'brick', w: 4, d: 1, h: 1, basePrice: 0.10 },
+  { id: '3009', name: 'Brick 1 x 6', kind: 'brick', w: 6, d: 1, h: 1, basePrice: 0.14 },
+  { id: '3008', name: 'Brick 1 x 8', kind: 'brick', w: 8, d: 1, h: 1, basePrice: 0.20 },
+  { id: '3003', name: 'Brick 2 x 2', kind: 'brick', w: 2, d: 2, h: 1, basePrice: 0.10 },
+  { id: '3002', name: 'Brick 2 x 3', kind: 'brick', w: 3, d: 2, h: 1, basePrice: 0.13 },
+  { id: '3001', name: 'Brick 2 x 4', kind: 'brick', w: 4, d: 2, h: 1, basePrice: 0.15 },
+  { id: '2456', name: 'Brick 2 x 6', kind: 'brick', w: 6, d: 2, h: 1, basePrice: 0.25 },
+  { id: '3007', name: 'Brick 2 x 8', kind: 'brick', w: 8, d: 2, h: 1, basePrice: 0.35 },
+  { id: '3040', name: 'Slope 45° 2 x 1', kind: 'slope', w: 1, d: 2, h: 1, basePrice: 0.08 },
+  { id: '3039', name: 'Slope 45° 2 x 2', kind: 'slope', w: 2, d: 2, h: 1, basePrice: 0.11 },
+  { id: '3062b', name: 'Brick Round 1 x 1', kind: 'round', w: 1, d: 1, h: 1, basePrice: 0.07 },
+];
+
+export const PART_BY_ID: Record<PartId, PartDef> = Object.fromEntries(PARTS.map((p) => [p.id, p]));
+
+/** Rectangular bricks, largest area first (greedy decomposition order). */
+export const RECT_BRICKS = PARTS.filter((p) => p.kind === 'brick').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
+
+/**
+ * Colors: LDraw codes with BrickLink ids for wanted-list export.
+ * Mapping believed correct from public LDraw / BrickLink color guides; verify before ordering.
+ */
+export const COLORS: ColorDef[] = [
+  { id: 15, name: 'White', hex: '#F4F4F0', blId: 1 },
+  { id: 0, name: 'Black', hex: '#1B2A34', blId: 11 },
+  { id: 4, name: 'Red', hex: '#C91A09', blId: 5 },
+  { id: 1, name: 'Blue', hex: '#0055BF', blId: 7 },
+  { id: 14, name: 'Yellow', hex: '#F2CD37', blId: 3 },
+  { id: 2, name: 'Green', hex: '#237841', blId: 6 },
+  { id: 10, name: 'Bright Green', hex: '#4B9F4A', blId: 36 },
+  { id: 27, name: 'Lime', hex: '#BBE90B', blId: 34 },
+  { id: 288, name: 'Dark Green', hex: '#184632', blId: 80 },
+  { id: 25, name: 'Orange', hex: '#FE8A18', blId: 4 },
+  { id: 19, name: 'Tan', hex: '#E4CD9E', blId: 2 },
+  { id: 28, name: 'Dark Tan', hex: '#958A73', blId: 69 },
+  { id: 70, name: 'Reddish Brown', hex: '#582A12', blId: 88 },
+  { id: 71, name: 'Light Bluish Gray', hex: '#A0A5A9', blId: 86 },
+  { id: 72, name: 'Dark Bluish Gray', hex: '#6C6E68', blId: 85 },
+  { id: 320, name: 'Dark Red', hex: '#720E0F', blId: 59 },
+  { id: 272, name: 'Dark Blue', hex: '#0A3463', blId: 63 },
+  { id: 322, name: 'Medium Azure', hex: '#36AEBF', blId: 156 },
+  { id: 29, name: 'Bright Pink', hex: '#E4ADC8', blId: 104 },
+  { id: 47, name: 'Trans-Clear', hex: '#E8F4FA', blId: 12, trans: true },
+];
+
+export const COLOR_BY_ID: Record<number, ColorDef> = Object.fromEntries(COLORS.map((c) => [c.id, c]));
+
+export const colorName = (id: ColorId) => COLOR_BY_ID[id]?.name ?? `Color ${id}`;
+export const partName = (id: PartId) => PART_BY_ID[id]?.name ?? `Part ${id}`;
+
+/** Words customers use -> color id. */
+export const COLOR_WORDS: [string, ColorId][] = [
+  ['light bluish gray', 71], ['light gray', 71], ['light grey', 71], ['dark bluish gray', 72], ['dark gray', 72], ['dark grey', 72],
+  ['dark green', 288], ['bright green', 10], ['dark red', 320], ['dark blue', 272], ['navy', 272], ['dark tan', 28],
+  ['reddish brown', 70], ['medium azure', 322], ['light blue', 322], ['sky blue', 322], ['azure', 322], ['teal', 322],
+  ['pink', 29], ['white', 15], ['black', 0], ['red', 4], ['blue', 1], ['yellow', 14], ['gold', 14], ['green', 2],
+  ['lime', 27], ['orange', 25], ['tan', 19], ['beige', 19], ['sand', 19], ['brown', 70], ['wood', 70], ['wooden', 70],
+  ['gray', 71], ['grey', 71], ['silver', 71], ['stone', 71], ['clear', 47], ['glass', 47], ['maroon', 320],
+];
+
+/**
+ * Part/color availability. Production should load this from the Rebrickable elements
+ * table; here it is a conservative SAMPLE: common colors are assumed available for the
+ * basic bricks, a reduced palette for slopes/round bricks and long bricks.
+ */
+const COMMON = [15, 0, 4, 1, 14, 2, 10, 25, 19, 28, 70, 71, 72, 320, 272, 322, 288, 27, 29];
+const LIMITED = [15, 0, 4, 1, 14, 2, 10, 19, 70, 71, 72, 320, 272, 28, 288];
+const AVAILABILITY: Record<PartId, number[]> = {
+  '3005': [...COMMON, 47], '3004': [...COMMON, 47], '3622': COMMON, '3010': COMMON, '3009': LIMITED, '3008': LIMITED,
+  '3003': COMMON, '3002': COMMON, '3001': COMMON, '2456': LIMITED, '3007': LIMITED,
+  '3040': COMMON, '3039': COMMON, '3062b': [...COMMON, 47],
+};
+
+export const isAvailable = (part: PartId, color: ColorId) => AVAILABILITY[part]?.includes(color) ?? false;
+
+/** Perceptual-ish color distance used for substitutions. */
+export function colorDistance(a: ColorId, b: ColorId): number {
+  const h = (id: ColorId) => {
+    const hex = COLOR_BY_ID[id]?.hex ?? '#888888';
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  };
+  const [r1, g1, b1] = h(a);
+  const [r2, g2, b2] = h(b);
+  const rm = (r1 + r2) / 2;
+  return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2);
+}
