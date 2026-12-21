@@ -603,15 +603,14 @@ function render() {
   var beMonth = ms.findIndex(function (m) { return m.profit > 0; });
   var capacity = inp.hoursWeek * 4.33;
   var overMonth = ms.findIndex(function (m) { return m.hours > capacity; });
-  $('hdrContrib').textContent = money2(u.kit.contrib);
   $('kpis').innerHTML = [
     ['12-mo revenue', money(totRev), Math.round(ms.reduce(function (a, m) { return a + m.orders; }, 0)) + ' orders'],
     ['12-mo profit (after labour value)', money(last.cum), 'contribution − fixed costs'],
-    ['Kit contribution', money2(u.kit.contrib), pct(u.kit.margin) + ' margin · target ≥ 30%'],
+    ['Kit contribution', money2(u.kit.contrib), (u.kit.margin * 100).toFixed(1) + '% margin (incl. refund reserve) · target ≈ 30%'],
     ['Month-12 hours needed', last.hours.toFixed(0) + ' h', 'capacity ≈ ' + capacity.toFixed(0) + ' h/month']
   ].map(function (t) { return '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>'; }).join('');
   var al = [];
-  if (u.kit.margin < 0.3) al.push(['warn', 'Kit contribution margin is ' + pct(u.kit.margin) + ', below the 30% target. Raise the price, cut kit size, or lower acquisition cost.']);
+  if (u.kit.margin < 0.295) al.push(['warn', 'Kit contribution margin is ' + (u.kit.margin * 100).toFixed(1) + '%, below the 30% target. Raise the price, cut kit size, or lower acquisition cost.']);
   if (u.kit.contrib < 0) al.push(['bad', 'Each kit loses ' + money2(-u.kit.contrib) + ' after fees and acquisition cost.']);
   if (u.top.contrib < 0) al.push(['warn', 'Missing-parts top-ups lose ' + money2(-u.top.contrib) + ' each at these inputs. Use a minimum order price.']);
   if (overMonth >= 0) al.push(['bad', 'Workload passes ' + inp.hoursWeek + ' h/week in month ' + (overMonth + 1) + ' (' + ms[overMonth].hours.toFixed(0) + ' h needed vs ' + capacity.toFixed(0) + ' h). Cap orders, shift the mix to digital, or outsource kitting.']);

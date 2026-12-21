@@ -1,39 +1,43 @@
-﻿# PROGRESS — authoritative recovery checkpoint
+﻿# PROGRESS: authoritative recovery checkpoint
 
-**Last updated:** 2026-12-20 (session 1)
+**Last updated:** 2026-12-20 (session 1, end)
 
 ## Current phase
-Phase 5 — business dashboard (engine + customer UI complete, commit 00e59aa).
+**All phases complete (0–6).** FINAL_REPORT.md says `Status: COMPLETE`. The project is in handoff; further work comes from BACKLOG.md when the founder asks.
 
-## Completed
-- Phase 4: customer UI (Landing, Studio chat/3D/tabs, Inventory, Projects, Pricing page, simulated Checkout). tsc+build clean, 38/38 unit tests, 13/13 headless browser checks. Fixed: camera not fitting on StrictMode remount; parser modifier windows ("turtle with a tiny red house"); UTF-8 mojibake from PowerShell; mobile nav.
-- Phase 0: environment discovered (Node 24.15, npm 11.12, Python 3.13, git 2.52, Codex CLI 0.177 present, Chrome automation MCP present). Windows 11, PowerShell 5.1.
-- git initialized locally (no remote; never push). `core.autocrlf=false` set locally.
-- Vite React-TS app at `app/`; deps: three@0.187.0 (0.188 tarball 404'd on registry), @types/three, vitest.
-- Research complete (2 background agents): `docs/research/{market-competitors,legal-commercial,sourcing-fulfillment,technical-feasibility}.md`.
-- Engine complete in `app/src/engine/`: voxel primitives, 16 subject recipes, scene composer (on/left/right/front/behind), inventory-aware decomposer (45° slopes, running bond, overhang anchoring, seam-shift repair, 8 layout variants), validation, instruction steps, pricing/quotes, inventory import/export, rule-based parser.
-- Tests: `cd app; npx vitest run` → 38 passed (last run this session).
+## Completed milestones
+- Phase 0: environment discovered (Node 24.15, npm 11.12, Python 3.13, git 2.52, Codex CLI present, Chrome automation MCP present but extension not connected). Windows 11, PowerShell 5.1. Local git only (no remote). `core.autocrlf=false`.
+- Phase 1: research by 2 agents in `docs/research/` (market-competitors, legal-commercial, sourcing-fulfillment, technical-feasibility).
+- Phase 2: architecture and decisions in `DECISIONS.md` and `docs/architecture/overview.md`.
+- Phase 3: engine (`app/src/engine/`): 16 recipes, voxels, scene composer, inventory-aware decomposer, validator, instructions, pricing, inventory import/export, rule-based parser.
+- Phase 4: customer UI (landing, studio with chat/3D/tabs, inventory, projects, pricing page, simulated checkout).
+- Phase 5: `business-dashboard/index.html` (single file, file://-safe, interactive 12-month model, sensitivity, scenarios).
+- Phase 6: docs, senior review fixes, test report, FINAL_REPORT.
 
-## Key research conclusions (details in docs/research)
-- Competitors exist (2nd Brick, BriqMe, Brickoodle, BrickForgerAI); none found that generate NEW designs from a customer's owned inventory → main differentiator.
-- Recommended start: digital designs/instructions for builds from owned bricks + missing-parts top-up; physical kits from a small "house palette" stock, adult-positioned (14+) to avoid children's-product testing burden (needs legal review).
-- "LegoAI" name must not be used publicly (LEGO Fair Play policy); temporary brand **Kitwright**.
-- Costs: genuine BrickLink ~$0.10/pc avg (2x4 ~$0.15), compatible landed ~$0.06/pc, USPS GA 1 lb ~$7.61–10.67, Stripe 2.9%+$0.30, packaging ~$2.25.
-- Wobrick: custom kits from parts lists (GoBricks compatible), dropship, 4–6 weeks end-to-end, no public prices.
+## Current application state
+Runs locally with `start.bat`, or `cd app; npm run dev` → http://127.0.0.1:5173/. All acceptance scenarios A–H pass.
 
-## Constraints from founder (mid-session)
-- Minimize subagents/Codex (token cost). No further delegation.
-- On usage limit: stop and wait for reset. Never use overage/credits.
-- An hourly in-session cron (CronCreate, session-only) re-prompts "resume from PROGRESS.md" when idle.
+## Last successful commands (in `app/`)
+`npm test` (38/38) · `npm run build` (pass) · `npm run lint` (0 errors, 26 advisory warnings) · `npm run qa:browser` with the dev server running (17/17) · `npm run qa:dashboard` (7/7).
+
+## Tests completed
+See `docs/testing/test-report.md` (unit, build, lint, headless browser, dashboard; 7 bugs found and fixed).
 
 ## Known issues
-- Side-by-side composite scenes can be several separate assemblies (reported as a warning); a baseplate part is the fix (backlog).
-- PowerShell 5.1 Get-Content/Set-Content mangle UTF-8 — edit files with the Edit/Write tools only.
+- Side-by-side subjects are separate assemblies on a shared plinth (needs a baseplate/plate part, BACKLOG B2).
+- No physical build testing; stability is an estimate.
+- Advisory React lint warnings in Studio and Viewer3D.
+- PowerShell 5.1 `Get-Content`/`Set-Content` mangle UTF-8; edit with the Edit/Write tools or Node.
+
+## Remaining priorities
+BACKLOG.md P1: plates and baseplate (B2), physical build tests (B3), trademark search (B20), interviews (B21), physical-kit legal checklist (B22).
+
+## Resource limitations / founder constraints
+- Minimize subagents and Codex (token cost). On a usage limit: stop and wait for the reset. Never use overage or credits.
+- The hourly session-only resume cron was removed at completion.
 
 ## Codex availability
-Installed; not used (founder asked to minimize delegation).
+Installed; not used (the founder asked to minimize delegation).
 
 ## Exact next action
-Write business-dashboard/index.html (single file, embedded CSS/JS, file://-safe; financial model with inputs, sensitivity, scenarios; sources from docs/research). Then docs (README + start.ps1/start.bat, CLAUDE.md, DECISIONS.md, BACKLOG.md, docs/architecture|business|testing), senior review, FINAL_REPORT.md (mark Status: COMPLETE last).
-
-QA tooling: Chrome extension not connected; use `cd app; npm run dev` then `node scripts/smoke.mjs` (headless Edge via playwright-core, 13 checks, screenshots to docs/testing/screenshots).
+None required. If resumed: ask the founder which BACKLOG item to take next (suggest B2, plates and baseplate).
