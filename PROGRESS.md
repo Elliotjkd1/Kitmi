@@ -3,9 +3,10 @@
 **Last updated:** 2026-12-20 (session 1)
 
 ## Current phase
-Phase 4 — customer UI (engine complete).
+Phase 5 — business dashboard (engine + customer UI complete, commit 00e59aa).
 
 ## Completed
+- Phase 4: customer UI (Landing, Studio chat/3D/tabs, Inventory, Projects, Pricing page, simulated Checkout). tsc+build clean, 38/38 unit tests, 13/13 headless browser checks. Fixed: camera not fitting on StrictMode remount; parser modifier windows ("turtle with a tiny red house"); UTF-8 mojibake from PowerShell; mobile nav.
 - Phase 0: environment discovered (Node 24.15, npm 11.12, Python 3.13, git 2.52, Codex CLI 0.177 present, Chrome automation MCP present). Windows 11, PowerShell 5.1.
 - git initialized locally (no remote; never push). `core.autocrlf=false` set locally.
 - Vite React-TS app at `app/`; deps: three@0.187.0 (0.188 tarball 404'd on registry), @types/three, vitest.
@@ -33,4 +34,6 @@ Phase 4 — customer UI (engine complete).
 Installed; not used (founder asked to minimize delegation).
 
 ## Exact next action
-Build UI: src/state/store.ts, styles.css, Viewer3D, Landing, Studio (chat/3D/tabs), Inventory, Projects, Checkout. Then business dashboard, docs, browser QA.
+Write business-dashboard/index.html (single file, embedded CSS/JS, file://-safe; financial model with inputs, sensitivity, scenarios; sources from docs/research). Then docs (README + start.ps1/start.bat, CLAUDE.md, DECISIONS.md, BACKLOG.md, docs/architecture|business|testing), senior review, FINAL_REPORT.md (mark Status: COMPLETE last).
+
+QA tooling: Chrome extension not connected; use `cd app; npm run dev` then `node scripts/smoke.mjs` (headless Edge via playwright-core, 13 checks, screenshots to docs/testing/screenshots).

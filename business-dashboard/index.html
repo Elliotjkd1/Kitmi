@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitwright — founder business dashboard (internal)</title>
+<style>
+:root {
+  --bg: #f6f4ef; --surface-1: #ffffff; --surface-2: #f0ede6; --line: #e2ded5;
+  --text-primary: #1e1d1b; --text-secondary: #5f5b54; --text-muted: #8a857c;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  --good: #1d7a3e; --good-bg: #e6f3ea; --warn: #8a5a00; --warn-bg: #fdf3dc; --bad: #b3261e; --bad-bg: #fbe9e7; --info-bg: #e8f0fb;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); background: var(--bg); }
+a { color: #1f5fbf; }
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 14px; border-right: 1px solid var(--line); background: var(--surface-1); }
+nav.side .brand { font-weight: 800; font-size: 18px; display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+nav.side .sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+nav.side a { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--text-secondary); font-size: 14px; }
+nav.side a:hover, nav.side a.active { background: var(--surface-2); color: var(--text-primary); }
+main { padding: 28px 40px 80px; max-width: 1180px; }
+section { margin-bottom: 44px; scroll-margin-top: 16px; }
+h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+h2 { font-size: 22px; margin: 0 0 12px; letter-spacing: -0.01em; padding-top: 8px; border-top: 1px solid var(--line); padding-top: 22px; }
+h3 { font-size: 16px; margin: 18px 0 8px; }
+p { margin: 0 0 10px; }
+.muted { color: var(--text-secondary); } .small { font-size: 13px; } .tiny { font-size: 12px; color: var(--text-muted); }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.tile .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile .d { font-size: 12px; color: var(--text-secondary); }
+.callout { border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 14px; }
+.callout.good { background: var(--good-bg); } .callout.warn { background: var(--warn-bg); } .callout.bad { background: var(--bad-bg); } .callout.info { background: var(--info-bg); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.tag.v { background: var(--good-bg); color: var(--good); } .tag.a { background: var(--warn-bg); color: var(--warn); } .tag.u { background: var(--bad-bg); color: var(--bad); } .tag.e { background: var(--info-bg); color: #1f4f9a; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.neg td.n { color: var(--bad); }
+.scroll { overflow-x: auto; }
+ul, ol { margin: 0 0 10px; padding-left: 20px; } li { margin-bottom: 4px; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 16px; }
+.inputs label { display: grid; gap: 3px; align-content: start; font-size: 13px; color: var(--text-secondary); }
+.inputs input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; width: 100%; font-variant-numeric: tabular-nums; }
+.inputs .hint { font-size: 11px; color: var(--text-muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: none; padding: 7px 14px; cursor: pointer; color: var(--text-secondary); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--text-primary); color: #fff; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font: 11px system-ui, sans-serif; fill: var(--text-secondary); }
+.chart .lbl { fill: var(--text-primary); font-weight: 600; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 6px 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: absolute; pointer-events: none; background: var(--text-primary); color: #fff; font-size: 12px; padding: 7px 9px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity .1s; z-index: 5; }
+.tip b { font-variant-numeric: tabular-nums; }
+details.tbl { margin-top: 8px; font-size: 13px; } details.tbl summary { cursor: pointer; color: var(--text-secondary); }
+.road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.road .card h3 { margin-top: 0; }
+.rec { border: 2px solid var(--text-primary); }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } nav.side { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 2px; } nav.side .brand, nav.side .sub { width: 100%; } main { padding: 20px 16px 60px; } .grid2, .grid3, .grid4, .road { grid-template-columns: 1fr; } }
+@media print { nav.side { display: none; } .layout { grid-template-columns: 1fr; } section { break-inside: avoid-page; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Sections">
+  <div class="brand"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect width="9" height="9" rx="2" fill="#d2452b"/><rect x="11" width="9" height="9" rx="2" fill="#f2b630"/><rect y="11" width="9" height="9" rx="2" fill="#2a62c9"/><rect x="11" y="11" width="9" height="9" rx="2" fill="#2f8a55"/></svg>Kitwright</div>
+  <div class="sub">Founder dashboard · internal · prepared 2026-12-20</div>
+  <a href="#summary">Executive summary</a>
+  <a href="#market">Market &amp; competitors</a>
+  <a href="#model">Business model</a>
+  <a href="#supply">Supply chain</a>
+  <a href="#unit">Unit economics</a>
+  <a href="#finance">Financial model</a>
+  <a href="#sensitivity">Sensitivity</a>
+  <a href="#marketing">Marketing</a>
+  <a href="#tech">Technical architecture</a>
+  <a href="#roadmap">4-week roadmap</a>
+  <a href="#decisions">Decision log</a>
+  <a href="#risks">Risks</a>
+  <a href="#recommendation">Recommendation</a>
+  <a href="#sources">Sources &amp; labels</a>
+</nav>
+<main>
+
+<!-- ================================================================ SUMMARY -->
+<section id="summary">
+  <h1>Kitwright: should a solo student founder start this?</h1>
+  <p class="muted">Kitwright is the temporary public name; "LegoAI" is only the internal folder name. A <b>working local prototype</b> turns a sentence into a brick model, parts list, price and instructions. It supports three modes: owned bricks only, a complete kit, or owned bricks plus the missing ones. This dashboard covers whether and how to start it, for a US college student with $100–300 for the first month and 10–15 hours a week.</p>
+  <div class="grid4" style="margin:16px 0">
+    <div class="tile"><div class="k">Prototype</div><div class="v">Working</div><div class="d">16 subject types · 38 unit tests · 13 browser checks</div></div>
+    <div class="tile"><div class="k">Base kit price</div><div class="v">$59.99</div><div class="d">119-pc castle, house-stock genuine parts (model)</div></div>
+    <div class="tile"><div class="k">Contribution / kit</div><div class="v" id="hdrContrib">$18.41</div><div class="d">after fees &amp; $10 acquisition cost (model)</div></div>
+    <div class="tile"><div class="k">Validated demand</div><div class="v">None yet</div><div class="d">no customer has been asked</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">What we know</h3>
+      <ul class="small">
+        <li>At least four live competitors already turn a text or photo prompt into a brick set. Two of them ship kits: 2nd Brick (genuine parts, kits from $36.10) and BriqMe (compatible bricks, $5 + $0.11 per part). <span class="tag v">Verified</span></li>
+        <li><b>None advertise generating new designs from the customer's own bricks.</b> Brickit and Rebrickable only match <i>existing</i> designs against what you own. <span class="tag v">Verified absence</span></li>
+        <li>Building sets grew 18% globally in 2025, and adult buyers are the fastest-growing segment. <span class="tag v">Verified</span> There is <b>no</b> data yet on willingness to pay for AI-generated designs.</li>
+        <li>For small kits, parts are the cheap part: about $1.50–25 of a $38–95 price. Shipping (~$8.60), labour (~$4–10), packaging ($3.75) and acquisition cost ($10) dominate. <span class="tag e">Model</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Bottom line</h3>
+      <p class="small"><b>Start, but narrow and cheap.</b> Run a 4-week, digital-first test with "design from my bricks" as the hook, plus a hand-packed missing-parts or kit option for at most about 10 orders. Spend under $150. Rename and check trademarks before anything goes public. Go or no-go depends on getting at least 3 paid orders, a ≥25% realised contribution margin, and fulfilment that fits in 15 hours a week. <a href="#recommendation">Full recommendation →</a></p>
+      <div class="callout warn small">Everything here comes from desk research and the prototype's cost model. Nothing has been tested with customers, suppliers or a physical build. Labels: <span class="tag v">Verified</span> <span class="tag a">Advertised</span> <span class="tag u">Unverified</span> <span class="tag e">Estimate/Model</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ MARKET -->
+<section id="market">
+  <h2>Market &amp; competitor analysis</h2>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="tile"><div class="k">LEGO Group 2025 revenue</div><div class="v">+12%</div><div class="d">DKK 83.5bn; consumer sales +16% vs toy market +7% <span class="tag v">Verified</span></div></div>
+    <div class="tile"><div class="k">Building sets, global 2025</div><div class="v">+18%</div><div class="d">Circana G12; 6th straight year of growth <span class="tag v">Verified</span></div></div>
+    <div class="tile"><div class="k">US adult toy sales H1 2026</div><div class="v">+25%</div><div class="d">largest growth contributor <span class="tag u">Unverified (secondary)</span></div></div>
+  </div>
+  <p class="small muted">Not established, so not quoted: US building-set market size, the adult share of LEGO sales, and search-trend volume. A total addressable market (TAM) figure would be invented, so none is given.</p>
+  <div class="scroll card" style="padding:4px 10px">
+  <table>
+    <thead><tr><th>Competitor</th><th>Input → output</th><th>Bricks</th><th>Uses your bricks?</th><th>Ships kits?</th><th>Price anchor</th><th>Label</th></tr></thead>
+    <tbody>
+      <tr><td><b>2nd Brick</b></td><td>Text/photo/logo → 3D model, instructions, live-priced kit</td><td>Genuine</td><td>No</td><td>Yes</td><td>Kits from $36.10 (111 pcs); Studio Pro $25/mo</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td><b>BriqMe</b></td><td>Sentence/drawing/photo → model, parts, instructions</td><td>Compatible</td><td>No</td><td>Yes, 2–4 wks</td><td>$5 + $0.11/part (100 parts = $16); $1 credits</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td><b>Brickoodle</b></td><td>Photo/idea → 3D build or mosaic</td><td>Genuine IDs (buy on Pick a Brick)</td><td>No</td><td>No</td><td>$14.99 for 10 credits</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td><b>BrickForgerAI</b></td><td>Prompt → .ldr, parts, PDF instructions</td><td>n/a</td><td>No</td><td>No</td><td>Credits (price not shown)</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td><b>Brickit</b></td><td>Scan your pile → matches pre-made ideas</td><td>n/a</td><td><b>Matching only</b></td><td>No</td><td>Pro $6.99/mo; ~23K ratings at 4.5★</td><td><span class="tag v">Verified</span></td></tr>
+      <tr><td><b>Rebrickable</b></td><td>Your collection → % match to existing sets and fan designs</td><td>n/a</td><td><b>Matching only</b></td><td>No</td><td>Free core; ~10% fee on paid instructions</td><td><span class="tag u">Unverified</span></td></tr>
+      <tr><td><b>BuildaMOC</b></td><td>Human-designed fan-design (MOC) kits; corporate custom work</td><td>Genuine</td><td>No</td><td>Yes</td><td>Corporate from $3,500</td><td><span class="tag a">Advertised</span></td></tr>
+      <tr><td><b>BrickLink Studio</b> (LEGO-owned)</td><td>Manual CAD + parts ordering</td><td>Genuine marketplace</td><td>Partial</td><td>Via marketplace</td><td>Free</td><td><span class="tag u">Unverified</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3 style="margin-top:0">Gaps Kitwright can own</h3><ol class="small">
+      <li><b>Generating new designs from your own bricks</b>: no competitor found does this.</li>
+      <li><b>Owned bricks plus a missing-parts top-up</b>, priced against what you already have.</li>
+      <li><b>Budget as an input</b> ("under $75"): competitors price only after the design is done.</li>
+      <li><b>Transparent buildability checks</b>: competitors refund failed builds, which suggests failures are common.</li>
+      <li><b>Fast US-domestic fulfilment</b> for small kits; BriqMe takes 2–4 weeks.</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">Customer complaints seen in reviews</h3><ul class="small">
+      <li>"Suggestions need parts I don't have"; no "fully buildable" filter (Brickit)</li>
+      <li>Scanning is impractical and misidentifies parts; colour is ignored (Brickit, Brick My World 2.2★)</li>
+      <li>Only small or simple ideas suggested, even from big collections</li>
+      <li>AI designs are structurally unstable (Brickoodle warns about it; others refund)</li>
+      <li>Slow delivery of custom kits (2–4 weeks and up)</li></ul>
+      <p class="tiny">Main threats: switching costs are low (a competitor could add an inventory feature quickly), and the LEGO Group owns BrickLink and Studio.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ MODEL -->
+<section id="model">
+  <h2>Business model</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag">Product 1 · lead</span><h3>Digital design + instructions</h3><p class="small">For people with bricks: design from my collection, with a step-by-step guide and parts list. <b>$9 per design</b> in the model. Next to test: $4–9 per design, or a few free designs and then a small credit pack.</p><p class="tiny">Margin ≈ 90%+ before acquisition cost. No inventory and minimal toy-safety exposure. Price anchors: BriqMe ≈ $2.50 per design, Brickoodle $1.50 per credit, Brick My World $3.99–16.99.</p></div>
+    <div class="card"><span class="tag">Product 2 · upsell</span><h3>Missing-pieces top-up</h3><p class="small">"You're 14 parts short. Get them for $X." Only the missing pieces are charged; owned pieces never are. Shipping and handling dominate, so the price is realistically a <b>$25–40 minimum</b>.</p><p class="tiny">Can't stand alone: LEGO replaces missing set pieces for free, and BrickLink sells single parts. It works only as an add-on.</p></div>
+    <div class="card"><span class="tag">Product 3 · test</span><h3>Complete custom kit</h3><p class="small">A gift or display piece, hand-packed from a curated "house palette" of genuine parts. <b>$45–95</b> for 30–340 pieces in the model, which fits the preferred $40–100 band.</p><p class="tiny">Highest willingness to pay, but crowded (2nd Brick, BriqMe, Etsy) and the most operationally demanding. Position for ages 14+ and adults.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">Pricing rule (used by the prototype)</h3>
+    <p class="small"><code>price = (COGS + AI cost + acquisition cost + payment fixed fee) ÷ (1 − target margin − payment %)</code>, rounded up to $X.99. COGS = parts + inbound shipping + packaging + printed instructions + labour (at $15/h) + outbound USPS shipping + 3% replacement allowance. With a 30% target margin, kits clear the founder's ~30% contribution goal <i>by construction</i>. The open question is whether customers accept those prices.</p>
+  </div>
+</section>
+
+<!-- ================================================================ SUPPLY -->
+<section id="supply">
+  <h2>Supply chain</h2>
+  <div class="scroll card" style="padding:4px 10px">
+  <table>
+    <thead><tr><th>Source</th><th>Genuine</th><th class="n">Cost/pc (model)</th><th>US lead time</th><th>Automation</th><th>Catch</th></tr></thead>
+    <tbody>
+      <tr><td><b>House stock</b> (bulk BrickLink lots of common parts)</td><td>Yes</td><td class="n">$0.04–0.10 (base $0.07)</td><td>Ships same week</td><td>Manual picking</td><td>Upfront cash; limited palette <span class="tag e">Estimate</span></td></tr>
+      <tr><td>BrickLink, bought per order</td><td>Yes</td><td class="n">$0.08–0.15 + $4–6 per store</td><td>3–10 days per store</td><td>Wanted-list XML (seller API only)</td><td>Multi-store inbound shipping <span class="tag e">Estimate</span></td></tr>
+      <tr><td>Brick Owl</td><td>Yes</td><td class="n">≈ BrickLink</td><td>3–10 days</td><td><b>Catalog Cart API</b> (300 lots)</td><td>Check API terms <span class="tag v">Verified API</span></td></tr>
+      <tr><td>LEGO Pick a Brick</td><td>Yes</td><td class="n">$0.06–0.25</td><td>3–5 days (Bestseller)</td><td>None</td><td>Personal-use terms: don't resell <span class="tag v">Verified</span></td></tr>
+      <tr><td>Brickwith (GoBricks; formerly Webrick)</td><td>No</td><td class="n">$0.03–0.06 landed</td><td>~3–4 weeks</td><td>Part-list upload</td><td>Tariffs ~25–35%; "not real LEGO" pushback <span class="tag e">Estimate</span></td></tr>
+      <tr><td>Wobrick MOC (dropship)</td><td>No</td><td class="n">Quote only</td><td>~4–6 weeks</td><td>CSV/XLSX; manual quote</td><td>No published prices <span class="tag a">Supplier claim</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3 style="margin-top:0">Recommended setup by stage</h3><ol class="small">
+      <li><b>Orders 1–10:</b> founder-packed kits from a small genuine house palette (the prototype's 14 parts × 8–10 colours), with a ~$60–120 bulk purchase only <i>after</i> the first paid orders. Ship USPS Ground Advantage.</li>
+      <li><b>10–100 orders a month:</b> pre-sorted bins, printed pick lists, Brick Owl cart API for refills.</li>
+      <li><b>100+ a month:</b> outsourced kitting or a compatible-brick private label. Only after toy-safety counsel.</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">Tariffs &amp; shipping</h3><ul class="small">
+      <li>US de minimis duty exemption suspended indefinitely; every Chinese parcel is dutiable. <span class="tag v">Verified</span></li>
+      <li>Model 25–35% duties on China-sourced bricks unless the supplier quotes delivered duty paid (DDP). Genuine parts from US stores carry <b>no</b> import exposure.</li>
+      <li>USPS Ground Advantage, 1 lb commercial: $7.61–10.67 by zone. <span class="tag v">Verified</span> Model: $8.60 for ≤1 lb, $10.40 for ≤2 lb.</li>
+      <li>Stripe 2.9% + $0.30, with no monthly fee (preferred over Shopify's $39/mo). <span class="tag v">Verified</span></li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ UNIT ECONOMICS -->
+<section id="unit">
+  <h2>Unit economics: real prototype output</h2>
+  <p class="small muted">Each bar is one design generated by the prototype engine and priced with its default cost model (genuine parts from house stock). The figures come from the engine itself, not hand estimates. The point: <b>fixed per-order costs, not bricks, set the price floor.</b></p>
+  <div class="legend" id="unitLegend"></div>
+  <div class="chart" id="unitChart"></div>
+  <details class="tbl"><summary>Table view</summary><div class="scroll" id="unitTable"></div></details>
+  <div class="callout info small">Same designs under other supplier profiles: the 119-piece castle is <b>$54.99</b> with compatible parts, <b>$59.99</b> from house stock, <b>$75.99</b> from Pick a Brick prices, and <b>$83.99</b> bought per order on BrickLink (+$12 inbound shipping). Buying parts per order makes small kits uncompetitive, which is why the plan uses house stock. <span class="tag e">Model</span></div>
+</section>
+
+<!-- ================================================================ FINANCE -->
+<section id="finance">
+  <h2>Interactive financial model (12 months)</h2>
+  <div class="row" style="margin-bottom:12px"><span class="small muted">Scenario:</span>
+    <div class="seg" role="radiogroup" aria-label="Scenario" id="scenarioSeg">
+      <button data-s="conservative">Conservative</button><button data-s="base" class="on">Base</button><button data-s="optimistic">Optimistic</button>
+    </div>
+    <button class="btn" id="resetBtn">Reset inputs</button>
+    <span class="tiny">Edit any input. Everything recalculates live. Nothing is saved or sent anywhere.</span>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Demand</h3>
+    <div class="inputs" id="inDemand"></div>
+    <h3>Per-order economics</h3>
+    <div class="inputs" id="inUnit"></div>
+    <h3>Fixed costs &amp; constraints</h3>
+    <div class="inputs" id="inFixed"></div>
+  </div>
+  <div class="grid4" style="margin:16px 0" id="kpis"></div>
+  <div id="alerts"></div>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Monthly contribution after fixed costs: all scenarios</h3><div class="legend" id="scenLegend"></div><div class="chart" id="scenChart"></div><p class="tiny">Each scenario uses its own demand assumptions with your per-order economics. The thick line is the selected scenario.</p></div>
+    <div class="card"><h3 style="margin-top:0">Cumulative cash (selected scenario)</h3><div class="chart" id="cashChart"></div><p class="tiny">Starts at the startup budget minus initial inventory and setup costs.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">Per-order contribution by product</h3>
+    <div class="scroll" id="productTable"></div>
+  </div>
+  <details class="tbl card" style="margin-top:16px"><summary>Monthly P&amp;L table (selected scenario)</summary><div class="scroll" id="plTable"></div></details>
+</section>
+
+<!-- ================================================================ SENSITIVITY -->
+<section id="sensitivity">
+  <h2>Sensitivity analysis</h2>
+  <p class="small muted">Effect on <b>12-month cumulative profit</b> when each input moves ±20% from your current values, all else held equal. The longest bars are the assumptions to test first.</p>
+  <div class="legend"><span><i style="background:var(--series-1)"></i>input +20%</span><span><i style="background:var(--series-2)"></i>input −20%</span></div>
+  <div class="chart" id="tornado"></div>
+  <details class="tbl"><summary>Table view</summary><div class="scroll" id="tornadoTable"></div></details>
+  <h3>Break-even kit price vs acquisition cost</h3>
+  <p class="small muted">The kit price needed for zero contribution (≥ break-even) at each acquisition cost per order, using your current cost inputs. The founder's preferred band is $40–100.</p>
+  <div class="scroll" id="beTable"></div>
+</section>
+
+<!-- ================================================================ MARKETING -->
+<section id="marketing">
+  <h2>Marketing plan</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Positioning</h3>
+      <p class="small"><b>"Your bricks, new builds."</b> Describe anything and get a buildable design from the bricks you already own, plus the exact missing pieces if you want them. Audience: adults with bulk brick bins, and parents whose kids have outgrown their sets.</p>
+      <p class="small"><b>Channels (in order of cost):</b> short-form video of real builds (TikTok, Reels, Shorts), Reddit communities (follow each subreddit's self-promotion rules), campus clubs and friends, brick fan forums, then small paid tests only after organic conversion is known.</p>
+      <div class="callout warn small">Rules: no fake testimonials, customer counts or reviews. Use "LEGO®" only as an adjective, with the trademark notice. No LEGO logo. Never claim a design is physically tested until it has been built.</div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Launch metrics</h3><ul class="small">
+      <li>Landing → prompt submitted ≥ 30%</li><li>Prompt → design viewed ≥ 70% (quality signal)</li><li>Design → paid (any product) ≥ 3%</li><li>Paid kit realised contribution margin ≥ 25%</li><li>Fulfilment minutes per kit ≤ 40</li><li>Unprompted shares or repeat designs per user</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">12 content ideas</h3>
+  <ol class="small" style="columns:2; column-gap:32px">
+    <li>"I typed a sentence and built it": a 30-second prompt → 3D → real build time-lapse.</li>
+    <li>"What can my kid's old bricks become?" Dump a bin and generate three new builds from it.</li>
+    <li>Budget challenge: "best castle under $40", showing the price breakdown on screen.</li>
+    <li>"Missing 14 pieces": owned vs missing highlighted, then the top-up arrives.</li>
+    <li>Viewer comment requests: build the top-voted prompt each week.</li>
+    <li>Fail Friday: an honest unstable design, why the checker flagged it, and the fix.</li>
+    <li>"Same prompt, 3 budgets": $25, $50 and $100 versions side by side.</li>
+    <li>Dorm-desk builds: a campus-themed series (school colours, mascot-inspired generic animals).</li>
+    <li>Gift explainer: "turn your partner's dog into a brick build" (generic dog recipe + colours).</li>
+    <li>Behind the scenes: how a sentence becomes bricks (voxels → bricks → stability check).</li>
+    <li>Founder diary: real costs of the first 10 kits, shipping included.</li>
+    <li>Sorting ASMR: picking and bagging a kit from the house palette.</li>
+  </ol></div>
+</section>
+
+<!-- ================================================================ TECH -->
+<section id="tech">
+  <h2>Technical architecture</h2>
+  <div class="card">
+    <svg viewBox="0 0 1000 170" role="img" aria-label="Pipeline: prompt, interpreter, design intent, recipes and voxels, brick decomposer, validator, instructions and BOM, pricing and quotes" style="width:100%;height:auto">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a857c"/></marker></defs>
+      <g font-family="system-ui" font-size="12" text-anchor="middle">
+        <g fill="#fff" stroke="#e2ded5"><rect x="5" y="40" width="105" height="56" rx="8"/><rect x="135" y="40" width="115" height="56" rx="8"/><rect x="275" y="40" width="110" height="56" rx="8"/><rect x="410" y="40" width="125" height="56" rx="8"/><rect x="560" y="40" width="120" height="56" rx="8"/><rect x="705" y="40" width="130" height="56" rx="8"/><rect x="860" y="40" width="135" height="56" rx="8"/></g>
+        <g fill="#1e1d1b" font-weight="600"><text x="57" y="64">Prompt / edit</text><text x="192" y="64">Interpreter</text><text x="330" y="64">Design intent</text><text x="472" y="64">Recipes → voxels</text><text x="620" y="64">Brick decomposer</text><text x="770" y="64">Validator</text><text x="927" y="64">BOM · steps · price</text></g>
+        <g fill="#5f5b54" font-size="10.5"><text x="57" y="82">chat / text</text><text x="192" y="82">rule-based (labeled)</text><text x="330" y="82">JSON, versioned</text><text x="472" y="82">16 parametric types</text><text x="620" y="82">inventory-aware</text><text x="770" y="82">studs · overlap · CoM</text><text x="927" y="82">from same model</text></g>
+        <g stroke="#8a857c" marker-end="url(#ar)"><line x1="110" y1="68" x2="133" y2="68"/><line x1="250" y1="68" x2="273" y2="68"/><line x1="385" y1="68" x2="408" y2="68"/><line x1="535" y1="68" x2="558" y2="68"/><line x1="680" y1="68" x2="703" y2="68"/><line x1="835" y1="68" x2="858" y2="68"/></g>
+        <text x="620" y="130" fill="#5f5b54" font-size="11">inventory (sets × copies + loose + adjustments) · supplier profile · budget loop</text>
+        <line x1="620" y1="118" x2="620" y2="98" stroke="#8a857c" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3 style="margin-top:0">What exists (prototype)</h3><ul class="small">
+      <li>React 19 + TypeScript + Vite; three.js viewer (instanced bricks, step mode, click-to-inspect). Runs entirely in the browser; data stays in localStorage.</li>
+      <li>Real part catalogue: 14 standard parts (bricks, slopes, round 1×1) in 20 colours, with LDraw and BrickLink colour IDs.</li>
+      <li>Decomposer: running-bond tiling, slope pairing, seam repair, eight search variants. Prefers owned parts and substitutes colours only when the customer allows it, and lists every substitution.</li>
+      <li>Validator: overlaps, stud-graph connectivity, floating parts, weak single-stud joints, centre-of-mass stability, inventory over-allocation.</li>
+      <li>Imports and exports: Rebrickable-style CSV and BrickLink XML.</li></ul></div>
+    <div class="card"><h3 style="margin-top:0">Next technical steps</h3><ul class="small">
+      <li><b>Optional LLM interpreter</b> (prompt → DesignIntent JSON only; geometry stays deterministic and validated). Clearly labeled, off by default; needs a paid API decision.</li>
+      <li>Plates, tiles and a baseplate part, to connect side-by-side scenes and improve detail.</li>
+      <li>Physical build tests of the 16 recipes, feeding failures back into the validator.</li>
+      <li>Backend for accounts and orders (Stripe Checkout) only after demand is validated.</li>
+      <li>LDraw (.ldr) export so power users can refine designs in Studio.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ ROADMAP -->
+<section id="roadmap">
+  <h2>4-week roadmap (10–15 h/week)</h2>
+  <div class="road">
+    <div class="card"><span class="tag">Week 1 · ~12 h</span><h3>Name &amp; proof</h3><ul class="small"><li>Pick a final name; run USPTO and domain checks (free)</li><li>Physically build 5 prototype designs from bricks you own; log fixes</li><li>Record 3 build videos</li><li>Write a one-page landing + waitlist (static, $0–15 domain)</li></ul><p class="tiny">Exit: 5 real builds, 3 videos, a name with no conflicts found.</p></div>
+    <div class="card"><span class="tag">Week 2 · ~12 h</span><h3>Talk to 15 people</h3><ul class="small"><li>Interview 15 target users (campus, family, online fan groups) on bins, gifts and willingness to pay</li><li>Show the prototype; record which mode they pick</li><li>Post 3–5 short videos; track saves and comments</li></ul><p class="tiny">Exit: ≥ 5 people say they'd pay; ranking of digital vs kit vs top-up.</p></div>
+    <div class="card"><span class="tag">Week 3 · ~14 h</span><h3>Concierge sales</h3><ul class="small"><li>Offer 10 pre-orders: digital $5–9, kit $45–75 (payment link only after the legal checklist)</li><li>Buy a small house palette only against paid orders (≤ $120)</li><li>Hand-pack, time every step</li></ul><p class="tiny">Exit: ≥ 3 paid orders; real minutes per kit measured.</p></div>
+    <div class="card"><span class="tag">Week 4 · ~12 h</span><h3>Measure &amp; decide</h3><ul class="small"><li>Ship, collect feedback and photos (with permission)</li><li>Re-run this model with <i>actual</i> costs and conversion</li><li>Decide: go / pivot to digital-only / stop</li></ul><p class="tiny">Exit: a written go/no-go against the criteria below.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ DECISIONS -->
+<section id="decisions">
+  <h2>Decision log</h2>
+  <div class="scroll card" style="padding:4px 10px"><table>
+    <thead><tr><th>#</th><th>Decision</th><th>Why</th><th>Revisit when</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Independent brand ("Kitwright", temporary); "LEGO" never in the name or domain</td><td>LEGO Fair Play policy; trademark risk rated High</td><td>Before any public page: needs a trademark search</td></tr>
+      <tr><td>2</td><td>Deterministic geometry engine; the interpreter only produces structured intent</td><td>Every brick is validated; no hallucinated geometry; $0 AI cost</td><td>When the parser's limits block real customer prompts</td></tr>
+      <tr><td>3</td><td>Rule-based parser, labeled as such in the UI</td><td>No paid API or billing; honesty requirement</td><td>After demand is validated; LLM as an optional upgrade</td></tr>
+      <tr><td>4</td><td>Inventory-aware generation as the lead differentiator</td><td>The only gap no competitor advertises</td><td>If interviews show inventory entry is too tedious</td></tr>
+      <tr><td>5</td><td>Default supplier profile = genuine house stock</td><td>Buying per order adds $12+ inbound shipping; compatible bricks bring tariff and perception risk</td><td>Beyond ~100 orders a month</td></tr>
+      <tr><td>6</td><td>Price solved for a 30% contribution margin after $10 acquisition cost</td><td>Founder's margin target; acquisition cost is never free</td><td>With measured acquisition cost and conversion</td></tr>
+      <tr><td>7</td><td>Only standard bricks, slopes and round 1×1 in v1</td><td>Reliable connection checking; cheap common parts</td><td>Plates and tiles next (detail, baseplates)</td></tr>
+      <tr><td>8</td><td>Client-only app with localStorage; checkout simulated</td><td>No accounts, payments or personal data during the prototype</td><td>Week 3 concierge: hosted payment links only</td></tr>
+      <tr><td>9</td><td>Position kits for ages 14+ and adults</td><td>Keeps children's-product (CPSIA) testing out of scope pending counsel</td><td>Before selling physical kits at any scale</td></tr>
+      <tr><td>10</td><td>Licensed and trademarked subjects are refused, with a generic alternative offered</td><td>Selling third-party IP is high risk</td><td>Never relaxed without counsel</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ================================================================ RISKS -->
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="scroll card" style="padding:4px 10px"><table>
+    <thead><tr><th>Risk</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>No one pays for AI-generated designs</td><td><span class="tag u">High</span></td><td>Medium</td><td>Concierge pre-sales in week 3, before any spend</td></tr>
+      <tr><td>Designs look too simple next to official sets (voxel style)</td><td><span class="tag u">High</span></td><td>High</td><td>Lead with "from your own bricks" (lower expectations, higher value); add plates and slopes; show real builds</td></tr>
+      <tr><td>Physical builds fail or fall apart</td><td><span class="tag u">High</span></td><td>Medium</td><td>Build every showcased design; validator flags weak joints; refund or replace policy</td></tr>
+      <tr><td>Toy-safety classification (CPSIA) if kits are seen as children's products</td><td><span class="tag u">High</span></td><td>Medium</td><td>Digital-first; 14+/adult positioning; small-parts warning; counsel before scale</td></tr>
+      <tr><td>Trademark or IP claims (name, licensed characters)</td><td><span class="tag u">High</span></td><td>Low–Med</td><td>Independent name; trademark notice; IP filter in the parser (already built)</td></tr>
+      <tr><td>Fulfilment time exceeds 15 h a week</td><td><span class="tag a">Medium</span></td><td>Medium at &gt;40 kits/mo</td><td>The model's hours check; cap pre-orders; digital tier scales freely</td></tr>
+      <tr><td>Reselling Pick a Brick parts breaches personal-use terms</td><td><span class="tag a">Medium</span></td><td>—</td><td>Source from BrickLink and Brick Owl sellers instead</td></tr>
+      <tr><td>A competitor or the LEGO Group adds inventory-aware generation</td><td><span class="tag a">Medium</span></td><td>Medium</td><td>Speed, quality, community; switching costs are low either way</td></tr>
+      <tr><td>Data or API terms (Rebrickable, BrickLink) restrict commercial use</td><td><span class="tag a">Medium</span></td><td>Unknown</td><td>Users import their own CSV; read the terms before any API integration</td></tr>
+      <tr><td>Tariff swings on compatible bricks</td><td><span class="tag">Low now</span></td><td>—</td><td>Genuine US-sourced parts in the pilot</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ================================================================ RECOMMENDATION -->
+<section id="recommendation">
+  <h2>Founder recommendation</h2>
+  <div class="card rec">
+    <p><b>Recommendation: GO, as a 4-week, ≤$150 validation sprint. Not a launch.</b></p>
+    <p class="small">The prototype proves the hard technical part works locally: sentence → validated brick model → parts list → price → instructions, including the owned-bricks and hybrid modes no competitor advertises. What is unproven is whether anyone pays, and whether founder-packed kits fit in 10–15 hours a week. Kits clear 30% contribution only at roughly $45 and above, because fixed per-order costs set the floor. So lead with the near-zero-cost <b>digital "design from my bricks"</b> product and treat kits as a test of willingness to pay.</p>
+    <div class="grid2">
+      <div><h3>Go criteria (end of week 4)</h3><ul class="small"><li>≥ 3 paid orders from people who aren't close friends</li><li>Realised kit contribution margin ≥ 25%</li><li>≤ 40 minutes per kit, and ≤ 15 h/week total</li><li>≥ 4 of 5 showcased designs build without fixes</li></ul></div>
+      <div><h3>Stop or pivot if</h3><ul class="small"><li>0–1 paid orders after 15 interviews and 10 offers → stop, or pivot to a free tool for portfolio/hiring value</li><li>Digital sells but kits don't → digital-only plus a parts-list export</li><li>Kits sell but take too long → raise prices or cut kit size</li></ul></div>
+    </div>
+    <p class="small"><b>Budget, month 1 (planning only; nothing has been purchased):</b> domain ~$12, bulk house-palette parts ≤$120, but only after pre-orders. Packaging ~$15 for 6 mailers and bags. Hosting $0 (static). Total ≈ $60–150, inside the $100–300 range.</p>
+    <p class="small"><b>Do not yet:</b> sign up for a paid AI API, buy inventory before orders, run paid ads, form an LLC, or market to children.</p>
+  </div>
+</section>
+
+<!-- ================================================================ SOURCES -->
+<section id="sources">
+  <h2>Sources &amp; evidence labels</h2>
+  <p class="small">Full citations live in <code>docs/research/</code> (market-competitors.md, sourcing-fulfillment.md, legal-commercial.md, technical-feasibility.md). Key primary sources:</p>
+  <ul class="small">
+    <li>LEGO Group 2025 results: lego.com/aboutus/news/2026/march <span class="tag v">Verified</span></li>
+    <li>Circana via Toy Association, 27 Jan 2026: toyassociation.org <span class="tag v">Verified</span></li>
+    <li>Competitor pricing: 2ndbrick.com, briqme.com, brickoodle.com, App Store listings <span class="tag v">Verified</span></li>
+    <li>Stripe pricing: stripe.com/pricing; Shopify pricing <span class="tag v">Verified</span></li>
+    <li>USPS Ground Advantage commercial rates (ship.com summary of the 2026-06-30 card) <span class="tag v">Verified</span></li>
+    <li>De minimis suspension: Federal Register 2026-12669 <span class="tag v">Verified</span></li>
+    <li>LEGO Fair Play trademark policy: lego.com/legal/notices-and-policies/fair-play <span class="tag v">Verified</span></li>
+    <li>Per-piece costs, labour minutes, packaging: estimates from marketplace price guides and forum ranges <span class="tag e">Estimate</span></li>
+  </ul>
+  <p class="tiny">LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project. Competitor names belong to their owners and are used for comparison only. Prepared by an AI assistant from desk research; verify Unverified items before external use. This is not legal or financial advice.</p>
+</section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(function () {
+'use strict';
+// ---------------------------------------------------------------- helpers
+var $ = function (id) { return document.getElementById(id); };
+var money = function (n, d) { if (!isFinite(n)) return '—'; var s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d === undefined ? 0 : d, maximumFractionDigits: d === undefined ? 0 : d }); return (n < 0 ? '−$' : '$') + s; };
+var money2 = function (n) { return money(n, 2); };
+var pct = function (n) { return isFinite(n) ? (n * 100).toFixed(0) + '%' : '—'; };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var SVGNS = 'http://www.w3.org/2000/svg';
+var tip = $('tip');
+function showTip(host, x, y, html) { var r = host.getBoundingClientRect(); tip.innerHTML = html; tip.style.left = (r.left + window.scrollX + x) + 'px'; tip.style.top = (r.top + window.scrollY + y) + 'px'; tip.style.opacity = 1; }
+function hideTip() { tip.style.opacity = 0; }
+function el(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(min, max, n) { var span = max - min || 1; var step = Math.pow(10, Math.floor(Math.log10(span / n))); var err = span / n / step; step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1; var t = []; for (var v = Math.floor(min / step) * step; v <= max + 1e-9; v += step) t.push(+v.toFixed(6)); return t; }
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+// ---------------------------------------------------------------- unit economics (engine output, house-stock profile)
+var UNIT = [
+  { name: 'Tree', pcs: 18, parts: 1.53, labor: 3.31, ship: 6.50, price: 37.99 },
+  { name: 'Sports car', pcs: 30, parts: 3.04, labor: 4.18, ship: 8.60, price: 44.99 },
+  { name: 'Spaceship', pcs: 46, parts: 5.19, labor: 6.21, ship: 8.60, price: 50.99 },
+  { name: 'Small house', pcs: 52, parts: 3.63, labor: 5.15, ship: 8.60, price: 47.99 },
+  { name: 'Turtle + house', pcs: 68, parts: 4.98, labor: 7.18, ship: 8.60, price: 52.99 },
+  { name: 'Small castle', pcs: 119, parts: 9.04, labor: 7.88, ship: 8.60, price: 59.99 },
+  { name: 'Big castle', pcs: 337, parts: 25.55, labor: 10.25, ship: 12.60, price: 94.99 }
+];
+UNIT.forEach(function (u) {
+  u.pack = 3.75; u.repl = +(u.parts * 0.03).toFixed(2);
+  u.fees = +(u.price * 0.029 + 0.30).toFixed(2); u.cac = 10;
+  u.margin = +(u.price - u.parts - u.labor - u.ship - u.pack - u.repl - u.fees - u.cac).toFixed(2);
+});
+var UNIT_SERIES = [
+  { k: 'parts', label: 'Parts', c: '--series-1' },
+  { k: 'ship', label: 'Shipping', c: '--series-2' },
+  { k: 'labor', label: 'Labour', c: '--series-3' },
+  { k: 'pack', label: 'Packaging + instructions', c: '--series-4' },
+  { k: 'feesCac', label: 'Payment fees + acquisition', c: '--series-5' },
+  { k: 'margin', label: 'Contribution', c: '--series-6' }
+];
+UNIT.forEach(function (u) { u.feesCac = +(u.fees + u.cac + u.repl).toFixed(2); });
+
+function drawUnit() {
+  var host = $('unitChart'); host.innerHTML = '';
+  $('unitLegend').innerHTML = UNIT_SERIES.map(function (s) { return '<span><i style="background:var(' + s.c + ')"></i>' + s.label + '</span>'; }).join('');
+  var W = 900, rowH = 34, padL = 150, padR = 70, H = UNIT.length * rowH + 30;
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Stacked bars of kit price composition per design' }, host);
+  var max = 100, x = function (v) { return padL + v / max * (W - padL - padR); };
+  niceTicks(0, max, 5).forEach(function (t) { el('line', { x1: x(t), x2: x(t), y1: 0, y2: H - 24, stroke: css('--line') }, svg); var tx = el('text', { x: x(t), y: H - 8, 'text-anchor': 'middle' }, svg); tx.textContent = '$' + t; });
+  UNIT.forEach(function (u, i) {
+    var y = i * rowH + 6, acc = 0;
+    var t = el('text', { x: padL - 10, y: y + 16, 'text-anchor': 'end', class: 'lbl' }, svg); t.textContent = u.name;
+    var t2 = el('text', { x: padL - 10, y: y + 28, 'text-anchor': 'end' }, svg); t2.textContent = u.pcs + ' pcs';
+    UNIT_SERIES.forEach(function (s, si) {
+      var v = Math.max(0, u[s.k]); if (!v) return;
+      var x0 = x(acc), w = Math.max(1, x(acc + v) - x0 - 2); acc += v;
+      var last = si === UNIT_SERIES.length - 1;
+      var r = el('rect', { x: x0, y: y + 4, width: w, height: 22, fill: 'var(' + s.c + ')', rx: last ? 4 : 0 }, svg);
+      var hit = el('rect', { x: x0, y: y, width: w + 2, height: 30, fill: 'transparent' }, svg);
+      hit.addEventListener('mousemove', function (e) { var b = host.getBoundingClientRect(); showTip(host, e.clientX - b.left, e.clientY - b.top, '<b>' + esc(u.name) + '</b> · ' + s.label + ': <b>' + money2(v) + '</b> (' + pct(v / u.price) + ' of price)'); r.setAttribute('opacity', 0.8); });
+      hit.addEventListener('mouseleave', function () { hideTip(); r.setAttribute('opacity', 1); });
+    });
+    var pt = el('text', { x: x(u.price) + 8, y: y + 20, class: 'lbl' }, svg); pt.textContent = money2(u.price);
+  });
+  $('unitTable').innerHTML = '<table><thead><tr><th>Design</th><th class="n">Pieces</th><th class="n">Parts</th><th class="n">Labour</th><th class="n">Shipping</th><th class="n">Pack+instr.</th><th class="n">Fees+CAC+repl.</th><th class="n">Contribution</th><th class="n">Price</th><th class="n">Margin</th></tr></thead><tbody>' +
+    UNIT.map(function (u) { return '<tr><td>' + u.name + '</td><td class="n">' + u.pcs + '</td><td class="n">' + money2(u.parts) + '</td><td class="n">' + money2(u.labor) + '</td><td class="n">' + money2(u.ship) + '</td><td class="n">' + money2(u.pack) + '</td><td class="n">' + money2(u.feesCac) + '</td><td class="n">' + money2(u.margin) + '</td><td class="n">' + money2(u.price) + '</td><td class="n">' + pct(u.margin / u.price) + '</td></tr>'; }).join('') + '</tbody></table>' +
+    '<p class="tiny">Source: prototype engine run 2026-12-20, profile "genuine house stock" (×0.7 marketplace base prices), labour $15/h, USPS model rates, Stripe 2.9% + $0.30, $10 acquisition cost.</p>';
+}
+
+// ---------------------------------------------------------------- financial model
+var FIELDS = {
+  demand: [
+    { k: 'orders1', label: 'Paid orders in month 1', step: 1, hint: 'All products combined' },
+    { k: 'growth', label: 'Monthly order growth (%)', step: 1, pct: true, hint: 'Compounded, capped by max orders' },
+    { k: 'maxOrders', label: 'Max orders / month', step: 5, hint: 'Market or attention ceiling' },
+    { k: 'mixKit', label: 'Mix: complete kits (%)', step: 1, pct: true },
+    { k: 'mixTopup', label: 'Mix: missing-parts top-ups (%)', step: 1, pct: true, hint: 'Remainder = digital designs' }
+  ],
+  unit: [
+    { k: 'kitPrice', label: 'Kit price ($)', step: 1, hint: 'Engine: $45–95 for 30–340 pcs' },
+    { k: 'kitParts', label: 'Kit parts cost ($)', step: 0.5, hint: '119-pc castle = $9.04 house stock' },
+    { k: 'kitMinutes', label: 'Kit labour (min)', step: 1, hint: 'Pick, bag, QC, pack' },
+    { k: 'kitShip', label: 'Kit outbound shipping ($)', step: 0.25, hint: 'USPS ≤1 lb ≈ $8.60' },
+    { k: 'kitPack', label: 'Packaging + printed instructions ($)', step: 0.25 },
+    { k: 'topPrice', label: 'Top-up price ($)', step: 1 },
+    { k: 'topParts', label: 'Top-up parts cost ($)', step: 0.5 },
+    { k: 'topMinutes', label: 'Top-up labour (min)', step: 1 },
+    { k: 'digPrice', label: 'Digital design price ($)', step: 1 },
+    { k: 'aiCost', label: 'AI / compute cost per design ($)', step: 0.01, hint: '$0 with the local parser' },
+    { k: 'freeDesigns', label: 'Free designs per paid order', step: 1, hint: 'Each costs the AI cost' },
+    { k: 'laborRate', label: 'Labour value ($/h)', step: 1 },
+    { k: 'cac', label: 'Acquisition cost per physical order ($)', step: 1 },
+    { k: 'cacDigital', label: 'Acquisition cost per digital order ($)', step: 0.5 },
+    { k: 'payPct', label: 'Payment fee (%)', step: 0.1, pct: true },
+    { k: 'payFixed', label: 'Payment fixed fee ($)', step: 0.05 },
+    { k: 'replPct', label: 'Refund reserve (% of revenue)', step: 0.5, pct: true, hint: 'On top of 3%-of-parts replacement in COGS' }
+  ],
+  fixed: [
+    { k: 'budget', label: 'Starting budget ($)', step: 10, hint: 'Founder: $100–300' },
+    { k: 'setup', label: 'One-time setup ($)', step: 5, hint: 'Domain, packaging stock' },
+    { k: 'inventory', label: 'Initial house-stock inventory ($)', step: 10, hint: 'Buy only after pre-orders' },
+    { k: 'fixedMonthly', label: 'Fixed costs / month ($)', step: 1, hint: 'Hosting, domain, tools' },
+    { k: 'hoursWeek', label: 'Founder hours / week', step: 1, hint: '10–15 available' },
+    { k: 'overheadHours', label: 'Non-fulfilment hours / month', step: 1, hint: 'Content, support, dev' }
+  ]
+};
+var BASE = { orders1: 5, growth: 0.30, maxOrders: 120, mixKit: 0.45, mixTopup: 0.15, kitPrice: 59.99, kitParts: 9.04, kitMinutes: 31.5, kitShip: 8.60, kitPack: 3.75,
+  topPrice: 29.99, topParts: 2.50, topMinutes: 15, digPrice: 9, aiCost: 0, freeDesigns: 3, laborRate: 15, cac: 10, cacDigital: 3, payPct: 0.029, payFixed: 0.30, replPct: 0.01,
+  budget: 200, setup: 30, inventory: 60, fixedMonthly: 5, hoursWeek: 12, overheadHours: 25 };
+var SCEN = {
+  conservative: { orders1: 2, growth: 0.15, maxOrders: 40 },
+  base: { orders1: 5, growth: 0.30, maxOrders: 120 },
+  optimistic: { orders1: 10, growth: 0.45, maxOrders: 300 }
+};
+var SCEN_STYLE = { conservative: '--series-2', base: '--series-1', optimistic: '--series-3' };
+var inp = Object.assign({}, BASE), scen = 'base';
+
+function buildInputs() {
+  ['demand', 'unit', 'fixed'].forEach(function (g) {
+    var host = $({ demand: 'inDemand', unit: 'inUnit', fixed: 'inFixed' }[g]);
+    host.innerHTML = FIELDS[g].map(function (f) {
+      return '<label>' + f.label + '<input type="number" min="0" step="' + f.step + '" data-k="' + f.k + '" data-pct="' + (f.pct ? 1 : 0) + '">' + (f.hint ? '<span class="hint">' + f.hint + '</span>' : '') + '</label>';
+    }).join('');
+  });
+  document.querySelectorAll('.inputs input').forEach(function (i) {
+    i.addEventListener('input', function () { var v = parseFloat(i.value); if (!isFinite(v) || v < 0) return; inp[i.dataset.k] = i.dataset.pct === '1' ? v / 100 : v; render(); });
+  });
+}
+function syncInputs() { document.querySelectorAll('.inputs input').forEach(function (i) { var v = inp[i.dataset.k]; if (document.activeElement !== i) i.value = i.dataset.pct === '1' ? +(v * 100).toFixed(2) : +(+v).toFixed(2); }); }
+
+function perOrder(p) {
+  var fee = function (price) { return price * p.payPct + p.payFixed; };
+  var ai = p.aiCost * (1 + p.freeDesigns);
+  var kitLabor = p.kitMinutes / 60 * p.laborRate, topLabor = p.topMinutes / 60 * p.laborRate;
+  var topShip = Math.max(4.5, p.kitShip * 0.85);
+  var kit = { name: 'Complete kit', price: p.kitPrice, cogs: p.kitParts + kitLabor + p.kitShip + p.kitPack + p.kitParts * 0.03, fees: fee(p.kitPrice), ai: ai, cac: p.cac, repl: p.kitPrice * p.replPct, minutes: p.kitMinutes };
+  var top = { name: 'Missing-parts top-up', price: p.topPrice, cogs: p.topParts + topLabor + topShip + 1.25, fees: fee(p.topPrice), ai: ai, cac: p.cac, repl: p.topPrice * p.replPct, minutes: p.topMinutes };
+  var dig = { name: 'Digital design', price: p.digPrice, cogs: 0, fees: fee(p.digPrice), ai: ai, cac: p.cacDigital, repl: p.digPrice * p.replPct, minutes: 2 };
+  [kit, top, dig].forEach(function (o) { o.contrib = o.price - o.cogs - o.fees - o.ai - o.cac - o.repl; o.margin = o.price ? o.contrib / o.price : NaN; o.cashLabor = o === dig ? 0 : (o === kit ? kitLabor : topLabor); });
+  return { kit: kit, top: top, dig: dig };
+}
+
+function simulate(p) {
+  var u = perOrder(p), months = [], cash = p.budget - p.setup - p.inventory, cum = 0;
+  var mixDig = Math.max(0, 1 - p.mixKit - p.mixTopup);
+  for (var m = 1; m <= 12; m++) {
+    var orders = Math.min(p.maxOrders, p.orders1 * Math.pow(1 + p.growth, m - 1));
+    var nk = orders * p.mixKit, nt = orders * p.mixTopup, nd = orders * mixDig;
+    var revenue = nk * u.kit.price + nt * u.top.price + nd * u.dig.price;
+    var contrib = nk * u.kit.contrib + nt * u.top.contrib + nd * u.dig.contrib;
+    var profit = contrib - p.fixedMonthly;
+    // cash view: founder labour is not paid out in cash, so add it back
+    var laborValue = nk * u.kit.cashLabor + nt * u.top.cashLabor;
+    var hours = (nk * u.kit.minutes + nt * u.top.minutes + nd * u.dig.minutes) / 60 + p.overheadHours;
+    cash += profit + laborValue; cum += profit;
+    months.push({ m: m, orders: orders, revenue: revenue, contrib: contrib, profit: profit, cum: cum, cash: cash, hours: hours, laborValue: laborValue });
+  }
+  return { u: u, months: months, mixDig: mixDig };
+}
+
+function drawLines(host, series, opts) {
+  host.innerHTML = '';
+  var W = 520, H = 250, padL = 52, padR = 70, padT = 12, padB = 28;
+  var all = []; series.forEach(function (s) { s.data.forEach(function (d) { all.push(d); }); });
+  var lo = Math.min(0, Math.min.apply(null, all)), hi = Math.max(0, Math.max.apply(null, all));
+  if (hi - lo < 1) hi = lo + 1;
+  var ticks = niceTicks(lo, hi, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  var x = function (i) { return padL + i / 11 * (W - padL - padR); }, y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); };
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.label }, host);
+  ticks.forEach(function (t) { el('line', { x1: padL, x2: W - padR, y1: y(t), y2: y(t), stroke: t === 0 ? css('--text-muted') : css('--line') }, svg); var tx = el('text', { x: padL - 6, y: y(t) + 4, 'text-anchor': 'end' }, svg); tx.textContent = money(t); });
+  for (var i = 0; i < 12; i += 1) { if (i % 2 === 0 || i === 11) { var tx = el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg); tx.textContent = 'M' + (i + 1); } }
+  var labelYs = [];
+  series.forEach(function (s) {
+    el('path', { d: s.data.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(''), fill: 'none', stroke: 'var(' + s.c + ')', 'stroke-width': s.bold ? 3 : 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: s.bold || series.length === 1 ? 1 : 0.75 }, svg);
+    var ly = y(s.data[11]) + 4; labelYs.forEach(function (o) { if (Math.abs(o - ly) < 13) ly = o + (ly >= o ? 13 : -13); }); labelYs.push(ly);
+    var t = el('text', { x: W - padR + 6, y: ly, class: 'lbl' }, svg); t.textContent = s.name ? s.name : money(s.data[11]);
+  });
+  var cross = el('line', { y1: padT, y2: H - padB, stroke: css('--text-muted'), 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+  var dots = series.map(function (s) { return el('circle', { r: 4.5, fill: 'var(' + s.c + ')', stroke: '#fff', 'stroke-width': 2, opacity: 0 }, svg); });
+  var hit = el('rect', { x: padL, y: padT, width: W - padL - padR, height: H - padT - padB, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', function (e) {
+    var b = svg.getBoundingClientRect(), sx = (e.clientX - b.left) / b.width * W;
+    var i = Math.max(0, Math.min(11, Math.round((sx - padL) / (W - padL - padR) * 11)));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 1);
+    dots.forEach(function (d, k) { d.setAttribute('cx', x(i)); d.setAttribute('cy', y(series[k].data[i])); d.setAttribute('opacity', 1); });
+    showTip(host, x(i) / W * b.width, y(Math.max.apply(null, series.map(function (s) { return s.data[i]; }))) / H * b.height, '<b>Month ' + (i + 1) + '</b><br>' + series.map(function (s) { return (s.name || opts.single) + ': <b>' + money(s.data[i]) + '</b>'; }).join('<br>'));
+  });
+  hit.addEventListener('mouseleave', function () { hideTip(); cross.setAttribute('opacity', 0); dots.forEach(function (d) { d.setAttribute('opacity', 0); }); });
+}
+
+function render() {
+  syncInputs();
+  var sim = simulate(inp), u = sim.u, ms = sim.months, last = ms[11];
+  var totRev = ms.reduce(function (a, m) { return a + m.revenue; }, 0);
+  var minCash = Math.min.apply(null, ms.map(function (m) { return m.cash; }));
+  var beMonth = ms.findIndex(function (m) { return m.profit > 0; });
+  var capacity = inp.hoursWeek * 4.33;
+  var overMonth = ms.findIndex(function (m) { return m.hours > capacity; });
+  $('hdrContrib').textContent = money2(u.kit.contrib);
+  $('kpis').innerHTML = [
+    ['12-mo revenue', money(totRev), Math.round(ms.reduce(function (a, m) { return a + m.orders; }, 0)) + ' orders'],
+    ['12-mo profit (after labour value)', money(last.cum), 'contribution − fixed costs'],
+    ['Kit contribution', money2(u.kit.contrib), pct(u.kit.margin) + ' margin · target ≥ 30%'],
+    ['Month-12 hours needed', last.hours.toFixed(0) + ' h', 'capacity ≈ ' + capacity.toFixed(0) + ' h/month']
+  ].map(function (t) { return '<div class="tile"><div class="k">' + t[0] + '</div><div class="v">' + t[1] + '</div><div class="d">' + t[2] + '</div></div>'; }).join('');
+  var al = [];
+  if (u.kit.margin < 0.3) al.push(['warn', 'Kit contribution margin is ' + pct(u.kit.margin) + ', below the 30% target. Raise the price, cut kit size, or lower acquisition cost.']);
+  if (u.kit.contrib < 0) al.push(['bad', 'Each kit loses ' + money2(-u.kit.contrib) + ' after fees and acquisition cost.']);
+  if (u.top.contrib < 0) al.push(['warn', 'Missing-parts top-ups lose ' + money2(-u.top.contrib) + ' each at these inputs. Use a minimum order price.']);
+  if (overMonth >= 0) al.push(['bad', 'Workload passes ' + inp.hoursWeek + ' h/week in month ' + (overMonth + 1) + ' (' + ms[overMonth].hours.toFixed(0) + ' h needed vs ' + capacity.toFixed(0) + ' h). Cap orders, shift the mix to digital, or outsource kitting.']);
+  if (minCash < 0) al.push(['bad', 'Cash dips to ' + money(minCash) + '. The starting budget does not cover setup + inventory + early losses.']);
+  if (inp.mixKit + inp.mixTopup > 1) al.push(['warn', 'Kit + top-up mix exceeds 100%; the digital share is set to 0.']);
+  if (!al.length) al.push(['good', 'Margins meet the target, cash stays positive, and the workload fits the founder\'s hours. Remember these are unvalidated assumptions.']);
+  if (beMonth > 0) al.push(['info', 'First month with positive profit: month ' + (beMonth + 1) + '.']);
+  $('alerts').innerHTML = al.map(function (a) { return '<div class="callout ' + a[0] + '">' + a[1] + '</div>'; }).join('');
+
+  var scenSeries = Object.keys(SCEN).map(function (k) {
+    var s = simulate(Object.assign({}, inp, SCEN[k], k === scen ? { orders1: inp.orders1, growth: inp.growth, maxOrders: inp.maxOrders } : {}));
+    return { name: k[0].toUpperCase() + k.slice(1), c: SCEN_STYLE[k], bold: k === scen, data: s.months.map(function (m) { return m.profit; }) };
+  });
+  $('scenLegend').innerHTML = scenSeries.map(function (s) { return '<span><i style="background:var(' + s.c + ')"></i>' + s.name + '</span>'; }).join('');
+  drawLines($('scenChart'), scenSeries, { label: 'Monthly profit by scenario' });
+  drawLines($('cashChart'), [{ c: SCEN_STYLE[scen], bold: true, data: ms.map(function (m) { return m.cash; }) }], { label: 'Cumulative cash balance', single: 'Cash' });
+
+  $('productTable').innerHTML = '<table><thead><tr><th>Product</th><th class="n">Price</th><th class="n">COGS (incl. labour)</th><th class="n">Payment fees</th><th class="n">AI cost</th><th class="n">Acquisition</th><th class="n">Refund/repl.</th><th class="n">Contribution</th><th class="n">Margin</th><th class="n">Min/order</th></tr></thead><tbody>' +
+    [u.kit, u.top, u.dig].map(function (o) { return '<tr class="' + (o.contrib < 0 ? 'neg' : '') + '"><td>' + o.name + '</td><td class="n">' + money2(o.price) + '</td><td class="n">' + money2(o.cogs) + '</td><td class="n">' + money2(o.fees) + '</td><td class="n">' + money2(o.ai) + '</td><td class="n">' + money2(o.cac) + '</td><td class="n">' + money2(o.repl) + '</td><td class="n">' + money2(o.contrib) + '</td><td class="n">' + pct(o.margin) + '</td><td class="n">' + o.minutes.toFixed(0) + '</td></tr>'; }).join('') + '</tbody></table>' +
+    '<p class="tiny">Top-up shipping is modelled at 85% of kit shipping (minimum $4.50) plus $1.25 packaging. Labour is valued at the labour rate even though the founder is unpaid; the cash chart adds it back.</p>';
+  $('plTable').innerHTML = '<table><thead><tr><th>Month</th><th class="n">Orders</th><th class="n">Revenue</th><th class="n">Contribution</th><th class="n">Profit</th><th class="n">Cumulative</th><th class="n">Cash</th><th class="n">Hours</th></tr></thead><tbody>' +
+    ms.map(function (m) { return '<tr class="' + (m.profit < 0 ? 'neg' : '') + '"><td>M' + m.m + '</td><td class="n">' + m.orders.toFixed(1) + '</td><td class="n">' + money(m.revenue) + '</td><td class="n">' + money(m.contrib) + '</td><td class="n">' + money(m.profit) + '</td><td class="n">' + money(m.cum) + '</td><td class="n">' + money(m.cash) + '</td><td class="n">' + m.hours.toFixed(0) + '</td></tr>'; }).join('') + '</tbody></table>';
+  drawTornado();
+  drawBreakEven(u);
+}
+
+var SENS = [['kitPrice', 'Kit price'], ['orders1', 'Month-1 orders'], ['growth', 'Monthly growth'], ['cac', 'Acquisition cost (physical)'], ['kitMinutes', 'Kit labour minutes'], ['kitShip', 'Shipping'], ['kitParts', 'Kit parts cost'], ['mixKit', 'Kit share of mix'], ['digPrice', 'Digital price'], ['laborRate', 'Labour value']];
+function drawTornado() {
+  var base = simulate(inp).months[11].cum;
+  var rows = SENS.map(function (s) {
+    var up = Object.assign({}, inp), dn = Object.assign({}, inp); up[s[0]] = inp[s[0]] * 1.2; dn[s[0]] = inp[s[0]] * 0.8;
+    return { label: s[1], up: simulate(up).months[11].cum - base, dn: simulate(dn).months[11].cum - base };
+  }).sort(function (a, b) { return Math.max(Math.abs(b.up), Math.abs(b.dn)) - Math.max(Math.abs(a.up), Math.abs(a.dn)); });
+  var host = $('tornado'); host.innerHTML = '';
+  var W = 900, rowH = 30, padL = 200, padR = 90, H = rows.length * rowH + 26;
+  var m = Math.max(1, Math.max.apply(null, rows.map(function (r) { return Math.max(Math.abs(r.up), Math.abs(r.dn)); })));
+  var cx = padL + (W - padL - padR) / 2, sc = (W - padL - padR) / 2 / m;
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Tornado chart of 12-month profit sensitivity' }, host);
+  el('line', { x1: cx, x2: cx, y1: 0, y2: H - 20, stroke: css('--text-muted') }, svg);
+  var bt = el('text', { x: cx, y: H - 4, 'text-anchor': 'middle' }, svg); bt.textContent = 'base ' + money(base);
+  rows.forEach(function (r, i) {
+    var y = i * rowH + 4;
+    var t = el('text', { x: padL - 10, y: y + 15, 'text-anchor': 'end', class: 'lbl' }, svg); t.textContent = r.label;
+    [['up', '--series-1', y + 1], ['dn', '--series-2', y + 12]].forEach(function (d) {
+      var v = r[d[0]], w = Math.max(1, Math.abs(v) * sc), x0 = v >= 0 ? cx + 1 : cx - w - 1;
+      var rect = el('rect', { x: x0, y: d[2], width: w, height: 10, rx: 3, fill: 'var(' + d[1] + ')' }, svg);
+      rect.addEventListener('mousemove', function (e) { var b = host.getBoundingClientRect(); showTip(host, e.clientX - b.left, e.clientY - b.top, esc(r.label) + ' ' + (d[0] === 'up' ? '+20%' : '−20%') + ': <b>' + (v >= 0 ? '+' : '') + money(v) + '</b>'); });
+      rect.addEventListener('mouseleave', hideTip);
+    });
+    var big = Math.abs(r.up) >= Math.abs(r.dn) ? r.up : r.dn;
+    var vt = el('text', { x: W - padR + 8, y: y + 15 }, svg); vt.textContent = '±' + money(Math.max(Math.abs(r.up), Math.abs(r.dn)));
+  });
+  $('tornadoTable').innerHTML = '<table><thead><tr><th>Input</th><th class="n">+20%</th><th class="n">−20%</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r.label + '</td><td class="n">' + money(r.up) + '</td><td class="n">' + money(r.dn) + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function drawBreakEven(u) {
+  var cacs = [0, 5, 10, 15, 20, 30];
+  var fixedCost = u.kit.cogs + inp.payFixed + u.kit.ai;
+  var cell = function (cac, margin) { var p = (fixedCost + cac) / (1 - inp.payPct - inp.replPct - margin); return p > 0 && isFinite(p) ? money2(p) : '—'; };
+  $('beTable').innerHTML = '<table><thead><tr><th>Acquisition cost / kit order</th>' + cacs.map(function (c) { return '<th class="n">$' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    '<tr><td>Break-even kit price (0% margin)</td>' + cacs.map(function (c) { return '<td class="n">' + cell(c, 0) + '</td>'; }).join('') + '</tr>' +
+    '<tr><td>Price for 30% contribution</td>' + cacs.map(function (c) { return '<td class="n">' + cell(c, 0.3) + '</td>'; }).join('') + '</tr></tbody></table>' +
+    '<p class="tiny">Uses the current kit COGS (' + money2(u.kit.cogs) + ', including labour) and fees. Assumes the same kit size at every price.</p>';
+}
+
+// ---------------------------------------------------------------- wiring
+document.querySelectorAll('#scenarioSeg button').forEach(function (b) {
+  b.addEventListener('click', function () { scen = b.dataset.s; Object.assign(inp, SCEN[scen]); document.querySelectorAll('#scenarioSeg button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(); });
+});
+$('resetBtn').addEventListener('click', function () { inp = Object.assign({}, BASE, SCEN[scen]); render(); });
+var links = document.querySelectorAll('nav.side a');
+var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); }); }); }, { rootMargin: '-30% 0px -60% 0px' }) : null;
+if (io) document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+
+buildInputs(); drawUnit(); render();
+})();
+</script>
+</body>
+</html>
