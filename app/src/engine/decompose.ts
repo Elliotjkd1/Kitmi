@@ -215,14 +215,18 @@ export function repairSeams(placements: Placement[], mode: InventoryMode, stock:
   detachedCount: (ps: Placement[]) => { count: number; detached: Set<string> }, maxIter = 40): Placement[] {
   let ps = placements.map((p) => ({ ...p }));
   let state = detachedCount(ps);
-  const lengthsFor = (width: number) => RECT_BRICKS.filter((b) => Math.min(b.w, b.d) === width).map((b) => Math.max(b.w, b.d));
-  const partFor = (len: number, width: number) => RECT_BRICKS.find((b) => Math.min(b.w, b.d) === width && Math.max(b.w, b.d) === len);
+  // bricks re-split into bricks, plates into plates
+  let LIST = RECT_BRICKS;
+  const lengthsFor = (width: number) => LIST.filter((b) => Math.min(b.w, b.d) === width).map((b) => Math.max(b.w, b.d));
+  const partFor = (len: number, width: number) => LIST.find((b) => Math.min(b.w, b.d) === width && Math.max(b.w, b.d) === len);
+  const splittable = (p: Placement) => { const k = PART_BY_ID[p.part]?.kind; return k === 'brick' || k === 'plate'; };
   const ownedUse = () => { const m = new Map<string, number>(); for (const p of ps) if (p.source === 'owned') m.set(stockKey(p.part, p.color), (m.get(stockKey(p.part, p.color)) ?? 0) + 1); return m; };
   for (let iter = 0; iter < maxIter && state.count > 0; iter++) {
     let improved = false;
-    outer: for (const b of ps.filter((p) => state.detached.has(p.uid) && PART_BY_ID[p.part]?.kind === 'brick')) {
+    outer: for (const b of ps.filter((p) => state.detached.has(p.uid) && splittable(p))) {
+      LIST = PART_BY_ID[b.part].kind === 'plate' ? RECT_PLATES : RECT_BRICKS;
       for (const a of ps) {
-        if (a === b || a.y !== b.y || a.color !== b.color || PART_BY_ID[a.part]?.kind !== 'brick') continue;
+        if (a === b || a.y !== b.y || a.color !== b.color || PART_BY_ID[a.part]?.kind !== PART_BY_ID[b.part].kind) continue;
         let axis: 'x' | 'z' | null = null;
         if (a.z === b.z && a.d === b.d && (a.x + a.w === b.x || b.x + b.w === a.x) && a.d <= 2) axis = 'x';
         else if (a.x === b.x && a.w === b.w && (a.z + a.d === b.z || b.z + b.d === a.z) && a.w <= 2) axis = 'z';

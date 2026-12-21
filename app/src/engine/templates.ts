@@ -164,14 +164,16 @@ const spaceship: Recipe = {
     if (F(s, 'engines', r)) box(g, -2, 0, z0, 2, 2, Hw, C(s, 'engines', r), 'engines');
     box(g, F(s, 'engines', r) ? -2 : 0, 2, z0, L - 1 + (F(s, 'engines', r) ? 2 : 0), 1, Hw, C(s, 'hull', r), 'deck');
     box(g, L - 1, 2, z0 + 1, 3, 1, Hw - 2, C(s, 'hull', r), 'deck'); // deck runs over the nose so it is held from above
-    if (F(s, 'wings', r)) {
-      // wings are two layers thick so the overhanging halves interlock with the part that passes through the hull
-      const wl = Math.max(3, Math.round(L * 0.5));
-      box(g, 1, 1, z0 - ws, wl, 1, Hw + 2 * ws, C(s, 'wings', r), 'wings');
-      box(g, 1, 2, z0 - ws, wl, 1, ws, C(s, 'wings', r), 'wings');
-      box(g, 1, 2, z0 + Hw, wl, 1, ws, C(s, 'wings', r), 'wings');
-    }
     paint(g, 0, 2, z0, L - 1, 1, 1, C(s, 'accent', r), 'stripe');
+    if (F(s, 'wings', r)) {
+      // thin wings: two plate courses. The lower one passes right through the hull (held by it), the upper one
+      // covers the overhanging halves so their seams are bridged.
+      const wl = Math.max(3, Math.round(L * 0.5));
+      box(g, 1, 2, z0 - ws, wl, 1, Hw + 2 * ws, C(s, 'wings', r), 'wings');
+      box(g, 1, 3, z0 - ws, wl, 1, ws, C(s, 'wings', r), 'wings');
+      box(g, 1, 3, z0 + Hw, wl, 1, ws, C(s, 'wings', r), 'wings');
+    }
+    g.plates.add(2); g.plates.add(3); // deck, wings and canopy base are plates: a flatter, sleeker ship
     box(g, L - 5, 3, z0 + 1, 3, 1, Hw - 2, C(s, 'cockpit', r), 'cockpit');
     if (F(s, 'fin', r)) box(g, 0, 3, z0 + Math.floor(Hw / 2), 2, 2, 1, C(s, 'accent', r), 'fin');
     return g;
