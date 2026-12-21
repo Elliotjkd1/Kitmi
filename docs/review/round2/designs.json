@@ -1,0 +1,341 @@
+[
+ {
+  "prompt": "A cute food truck run by a fox, selling ice cream",
+  "slug": "a-cute-food-truck-run-by-a-fox-selling-i",
+  "seconds": 116,
+  "revised": true,
+  "title": "Fox & Scoop",
+  "summary": "A white-cheeked fox serves vanilla, strawberry and orange cones from a little blue truck. Its paws support its muzzle, and a slim bracket behind the cones supports the middle of the striped canopy.",
+  "plan": {
+   "definingFeatures": [
+    "A pointed-eared fox leans over the counter, with white cheeks and a black button nose.",
+    "Three wafer cones show the day's flavours.",
+    "A pink-and-white striped canopy shades the hatch.",
+    "The blue cab steps down from the taller white kitchen."
+   ],
+   "mustSee": [
+    "fox",
+    "flavour cones",
+    "striped canopy"
+   ],
+   "scale": "The 15-stud-long truck has a minifigure-scale cab and an eight-stud-wide serving hatch.",
+   "silhouette": "The low bonnet faces east. On the south side, the counter and canopy project one stud beyond the kitchen wall.",
+   "palette": [
+    "Medium Azure for the bodywork",
+    "White for the kitchen, vanilla and muzzle",
+    "Bright Pink for the canopy and strawberry",
+    "Orange for the fox and orange swirl",
+    "Tan for the wafers and counter",
+    "Black for the chassis, eyes and nose"
+   ],
+   "focalPoint": "The fox peeks over three swirled cones with its chin propped on its paws.",
+   "passes": [
+    "Set the chassis on two axles and bridge the wheel arches with the floor.",
+    "Build the kitchen, open the serving hatch and step the cab roof down.",
+    "Add the counter, canopy bracket and pink-and-white stripes.",
+    "Fit the glazing, rear door, headlamps and bumper.",
+    "Build the fox with its paws beneath its muzzle, then set out the cones."
+   ]
+  },
+  "metrics": {
+   "pieces": 159,
+   "kit": 71.99,
+   "partsCost": 12.64,
+   "dims": {
+    "w": 15,
+    "d": 7,
+    "h": 11,
+    "hUnits": 11
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Tile Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A cozy corner bakery with a striped awning and flower boxes",
+  "slug": "a-cozy-corner-bakery-with-a-striped-awni",
+  "seconds": 120,
+  "revised": true,
+  "title": "The Corner Loaf",
+  "summary": "A golden loaf marks the entrance, beside a striped awning and two flower boxes. The stoop and planter footings extend beneath the shop walls and share a continuous pavement with the bakery.",
+  "plan": {
+   "definingFeatures": [
+    "Dark Red and White striped awning",
+    "Golden loaf sign with three flour marks",
+    "Clear windows onto the bread counter",
+    "Flower boxes on both street faces",
+    "Four-pane door and brick stoop"
+   ],
+   "mustSee": [
+    "striped awning",
+    "loaf sign",
+    "flower box"
+   ],
+   "scale": "Minifigure scale gives the entrance a four-stud-wide door and leaves room for loaves behind the glass.",
+   "silhouette": "A low stepped parapet frames the loaf sign above the entrance. The awning, stoop and planters project onto the pavement.",
+   "palette": [
+    "Tan for walls, pavement and flour marks",
+    "Dark Red for brickwork, door, stripes and blossoms",
+    "White for frames, cornice, stripes and blossoms",
+    "Reddish Brown for timber and parapet",
+    "Orange for crusts",
+    "Green for leaves"
+   ],
+   "focalPoint": "Three pale scoring marks cross the crown of the golden loaf above the door.",
+   "passes": [
+    "Lay a continuous pavement and tie the stoop and both planter footings into the shop floor.",
+    "Raise the hollow walls, cornice and stepped parapet.",
+    "Stripe the awning and shape the loaf sign.",
+    "Fit the entrance, clear windows, chimney and bread counter.",
+    "Stock the counter and plant the flower boxes."
+   ]
+  },
+  "metrics": {
+   "pieces": 320,
+   "kit": 106.99,
+   "partsCost": 30.46,
+   "dims": {
+    "w": 19,
+    "d": 15,
+    "h": 16,
+    "hUnits": 14.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Colour substitutions (parts not made in the requested colour): 3× Dark Red → Red."
+   ]
+  }
+ },
+ {
+  "prompt": "A sleepy red panda peeking out of a hollow log, with both eyes, little ears and its striped tail visible.",
+  "slug": "a-sleepy-red-panda-peeking-out-of-a-holl",
+  "seconds": 105,
+  "revised": true,
+  "title": "Asleep in the Hollow",
+  "summary": "The sleepy red panda rests its muzzle on a projecting wooden lip, with both closed eyes on the foremost cheek ledges and its striped tail curled toward its chin. A recessed brow support and a rib inside the rear opening carry the middle of the log’s rim.",
+  "plan": {
+   "definingFeatures": [
+    "A rust-orange face with two closed eyes and white cheek patches",
+    "Two little white-tipped ears just outside the bark arch",
+    "A white muzzle resting on the worn lip of the log",
+    "A thick striped tail hooked around the east side"
+   ],
+   "mustSee": [
+    "closed eye",
+    "little ear",
+    "striped tail"
+   ],
+   "scale": "The eight-stud-wide head leaves room for two-stud eyelids on either side of a separate muzzle.",
+   "silhouette": "A squat log opens to the south. The cheeks project beyond the rim, the ears rise on either side of the forehead, and the tail curls low beside the chin.",
+   "palette": [
+    "Orange for fur",
+    "White for cheeks, brows and ear tips",
+    "Black for eyelids and nose",
+    "Reddish Brown for bark and tail rings",
+    "Dark Tan for exposed wood",
+    "Dark Green for moss and woodland floor"
+   ],
+   "focalPoint": "Two black eyelids rest on the front edges of the white cheeks above a little button nose.",
+   "passes": [
+    "Shape the log floor and extend a narrow wooden lip beneath the chin.",
+    "Build the bark shell with an inner rear rib and a recessed support above the forehead.",
+    "Colour the cut ends and add the branch knot and moss.",
+    "Nest the panda in the opening and curl its banded tail forward.",
+    "Build out the muzzle and cheeks, then place the eyelids, brow spots and ear tips."
+   ]
+  },
+  "metrics": {
+   "pieces": 309,
+   "kit": 99.99,
+   "partsCost": 24.92,
+   "dims": {
+    "w": 17,
+    "d": 14,
+    "h": 11,
+    "hUnits": 10
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Tile Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A lemon-yellow delivery van that rolls, with a low roof rack and a clearly visible stack of parcels in the open side hatch.",
+  "slug": "a-lemon-yellow-delivery-van-that-rolls-w",
+  "seconds": 41,
+  "revised": false,
+  "title": "Lemon Drop Parcel Van",
+  "summary": "A pocket-sized yellow delivery van rolls on two wheel pairs. Its five-stud side hatch frames a stack of taped cartons, and a low black rack sits over the white cargo roof.",
+  "plan": {
+   "definingFeatures": [
+    "Lemon-yellow panel body with a short projecting bonnet",
+    "Two rolling axles with clearance above each tyre",
+    "Open east-side hatch with a stepped stack of parcels",
+    "Low roof rack with two runners and two crossbars"
+   ],
+   "mustSee": [
+    "side hatch",
+    "parcel stack",
+    "roof rack"
+   ],
+   "scale": "Compact minifigure-scale exterior, four studs wide and eleven studs long. The loading hatch takes up five studs of the passenger side.",
+   "silhouette": "A low bonnet steps up to a glazed cab. The taller cargo body has a long opening on its east side and a shallow rack over the rear half.",
+   "palette": [
+    "Yellow for the bodywork and hatch surround",
+    "Black for the chassis, grille and roof rack",
+    "White for the roof and headlamps",
+    "Tan for cartons and packing tape",
+    "Reddish Brown for the large shipping carton",
+    "Red for the tail lamps"
+   ],
+   "focalPoint": "A taped brown carton sits at the hatch lip with a smaller tan parcel stacked on its rear half. There is daylight above the stack.",
+   "passes": [
+    "Join the two wheel holders with a narrow chassis and span it with the cargo floor.",
+    "Build the cab and cargo shell, open the side hatch and step the bonnet down.",
+    "Cap the body in white and fit the glazing, grille and rear lamps.",
+    "Load the cartons at the open edge and fit the low roof rack."
+   ]
+  },
+  "metrics": {
+   "pieces": 89,
+   "kit": 57.99,
+   "partsCost": 6.27,
+   "dims": {
+    "w": 4,
+    "d": 11,
+    "h": 9,
+    "hUnits": 9.33
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A corner aquarium shop in no more than 180 pieces, with two orange fish visible through the front window and a blue awning.",
+  "slug": "a-corner-aquarium-shop-in-no-more-than-1",
+  "seconds": 75,
+  "revised": true,
+  "title": "Two Fins Corner Aquarium",
+  "summary": "Two orange fish face each other behind three clear panes beside the blue-awning entrance. The azure roof now ends directly above the east wall, eliminating the unsupported corner stud while preserving the shopfront.",
+  "plan": {
+   "definingFeatures": [
+    "Two orange fish facing each other against an azure tank lining",
+    "Three clear front panes above a sand-coloured sill",
+    "A blue awning over the corner entrance",
+    "A blue-framed display window on the east wall"
+   ],
+   "mustSee": [
+    "left orange fish",
+    "right orange fish",
+    "blue awning"
+   ],
+   "scale": "Minifigure scale fits a four-stud door beside a six-stud aquarium display.",
+   "silhouette": "A low shop with a white parapet and a shallow doorstep. The azure roof sits flush with the east wall and projects one stud on the other three sides.",
+   "palette": [
+    "White for walls, parapet and front frames",
+    "Blue for the awning, door and side frames",
+    "Medium Azure for the roof and tank lining",
+    "Orange for the fish",
+    "Tan for sand and paving",
+    "Green for aquarium plants"
+   ],
+   "focalPoint": "Two rounded orange fish meet nose to nose, with their flat tails pointing toward the planted ends of the tank.",
+   "passes": [
+    "Build the plinth and hollow walls.",
+    "Cap the shop with the trimmed roof, parapet and entrance awning.",
+    "Add the doorstep, tank lining and sand shelf.",
+    "Fit the door and clear windows.",
+    "Place the fish and plants immediately behind the front glass."
+   ]
+  },
+  "metrics": {
+   "pieces": 133,
+   "kit": 66.99,
+   "partsCost": 11.72,
+   "dims": {
+    "w": 14,
+    "d": 9,
+    "h": 9,
+    "hUnits": 9
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Colour substitutions (parts not made in the requested colour): 2× Green → Bright Green.",
+    "Within the 180-piece limit: 133 pieces."
+   ]
+  }
+ }
+]

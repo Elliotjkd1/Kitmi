@@ -324,14 +324,43 @@ describe('review round 1 fixes', () => {
     const plan = { definingFeatures: [], mustSee: ['fox'], scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] };
     const hidden = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' }), op({ op: 'box', x: 0, y: 3, z: 4, w: 6, h: 2, d: 2, color: 'White', label: 'front wall' }), op({ op: 'box', x: 4, y: 3, z: 0, w: 2, h: 2, d: 4, color: 'White', label: 'side wall' }), op({ op: 'box', x: 0, y: 5, z: 0, w: 6, h: 1, d: 6, color: 'White', label: 'roof slab' })]) };
     hidden.script.plan = plan;
-    expect(critique(generateDesign(hidden, emptyInventory(), cfg)).join(' ')).toMatch(/"fox" is a must-see feature/);
+    expect(critique(generateDesign(hidden, emptyInventory(), cfg)).join(' ')).toMatch(/"fox head" cannot be seen/);
     const shown = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' })]) };
     shown.script.plan = plan;
-    expect(critique(generateDesign(shown, emptyInventory(), cfg)).join(' ')).not.toMatch(/must-see/);
+    expect(critique(generateDesign(shown, emptyInventory(), cfg)).join(' ')).not.toMatch(/cannot be seen|must-see/);
   });
   it('the result reports the piece target honestly', () => {
     const r = generateDesign(tudor({ targetPieces: 300 }), emptyInventory(), cfg);
     expect(r.messages.join(' ')).toMatch(/Piece target 300.*built \d+ \(\+\d+%\)/);
+  });
+});
+
+describe('review round 2 fixes', () => {
+  const plan = (mustSee: string[]) => ({ definingFeatures: [], mustSee, scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] });
+  it('"two fish" needs two separately labelled fish, each visible', () => {
+    const one = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 1, y: 1, z: 4, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish' })]);
+    one.script.plan = plan(['two orange fish']);
+    expect(critique(generateDesign(one, emptyInventory(), cfg)).join(' ')).toMatch(/asks for 2, but only 1/);
+    const two = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 1, y: 1, z: 4, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish 1' }), op({ op: 'box', x: 4, y: 1, z: 4, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish 2' })]);
+    two.script.plan = plan(['two orange fish']);
+    expect(critique(generateDesign(two, emptyInventory(), cfg)).join(' ')).not.toMatch(/asks for|cannot be seen/);
+  });
+  it('a fish behind a clear window counts as visible; behind a brick wall it does not', () => {
+    const build = (front: BuildOp) => {
+      const d = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 2, y: 1, z: 2, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish' }),
+        op({ op: 'box', x: 0, y: 1, z: 5, w: 6, h: 4, d: 1, color: 'Medium Azure', label: 'front wall' }), op({ op: 'box', x: 5, y: 1, z: 0, w: 1, h: 4, d: 5, color: 'Medium Azure', label: 'side wall' }),
+        op({ op: 'box', x: 0, y: 5, z: 0, w: 6, h: 1, d: 6, color: 'Medium Azure', label: 'roof' }), front]);
+      d.script.plan = plan(['fish']);
+      return critique(generateDesign(d, emptyInventory(), cfg)).join(' ');
+    };
+    expect(build(op({ op: 'part', part: 'window_small', x: 2, y: 1, z: 5, color: 'White', style: 'S', label: 'shop window' }))).not.toMatch(/cannot be seen/);
+    expect(build(op({ op: 'paint', x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, color: 'White', label: 'nothing' }))).toMatch(/"fish" cannot be seen/);
+  });
+  it('slope parts are real 45° slopes facing the requested way', () => {
+    const d = generateDesign(design([op({ op: 'box', w: 4, h: 2, d: 4, color: 'Orange', label: 'head' }), op({ op: 'part', part: 'slope_1x2', x: 0, y: 2, z: 1, color: 'Orange', style: 'S', label: 'left ear' }), op({ op: 'part', part: 'slope_2x2', x: 2, y: 2, z: 1, color: 'Orange', style: 'E', label: 'right ear' })]), emptyInventory(), cfg);
+    const ears = d.placements.filter((p) => p.feature.includes('ear'));
+    expect(ears.map((p) => [p.part, p.facing]).sort()).toEqual([['3039', 'E'], ['3040', 'S']]);
+    expect(d.validation.connected).toBe(true);
   });
 });
 

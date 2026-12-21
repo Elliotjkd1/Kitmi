@@ -60,10 +60,15 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
   } else if (look === 'door') {
     if (role === 'main') { frame(0.3, 0.1, 0.35); studs(); }
     if (role === 'panel') {
-      const ph = h - 0.45;
-      g.push(boxAt(0.32, 0.1, 0.35, w - 0.64, ph, 0.22));
-      for (const [px, py] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.push(boxAt(0.65 + px * (w - 1.3) / 2, ph * 0.55 + py * ph * 0.2, 0.57, (w - 1.3) / 2 - 0.1, ph * 0.17, 0.04));
-      g.push(cylAt(w - 0.7, ph * 0.45, 0.62, 0.08, 0.08, 8));
+      // 60623: solid lower panel, four open panes above bounded by stiles, rails and muntins
+      const ph = h - 0.45, x0 = 0.32, W = w - 0.64, z0 = 0.35, t = 0.22, bar = 0.14;
+      const yU = 0.1 + ph * 0.45, yT = 0.1 + ph, hu = yT - yU;
+      g.push(boxAt(x0, 0.1, z0, W, ph * 0.45, t));
+      g.push(boxAt(x0 + 0.3, 0.35, z0 + t, W - 0.6, ph * 0.45 - 0.5, 0.04)); // raised panel
+      g.push(boxAt(x0, yU, z0, bar, hu, t), boxAt(x0 + W - bar, yU, z0, bar, hu, t)); // stiles
+      g.push(boxAt(x0, yT - bar, z0, W, bar, t), boxAt(x0, yU + hu / 2 - bar / 2, z0, W, bar, t)); // top rail, middle muntin
+      g.push(boxAt(x0 + W / 2 - bar / 2, yU, z0, bar, hu, t)); // vertical muntin
+      g.push(cylAt(w - 0.7, ph * 0.42, 0.62, 0.08, 0.08, 8));
     }
   } else if (look === 'fence') {
     g.push(boxAt(GAP / 2, 0, 0.1, w - GAP, H / 3 - GAP, 0.8));

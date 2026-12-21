@@ -71,6 +71,8 @@ export const DETAIL_PARTS: Record<string, { id: PartId; use: string }> = {
   flower: { id: '24866', use: '1x1 flower (plate height), placed on top of a stud; nothing goes on it' },
   round_plate: { id: '6141', use: '1x1 round plate (plate height): buds, knobs, berries, lamps' },
   round_tile: { id: '98138', use: '1x1 round tile (plate height, smooth): eyes, buttons, lamp lenses, cobbles' },
+  slope_1x2: { id: '3040', use: '45° slope 1 wide x 2 deep, 1 brick tall: high stud row at the back, slopes down toward the facing side (style N/E/S/W). Tapered ears, beaks, noses, sign ends, roof tips' },
+  slope_2x2: { id: '3039', use: '45° slope 2 wide x 2 deep, 1 brick tall, sloping down toward the facing side: bigger ears, snouts, hoods, awning ends' },
   round_brick: { id: '3062b', use: '1x1 round brick (1 brick tall): posts, lamp posts, trunks, chimney pots' },
   wheel_pair: { id: '4870', use: 'two real wheels on a 2x2 holder plate: footprint 4 wide (the wheels stick out 1 stud each side) x 2 deep, 1 brick tall; the axle runs along x when style is S/N, along z when E/W. Build the chassis on its 2 middle columns; keep the 1-stud wheel columns empty one layer above (wheel arches)' },
   figure: { id: '973c01', use: 'minifigure 2 wide x 4 bricks tall: torso color, legs color2, yellow head' },

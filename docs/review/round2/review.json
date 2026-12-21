@@ -1,0 +1,101 @@
+{
+  "overall": "The delivery van is the strongest design. Its open hatch lets a buyer see the stepped parcels and packing tape at a glance. The aquarium is the clearest miss. It meets the 180-piece cap with 47 pieces to spare, yet the two fish are hard to find. Across all five, the biggest opportunity is to make the defining detail readable in the opening view. Buildability scores reflect digital checks. All five produced one connected component with good estimated stability. Physical performance and supplier availability remain unverified.",
+  "scores": [
+    {
+      "prompt": "A cute food truck run by a fox, selling ice cream",
+      "recognisable": 4,
+      "charm": 4,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The azure cab, striped canopy and three flavours sell the ice-cream truck immediately. The canopy crowds the fox’s ears, and the white hatch rail crosses its face. The black button nose does most of the work."
+    },
+    {
+      "prompt": "A cozy corner bakery with a striped awning and flower boxes",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The stripes and flower boxes wrap the corner nicely. The orange loaf sign has a square profile, and the tall front planter hides the bread display. At 320 pieces, the shop needs a clearer cue that it sells bread."
+    },
+    {
+      "prompt": "A sleepy red panda peeking out of a hollow log, with both eyes, little ears and its striped tail visible.",
+      "recognisable": 4,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "Both ears and the banded tail read against the bark. The two thick black eyes resemble goggles, and the face fills the arch so completely that the hollow has little visible depth."
+    },
+    {
+      "prompt": "A lemon-yellow delivery van that rolls, with a low roof rack and a clearly visible stack of parcels in the open side hatch.",
+      "recognisable": 5,
+      "charm": 4,
+      "detail": 4,
+      "buildable": 4,
+      "notes": "The short bonnet, open hatch and taped cartons convey delivery in just 89 pieces. The thick black roof rectangle looks like a tray. Two wheel assemblies appear in the parts list, but rolling clearance has no dedicated check."
+    },
+    {
+      "prompt": "A corner aquarium shop in no more than 180 pieces, with two orange fish visible through the front window and a blue awning.",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 2,
+      "buildable": 4,
+      "notes": "The shop and blue awning read clearly. Through the three small panes, only fragments of orange are visible. A buyer would struggle to count two fish or identify a head and tail on either."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/script.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Give each must-see instance a distinct ID carried from its ops to its placements. Replace hiddenMustSee’s shared-word match and single clear axis ray with projected visible area from the actual opening camera. Treat clear glazing as transparent and its frame as opaque. Report each obscured instance separately to the revision pass.",
+      "why": "Today one visible placement labelled “fish” can satisfy both fish, and a top surface can pass even when the buyer cannot see the face. The aquarium earned zero problems."
+    },
+    {
+      "priority": 2,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add this composition instruction: “Lay out the focal subject and its opening together before sizing the shell. Put each identifying mark inside a clear sightline from the opening camera. Leave visible space around ears, tails and merchandise. Lower a sill, planter or counter when it crosses the subject.”",
+      "why": "The van demonstrates the payoff. Its hatch frames the parcel stack, while the fox’s rail, bakery planter and aquarium mullions compete with the things they should showcase."
+    },
+    {
+      "priority": 3,
+      "area": "engine",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/designer.ts"],
+      "change": "Expose catalogue slope 3040 as a directional single-part op and plate 3023 as a plate-height accent with explicit stacking support. Carry orientation and actual height through placement and stud checks. Show examples of a tapered ear, a sloped sign end and a one-plate eyelid.",
+      "why": "The fox ears, loaf ends and panda eyelids need different profiles. The current builds express all three as tall rectangular colour blocks."
+    },
+    {
+      "priority": 4,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace the assumed COMMON and LIMITED colour lists with a versioned table of documented part/colour pairs. Validate the expanded bill of materials, including panes, door panels, hubs and tyres. Distinguish a documented colour from current supplier stock.",
+      "why": "The bakery and aquarium already report substitutions. Other pairs pass because catalog.ts assigns sample palettes to whole groups of parts. A clean build report currently gives insufficient evidence that every requested pair exists."
+    },
+    {
+      "priority": 5,
+      "area": "validation",
+      "files": ["app/src/engine/validate.ts", "app/src/engine/catalog.ts", "app/src/engine/designer.ts"],
+      "change": "For rolling vehicles, check that the axles are parallel, the tyres share a ground plane, the chassis clears that plane and bodywork clears each tyre’s rotation envelope. Use the assembled 4870 holder, 4624 hubs and 3139 tyres when computing clearance.",
+      "why": "Connectivity checks the chassis attachment. The van specifically promises to roll, and an obstructed tyre can still belong to one connected model."
+    },
+    {
+      "priority": 6,
+      "area": "engine",
+      "files": ["app/src/components/brickGeometry.ts"],
+      "change": "Render the catalogue’s four-pane 60623 door panel with openings bounded by rails and muntins. The current mesh draws a full-height opaque slab behind four same-colour rectangles.",
+      "why": "The bakery and aquarium both appear to have blank slab doors. Correcting this one mesh restores architectural detail in every design using that assembly."
+    },
+    {
+      "priority": 7,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx", "app/src/components/Viewer3D.tsx"],
+      "change": "Add a “Show focal detail” control beside Reset view that frames the identified feature at its display height. Replace “All constraints met” with the specific verified outcome, such as “133 of 180 pieces”.",
+      "why": "The smiling brick logo already gives the page character. A close-up gives buyers a reason to explore, and the specific badge avoids implying that the aquarium’s two-fish request passed visual inspection."
+    }
+  ],
+  "nextPrompts": [
+    "A tiny camera repair shop in 120 pieces or fewer, with two separate black cameras behind the front glass, one upright and one on its side. Both lenses should be visible.",
+    "A sleepy grey rabbit tucked into a green teacup, with two thin closed eyelids, one upright ear, one bent ear and a cup handle you can see through.",
+    "A low red luggage cart that rolls on four wheels, with a blue suitcase strapped over the rear axle and daylight visible beneath the chassis, in 80 pieces or fewer."
+  ]
+}

@@ -29,7 +29,7 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
   const owned = r.bom.reduce((a, l) => a + l.owned, 0);
   const offTarget = r.intent.targetPieces ? Math.abs(r.pieces - r.intent.targetPieces) / r.intent.targetPieces > 0.15 : false;
   const overMax = !!r.intent.maxPieces && r.pieces > r.intent.maxPieces;
-  const statusTag = overMax ? <span className="tag bad">Over the {r.intent.maxPieces}-piece limit ({r.pieces})</span> : r.status === 'ok' ? <span className={`tag ${offTarget ? 'warn' : 'ok'}`}>{offTarget ? `Built ${r.pieces} vs ~${r.intent.targetPieces} pieces asked` : 'All constraints met'}</span> : r.status === 'adjusted' ? <span className="tag warn">Adjusted to fit</span> : <span className="tag bad">Constraint not met</span>;
+  const statusTag = overMax ? <span className="tag bad">Over the {r.intent.maxPieces}-piece limit ({r.pieces})</span> : r.status === 'ok' ? <span className={`tag ${offTarget ? 'warn' : 'ok'}`}>{offTarget ? `Built ${r.pieces} vs ~${r.intent.targetPieces} pieces asked` : r.intent.maxPieces ? `${r.pieces} of ${r.intent.maxPieces} pieces max` : r.intent.targetPieces ? `${r.pieces} pieces (~${r.intent.targetPieces} asked)` : `${r.pieces} pieces, checks passed`}</span> : r.status === 'adjusted' ? <span className="tag warn">Adjusted to fit</span> : <span className="tag bad">Constraint not met</span>;
   const invPieces = state.inventory.sets.reduce((a, s) => a + s.lines.reduce((b, l) => b + l.qty, 0) * s.copies, 0) + state.inventory.loose.reduce((a, l) => a + l.qty, 0);
   return (
     <>

@@ -1,5 +1,5 @@
 import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types';
-import { COLORS, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
+import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
 import { layersOf } from './validate';
 import type { Placement } from './types';
 import { LIMITS } from './script';
@@ -46,7 +46,7 @@ export const DESIGN_SCHEMA = {
       description: 'Your design plan, written BEFORE the ops. Keep it short.',
       properties: {
         definingFeatures: { type: 'array', items: { type: 'string' }, description: '3-6 features that make the subject instantly recognisable and charming.' },
-        mustSee: { type: 'array', items: { type: 'string' }, description: 'Up to 3 features a buyer must see in the opening front view. Each must be a word or phrase that appears in the labels of the ops that build it (e.g. "fox", "awning").' },
+        mustSee: { type: 'array', items: { type: 'string' }, description: 'Up to 3 features a buyer must see in the opening front view. Each must be a word or phrase that appears in the labels of the ops that build it (e.g. "fox", "awning"). When the customer asks for several of something ("two fish"), say the number ("two fish") and give each one its own ops with distinct labels ("fish 1", "fish 2").' },
         scale: { type: 'string', description: 'Chosen scale and why it fits those features (e.g. "minifigure scale: door 4 wide x 6 tall").' },
         silhouette: { type: 'string', description: 'Main volumes and outline seen from the front and side.' },
         palette: { type: 'array', items: { type: 'string' }, description: '3-6 catalogue colours with their roles.' },
@@ -117,6 +117,8 @@ TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 - style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
 
 SHOWING WHAT MATTERS
+- Composition first: lay out the focal subject and its opening together before sizing the shell. Put each identifying mark (eyes, ears, tail, goods, lenses) inside a clear sightline from the opening camera, which looks from the south-east and above. Leave visible space around ears, tails and merchandise. Lower a sill, planter, rail or counter when it crosses the subject. Glass (window parts) is see-through; frames and bricks are not.
+- Shape with slopes, not tall blocks: slope_1x2 / slope_2x2 make tapered ears, snouts, beaks and sign ends; round_tile makes eyes; round_plate makes noses and buttons.
 - When something must be seen through an opening (a character, merchandise, a counter), size the opening around it: keep eyes and goods above the sill and below the lintel, or use an open counter. Use window_small (clear glass) for shop windows; use window_large (lattice) only where the diamond pattern is a defining feature (Tudor, cottage).
 - Characters and animals: build them big enough to read (a head at least 2x2 with ears, eyes from round_tile, a snout or nose) and place them where the front view sees them.
 - Roofs: one main roof colour by default; use color2 only for a deliberate shingle mix the subject calls for. Keep the roof in proportion to the walls: a low roof (small h) for shops and kiosks.
@@ -228,7 +230,7 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   const t = r.intent.targetPieces;
   if (t && (n < t * 0.75 || n > t * 1.25)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Consolidate hidden courses and repeated area first (keep the labelled focal features)'} to get closer.` });
   if (r.intent.maxPieces && n > r.intent.maxPieces) out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}. Shrink hidden courses and filler first and keep the must-see features.` });
-  for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: `"${f}" is a must-see feature but is hidden from the opening front view (south-east, above), or no op label contains that word. Move it to the south or east face or the top, or open the wall in front of it.` });
+  for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: f });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
     if (price > r.intent.budget) out.push({ weight: 2, text: `Price is $${price.toFixed(2)}, over the $${r.intent.budget} budget. Make it smaller, keeping the defining details.` });
@@ -243,33 +245,70 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
 }
 
 /**
- * Must-see features that the opening view cannot see. A part counts as visible when the column of cells in front of
- * it is empty all the way out along south (+z), east (+x) or up (+y). Features are matched to placements by label words.
+ * Must-see features that the opening view cannot see, as revision instructions. Each instance is a separately
+ * labelled group of placements ("fish 1", "fish 2"); "two fish" needs two such groups, each visible on its own.
+ * A cell is visible when a ray from it reaches open air towards the opening camera (south-east and above) or straight
+ * out of the south or east face. Window parts and transparent bricks do not block the view.
  */
+const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, pair: 2, both: 2, twin: 2 };
 export function hiddenMustSee(r: DesignResult): string[] {
   const want = r.intent.script.plan?.mustSee ?? [];
   if (!want.length) return [];
   const occ = new Set<string>();
   let maxX = 0, maxY = 0, maxZ = 0;
-  for (const p of r.placements) for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
-    occ.add(`${p.x + i},${p.y + ly},${p.z + j}`); maxX = Math.max(maxX, p.x + i); maxY = Math.max(maxY, p.y + ly); maxZ = Math.max(maxZ, p.z + j);
+  for (const p of r.placements) {
+    const def = PART_BY_ID[p.part];
+    const seeThrough = def?.look === 'window' || def?.look === 'lattice-window' || !!COLOR_BY_ID[p.color]?.trans;
+    for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
+      maxX = Math.max(maxX, p.x + i); maxY = Math.max(maxY, p.y + ly); maxZ = Math.max(maxZ, p.z + j);
+      if (!seeThrough) occ.add(`${p.x + i},${p.y + ly},${p.z + j}`);
+    }
   }
-  const clear = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
-    for (let k = 1; k < 80; k++) { const X = x + dx * k, Y = y + dy * k, Z = z + dz * k; if (X > maxX || Y > maxY || Z > maxZ) return true; if (occ.has(`${X},${Y},${Z}`)) return false; }
+  const clear = (x: number, y: number, z: number, dx: number, dy: number, dz: number, own: Set<string>) => {
+    for (let k = 1; k < 80; k++) {
+      const X = x + dx * k, Y = y + dy * k, Z = z + dz * k;
+      if (X > maxX || Y > maxY || Z > maxZ) return true;
+      const key = `${X},${Y},${Z}`;
+      if (occ.has(key) && !own.has(key)) return false;
+    }
     return true;
   };
-  const seen = (p: Placement) => {
-    for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
-      const x = p.x + i, y = p.y + ly, z = p.z + j;
-      if (clear(x, y, z, 0, 0, 1) || clear(x, y, z, 1, 0, 0) || clear(x, y, z, 0, 1, 0)) return true;
+  const seen = (group: Placement[]) => {
+    const own = new Set<string>();
+    for (const p of group) for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) own.add(`${p.x + i},${p.y + ly},${p.z + j}`);
+    for (const k of own) {
+      const [x, y, z] = k.split(',').map(Number);
+      if (clear(x, y, z, 0, 0, 1, own) || clear(x, y, z, 1, 0, 0, own) || clear(x, y, z, 1, 1, 1, own)) return true;
     }
     return false;
   };
-  return want.filter((f) => {
-    const words = f.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
-    const mine = r.placements.filter((p) => words.some((w) => p.feature.includes(w)));
-    return !mine.some(seen);
-  });
+  const out: string[] = [];
+  for (const f of want) {
+    const lower = f.toLowerCase();
+    const words = lower.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !(w in NUMBER_WORDS));
+    const count = Math.max(1, ...lower.split(/[^a-z0-9]+/).map((w) => NUMBER_WORDS[w] ?? (Number(w) > 1 && Number(w) < 10 ? Number(w) : 1)));
+    // whole-word match: the feature's noun (its last word) must be in the label; labels with every word win
+    const stem = (w: string) => w.replace(/(es|s)$/, '');
+    const toks = (label: string) => new Set(label.split(/[^a-z0-9]+/).filter(Boolean).map(stem));
+    const noun = stem(words[words.length - 1] ?? '');
+    const cands = r.placements.filter((p) => toks(p.feature).has(noun));
+    const full = cands.filter((p) => words.every((w) => toks(p.feature).has(stem(w))));
+    const groups = new Map<string, Placement[]>();
+    for (const p of full.length ? full : cands) { const g = groups.get(p.feature) ?? []; g.push(p); groups.set(p.feature, g); }
+    // an opening (cut op) has no parts of its own to look at; its contents carry their own must-see entries
+    if (!groups.size && r.intent.script.ops.some((o) => o.op === 'cut' && toks(String(o.label ?? '').toLowerCase()).has(noun))) continue;
+    if (groups.size < count) {
+      out.push(groups.size === 0
+        ? `"${f}" is a must-see feature but no op label contains that word. Label the ops that build it.`
+        : `"${f}" asks for ${count}, but only ${groups.size} separately labelled group(s) exist. Build each one with its own label (e.g. "${words[0] ?? 'item'} 1", "${words[0] ?? 'item'} 2").`);
+      continue;
+    }
+    const hidden = [...groups.entries()].filter(([, g]) => !seen(g)).map(([name]) => name);
+    // one item: some visible part of it is enough; several: at least that many must be visible
+    if (groups.size - hidden.length >= count) continue;
+    if (hidden.length) out.push(`"${f}": ${hidden.map((h) => `"${h}"`).join(', ')} cannot be seen from the opening view (south-east, above). Move it to the south or east side or the top, or open or lower what is in front of it. Glass does not block the view.`);
+  }
+  return out;
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }

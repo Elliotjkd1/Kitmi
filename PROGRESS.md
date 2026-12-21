@@ -56,3 +56,10 @@ Codex CLI 0.177.1, signed in with the founder's ChatGPT account; used as the app
 
 ## Exact next action
 Founder: run `start.bat` and try creative requests. Engineering: tune the designer prompt on a few live requests, then the honest-pricing view.
+
+### Session 5b (2026-12-21): review round 2
+- Codex credits came back; round 2 ran on 5 prompts. All 5 connected; aquarium 133 of 180 pieces. Codex scores (recognisable/charm/detail/buildable): fox truck 4/4/3/4, bakery 3/3/3/4, red panda 4/3/3/4, delivery van 5/4/4/4, aquarium 2/2/2/4.
+- Applied: must-see check now per instance (whole-word label match, "two fish" needs two labelled groups), rays towards the south-east camera, window glass and transparent bricks see-through, openings skipped; composition prompt rule; real 45° slopes as part ops (slope_1x2 = 3040, slope_2x2 = 3039) for ears and snouts; four-pane door mesh fixed; specific status badge ("133 of 180 pieces max").
+- Free Ollama fallback (KW_AI_FALLBACK=ollama, qwen3:8b) when the main AI fails; the review loop never falls back.
+- Not done: projected visible area from the real camera, plate-height accents (3023) on faces, documented part/colour pairs, wheel clearance checks, "Show focal detail" button.
+- review/prompts.json now holds Codex's round-3 prompts (camera shop, rabbit in teacup, luggage cart) plus the bakery as a regression check.
