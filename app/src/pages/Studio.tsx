@@ -195,7 +195,7 @@ export default function Studio() {
               {ai ? (
                 <label title={ai.billed ? 'Each request is a billed Claude API call on your account.' : 'Runs on your own machine; free.'}>
                   <input type="checkbox" checked={useAi} onChange={(e) => { setUseAi(e.target.checked); localStorage.setItem('kitwright:useAi', e.target.checked ? '1' : '0'); }} />{' '}
-                  Interpreter: {useAi ? <>{aiLabel(ai)}{ai.billed ? ' · billed per request' : ' · local, free'}</> : 'local rule-based parser (AI available but switched off)'}
+                  Interpreter: {useAi ? <>{aiLabel(ai)}{ai.billed ? ' · billed per request' : ai.provider === 'codex' ? ' · uses your ChatGPT plan' : ' · local, free'}</> : 'local rule-based parser (AI available but switched off)'}
                 </label>
               ) : 'Interpreter: local rule-based parser — no AI model connected.'}
             </span>

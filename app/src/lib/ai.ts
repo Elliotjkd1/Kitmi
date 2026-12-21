@@ -4,7 +4,7 @@ import type { ParseOutcome } from '../engine/parser';
 
 /** Talks to the optional local proxy in server/aiProxy.ts. The browser never sees an API key. */
 
-export interface AiStatus { provider: 'off' | 'anthropic' | 'ollama'; model: string | null; billed: boolean; maxPerHour: number }
+export interface AiStatus { provider: 'off' | 'codex' | 'openai' | 'anthropic' | 'ollama'; model: string | null; label: string; billed: boolean; maxPerHour: number }
 
 export async function fetchAiStatus(): Promise<AiStatus | null> {
   try {
@@ -15,7 +15,7 @@ export async function fetchAiStatus(): Promise<AiStatus | null> {
   } catch { return null; } // static hosting / file:// / proxy absent -> rule-based only
 }
 
-export const aiLabel = (s: AiStatus) => (s.provider === 'anthropic' ? `Claude (${s.model})` : `open-source model ${s.model} via Ollama`);
+export const aiLabel = (s: AiStatus) => s.label;
 
 export async function aiInterpret(text: string, current: DesignIntent | null): Promise<ParseOutcome & { model: string }> {
   const r = await fetch('/api/ai/interpret', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, current }) });
