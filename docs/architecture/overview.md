@@ -51,7 +51,7 @@ text ──► parser.interpret ──► DesignIntent (JSON, versioned per proj
 | `inventory.ts` | Effective stock, CSV and BrickLink XML import/export, illustrative sample collections |
 
 ## UI (`app/src/`)
-- `state/store.tsx`: a reducer plus debounced localStorage (`kitwright:v1`). Holds inventory, projects (versions of `DesignIntent` with chat), pricing config and simulated orders.
+- `state/store.tsx`: a reducer plus debounced localStorage (`kitmi:v1`). Holds inventory, projects (versions of `DesignIntent` with chat), pricing config and simulated orders.
 - `components/Viewer3D.tsx`: three.js renderer. Geometry is cached per part, footprint and facing; one `InstancedMesh` per geometry and colour. Step mode lightens earlier steps and outlines the current one. Click picking maps instance IDs to placement UIDs. Falls back to a message without WebGL.
 - `pages/Studio.tsx`: chat + 3D stage + tabs (Overview, Parts & price, Instructions, Customize). Regenerates from the current intent whenever inventory or pricing changes.
 - `pages/InventoryPage.tsx`, `ProjectsPage.tsx`, `AboutPage.tsx` (pricing transparency and editable assumptions), `components/CheckoutModal.tsx` (simulated).

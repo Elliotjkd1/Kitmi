@@ -6,7 +6,7 @@ import InventoryPage from './pages/InventoryPage';
 import ProjectsPage from './pages/ProjectsPage';
 import AboutPage from './pages/AboutPage';
 
-export const BRAND = 'Kitwright';
+export const BRAND = 'Kitmi';
 
 function useHashRoute() {
   const get = () => (window.location.hash.replace(/^#\/?/, '').split('?')[0] || '');
@@ -21,13 +21,9 @@ function useHashRoute() {
 
 export function go(path: string) { window.location.hash = `#/${path}`; }
 
-export function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden>
-      <i style={{ background: 'var(--red)' }} /><i style={{ background: 'var(--yellow)' }} />
-      <i style={{ background: 'var(--blue)' }} /><i style={{ background: 'var(--green)' }} />
-    </span>
-  );
+/** Kitmi mark: an isometric 2x2 brick with a spark (original artwork; same file as public/logo.svg). */
+export function BrandMark({ size = 26 }: { size?: number }) {
+  return <img className="brand-mark" src="/logo.svg" width={size} height={size} alt="" aria-hidden />;
 }
 
 function Header({ route }: { route: string }) {

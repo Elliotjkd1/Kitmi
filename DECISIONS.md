@@ -55,3 +55,12 @@ Each entry: decision · alternatives considered · why · consequence / revisit 
 - **Why:** the founder asked for a real AI connection they control. A model is better at free-form language; the deterministic engine is better at geometry, stability and price.
 - **How:** Vite middleware (`app/server/aiProxy.ts`) at `/api/ai/*`, off unless `.env.local` sets `KW_AI_PROVIDER`. Providers: `ollama` (open-source, local, free) or `anthropic` (official SDK, structured JSON output, server-side refusal fallback). The model returns an `AiPlan` (closed JSON schema); `planToOutcome` validates it against the recipe catalogue. Same-origin check and an hourly call cap protect a key from other websites and loops. Keys never reach the browser.
 - **Consequence:** works only under `npm run dev`/`preview` (a static build has no proxy and silently uses the parser). Real-model quality is untested here: no account or Ollama install was available during the build; the wiring was verified with a mock model.
+
+## D14. The AI model designs the shape; the fixed templates and rule-based parser are removed (2026-12-21)
+- **Decision:** a connected model writes a `BuildScript` (box, wall, cylinder, roof, dome, cut, paint, base) against a strict JSON schema (`app/src/engine/designer.ts`). `script.ts` builds it with clamping, floating-cell removal, hollow roofs, two-layer ceilings and two-layer plate bases; the engine critiques the result (floating parts, separate assemblies, piece count vs target, budget) and asks for one revision. Bricks are limited to 4 studs long by default ("small parts").
+- **Why:** the founder found the 16 templates too basic and asked for them to be removed ("we will never use this"). A model filling in template parameters could not be creative.
+- **Trade-off:** the app needs a connected model to design anything. The browser checks use a free mock designer (`scripts/mock-model.mjs`, not a model). A hand-written Tudor script (`samples.ts`) is the landing showcase and test fixture, labelled "example design".
+
+## D15. Renamed to Kitmi, with a new logo (2026-12-21)
+- **Decision:** product name Kitmi (was the placeholder "Kitwright"); repository github.com/Elliotjkd1/Kitmi. New original mark: an isometric 2×2 brick with a spark (`app/public/logo.svg`), orange rather than LEGO red, no lettering inside the mark.
+- **Open:** "Kitmi" has not been trademark-searched (BACKLOG B20).

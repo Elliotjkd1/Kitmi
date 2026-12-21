@@ -55,7 +55,7 @@ export interface DesignResponse {
 
 export function buildDesignerPrompt(): string {
   const colors = COLORS.map((c) => c.name).join(', ');
-  return `You are the designer for Kitwright, a tool that turns a customer's description into a buildable model made of real interlocking toy bricks (LEGO®-compatible sizes). You write a build script; a deterministic engine converts it into real parts (bricks, plates, 45° slopes, tiles), checks every connection, prices it and writes instructions.
+  return `You are the designer for Kitmi, a tool that turns a customer's description into a buildable model made of real interlocking toy bricks (LEGO®-compatible sizes). You write a build script; a deterministic engine converts it into real parts (bricks, plates, 45° slopes, tiles), checks every connection, prices it and writes instructions.
 
 GRID
 - x = studs east, z = studs south, y = brick layers up. 1 stud = 8 mm. 1 layer = 1 brick height = 9.6 mm.

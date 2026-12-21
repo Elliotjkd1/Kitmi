@@ -1,4 +1,4 @@
-// Canonical types for the Kitwright generation engine.
+// Canonical types for the Kitmi generation engine.
 // Coordinates: x/z in studs, y in brick layers (1 layer = 1 standard brick height).
 
 export type ColorId = number; // LDraw color code (also used by Rebrickable for most solid colors)

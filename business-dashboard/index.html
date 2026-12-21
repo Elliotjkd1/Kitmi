@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/svg+xml" href="../app/public/logo.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kitwright — founder business dashboard (internal)</title>
+<title>Kitmi — founder business dashboard (internal)</title>
 <style>
 :root {
   --bg: #f6f4ef; --surface-1: #ffffff; --surface-2: #f0ede6; --line: #e2ded5;
@@ -76,7 +77,7 @@ details.tbl { margin-top: 8px; font-size: 13px; } details.tbl summary { cursor: 
 <body>
 <div class="layout">
 <nav class="side" aria-label="Sections">
-  <div class="brand"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect width="9" height="9" rx="2" fill="#d2452b"/><rect x="11" width="9" height="9" rx="2" fill="#f2b630"/><rect y="11" width="9" height="9" rx="2" fill="#2a62c9"/><rect x="11" y="11" width="9" height="9" rx="2" fill="#2f8a55"/></svg>Kitwright</div>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" aria-hidden="true" viewBox="0 0 32 32">   <path d="M1.50 14.50 L14.50 21.00 L14.50 32.00 L1.50 25.50z" fill="#e35d27"/>   <path d="M14.50 21.00 L27.50 14.50 L27.50 25.50 L14.50 32.00z" fill="#bf431b"/>   <path d="M14.50 8.00 L27.50 14.50 L14.50 21.00 L1.50 14.50z" fill="#ff7a3c"/>   <ellipse cx="14.50" cy="11.45" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="11.80" y="9.85" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="14.50" cy="9.85" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="21.00" cy="14.70" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="18.30" y="13.10" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="21.00" cy="13.10" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="8.00" cy="14.70" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="5.30" y="13.10" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="8.00" cy="13.10" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="14.50" cy="17.95" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="11.80" y="16.35" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="14.50" cy="16.35" rx="2.7" ry="1.45" fill="#ffa066"/>   <path d="M27.5 0.8c.45 2.5 1.25 3.3 3.7 3.75-2.45.45-3.25 1.25-3.7 3.75-.45-2.5-1.25-3.3-3.7-3.75 2.45-.45 3.25-1.25 3.7-3.75z" fill="#f2b630"/> </svg>Kitmi</div>
   <div class="sub">Founder dashboard · internal · prepared 2026-12-20</div>
   <a href="#summary">Executive summary</a>
   <a href="#market">Market &amp; competitors</a>
@@ -97,8 +98,8 @@ details.tbl { margin-top: 8px; font-size: 13px; } details.tbl summary { cursor: 
 
 <!-- ================================================================ SUMMARY -->
 <section id="summary">
-  <h1>Kitwright: should a solo student founder start this?</h1>
-  <p class="muted">Kitwright is the temporary public name; "Kitmi" (formerly "LegoAI") is only the internal folder name. A <b>working local prototype</b> turns a sentence into a brick model, parts list, price and instructions. It supports three modes: owned bricks only, a complete kit, or owned bricks plus the missing ones. This dashboard covers whether and how to start it, for a US college student with $100–300 for the first month and 10–15 hours a week.</p>
+  <h1>Kitmi: should a solo student founder start this?</h1>
+  <p class="muted">Kitmi is the working public name (renamed from the placeholder "Kitwright"; the folder was "LegoAI"). It has not been trademark-searched. A <b>working local prototype</b> turns a sentence into a brick model, parts list, price and instructions. It supports three modes: owned bricks only, a complete kit, or owned bricks plus the missing ones. This dashboard covers whether and how to start it, for a US college student with $100–300 for the first month and 10–15 hours a week.</p>
   <div class="grid4" style="margin:16px 0">
     <div class="tile"><div class="k">Prototype</div><div class="v">Working</div><div class="d">16 subject types · 38 unit tests · 13 browser checks</div></div>
     <div class="tile"><div class="k">Base kit price</div><div class="v">$59.99</div><div class="d">119-pc castle, house-stock genuine parts (engine snapshot 2026-12-20; with plates added 12-21 it is $58.99)</div></div>
@@ -148,7 +149,7 @@ details.tbl { margin-top: 8px; font-size: 13px; } details.tbl summary { cursor: 
   </table>
   </div>
   <div class="grid2" style="margin-top:14px">
-    <div class="card"><h3 style="margin-top:0">Gaps Kitwright can own</h3><ol class="small">
+    <div class="card"><h3 style="margin-top:0">Gaps Kitmi can own</h3><ol class="small">
       <li><b>Generating new designs from your own bricks</b>: no competitor found does this.</li>
       <li><b>Owned bricks plus a missing-parts top-up</b>, priced against what you already have.</li>
       <li><b>Budget as an input</b> ("under $75"): competitors price only after the design is done.</li>
@@ -338,7 +339,7 @@ details.tbl { margin-top: 8px; font-size: 13px; } details.tbl summary { cursor: 
   <div class="scroll card" style="padding:4px 10px"><table>
     <thead><tr><th>#</th><th>Decision</th><th>Why</th><th>Revisit when</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Independent brand ("Kitwright", temporary); "LEGO" never in the name or domain</td><td>LEGO Fair Play policy; trademark risk rated High</td><td>Before any public page: needs a trademark search</td></tr>
+      <tr><td>1</td><td>Independent brand ("Kitmi", temporary); "LEGO" never in the name or domain</td><td>LEGO Fair Play policy; trademark risk rated High</td><td>Before any public page: needs a trademark search</td></tr>
       <tr><td>2</td><td>Deterministic geometry engine; the interpreter only produces structured intent</td><td>Every brick is validated; no hallucinated geometry; $0 AI cost</td><td>When the parser's limits block real customer prompts</td></tr>
       <tr><td>3</td><td>Rule-based parser, labeled as such in the UI</td><td>No paid API or billing; honesty requirement</td><td>After demand is validated; LLM as an optional upgrade</td></tr>
       <tr><td>4</td><td>Inventory-aware generation as the lead differentiator</td><td>The only gap no competitor advertises</td><td>If interviews show inventory entry is too tedious</td></tr>

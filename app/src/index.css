@@ -1,4 +1,4 @@
-/* Kitwright design system — warm neutral surfaces, charcoal type, brick-colour accents. No external fonts (offline-safe). */
+/* Kitmi design system — warm neutral surfaces, charcoal type, brick-colour accents. No external fonts (offline-safe). */
 :root {
   --bg: #f7f4ee;
   --surface: #fffdf9;
@@ -44,8 +44,7 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.02em; margin: 0
 /* ---------- header ---------- */
 .topbar { height: 56px; display: flex; align-items: center; gap: 24px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-family: var(--display); font-size: 18px; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
-.brand-mark { display: grid; grid-template-columns: repeat(2, 9px); gap: 2px; }
-.brand-mark i { width: 9px; height: 9px; border-radius: 2px; display: block; }
+.brand-mark { display: block; flex: none; }
 .nav { display: flex; gap: 4px; }
 .nav a { text-decoration: none; color: var(--ink-2); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px; }
 .nav a { white-space: nowrap; }

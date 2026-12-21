@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Kitmi">
+  <path d="M1.50 14.50 L14.50 21.00 L14.50 32.00 L1.50 25.50z" fill="#e35d27"/>
+  <path d="M14.50 21.00 L27.50 14.50 L27.50 25.50 L14.50 32.00z" fill="#bf431b"/>
+  <path d="M14.50 8.00 L27.50 14.50 L14.50 21.00 L1.50 14.50z" fill="#ff7a3c"/>
+  <ellipse cx="14.50" cy="11.45" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="11.80" y="9.85" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="14.50" cy="9.85" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="21.00" cy="14.70" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="18.30" y="13.10" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="21.00" cy="13.10" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="8.00" cy="14.70" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="5.30" y="13.10" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="8.00" cy="13.10" rx="2.7" ry="1.45" fill="#ffa066"/><ellipse cx="14.50" cy="17.95" rx="2.7" ry="1.45" fill="#c9481f"/><rect x="11.80" y="16.35" width="5.4" height="1.6" fill="#e35d27"/><ellipse cx="14.50" cy="16.35" rx="2.7" ry="1.45" fill="#ffa066"/>
+  <path d="M27.5 0.8c.45 2.5 1.25 3.3 3.7 3.75-2.45.45-3.25 1.25-3.7 3.75-.45-2.5-1.25-3.3-3.7-3.75 2.45-.45 3.25-1.25 3.7-3.75z" fill="#f2b630"/>
+</svg>

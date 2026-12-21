@@ -1,4 +1,4 @@
-# Kitwright prototype launcher (Windows PowerShell).
+# Kitmi prototype launcher (Windows PowerShell).
 # Usage:  powershell -ExecutionPolicy Bypass -File .\start.ps1
 # Installs dependencies on first run, then starts the local dev server at http://127.0.0.1:5173/
 # Everything runs locally; nothing is deployed or sent anywhere.
@@ -15,7 +15,7 @@ if (-not (Test-Path 'node_modules')) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 Write-Host ''
-Write-Host 'Kitwright prototype: http://127.0.0.1:5173/' -ForegroundColor Green
+Write-Host 'Kitmi prototype: http://127.0.0.1:5173/' -ForegroundColor Green
 Write-Host 'Business dashboard:  open business-dashboard\index.html directly in your browser'
 Write-Host 'Press Ctrl+C to stop.'
 Start-Process 'http://127.0.0.1:5173/'

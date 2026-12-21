@@ -75,7 +75,7 @@ const parse = (text: string) => {
 // ---------------------------------------------------------------- Codex CLI (ChatGPT sign-in)
 function callCodex(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
   // Runs in an empty temp folder, read-only sandbox, nothing persisted: the agent only has to answer.
-  const dir = mkdtempSync(join(tmpdir(), 'kitwright-codex-'));
+  const dir = mkdtempSync(join(tmpdir(), 'kitmi-codex-'));
   const schemaFile = join(dir, 'schema.json');
   const outFile = join(dir, 'answer.json');
   writeFileSync(schemaFile, JSON.stringify(schema));

@@ -1,4 +1,4 @@
-# Kitwright prototype (app)
+# Kitmi prototype (app)
 
 See the project README one level up for setup and usage. Quick reference (PowerShell, from this folder):
 

@@ -1,15 +1,15 @@
-# Kitwright: custom brick builds from a sentence (local prototype)
+# Kitmi: custom brick builds from a sentence (local prototype)
 
-> "Kitmi" (formerly "LegoAI") is only this folder's internal name. The public-facing prototype uses the temporary independent name **Kitwright**. That name has not been trademark-searched; see `DECISIONS.md` D1.
+> The product is now called **Kitmi** (renamed from the placeholder "Kitwright"; the folder was "LegoAI"). That name has not been trademark-searched; see `DECISIONS.md` D1.
 > LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project.
 
-Type a description such as *"a small medieval castle with two towers, blue roofs and a drawbridge for under $75"* and the app produces:
+Type a description such as *"a 600 piece Tudor style home with a jettied upper floor"*. An AI designer you connect (ChatGPT via Codex, OpenAI, Claude or a free local model) writes the shape as a build script, and the engine turns it into real parts. The app produces:
 
-- a 3D brick model built from real standard parts (bricks, slopes, round bricks), which you can rotate, step through and click to inspect
+- a 3D model built from real standard parts (bricks up to 4 studs long by default, plates, 45° slopes, tiles), which you can rotate, step through and click to inspect
 - a parts list with part IDs, colours, quantities, owned/missing counts and prices
 - step-by-step building instructions, viewable in 3D and printable
 - a price estimate for a complete kit, a missing-parts order, or digital instructions only
-- conversational edits ("make the towers taller", "change the roof to red", "make it cheaper", "use only my bricks"), with version history
+- conversational edits ("add a second chimney", "change the roof to red", "make it cheaper", "use only my bricks"), with version history
 - three inventory modes: **only my bricks**, **complete kit** (market parts), or **my bricks + missing**
 - a simulated checkout. It collects no payment or personal data and sends nothing anywhere.
 
@@ -17,11 +17,11 @@ There is also a standalone **business dashboard** (`business-dashboard/index.htm
 
 ## Honest limits (read first)
 
-- **By default the interpreter is a local rule-based parser, not an AI model.** The UI says so. An optional AI interpreter (Claude or a free local open-source model) can be connected; see "Connect an AI model" below. It understands 16 subject types (castle, tower, house, car, spaceship, turtle, tree, boat, bridge, stadium, robot, wall, pyramid, dog, heart, sign) and their colours, sizes, features, counts, relations ("on its back", "to the left of") and budgets. Anything else gets a clarifying question or a nearest supported alternative.
-- Models are blocky, voxel-style designs from 14 standard parts. They are checked for geometry, stud connectivity, floating parts, weak joints and estimated stability. **No design has been physically built and tested.**
-- Prices come from a configurable cost model with sample part prices. They are not live supplier quotes.
+- **Designs come from an AI model you connect; the app has no built-in designer.** With no model connected it says so and designs nothing. The model writes a script of shapes (walls, boxes, roofs, cylinders, cut-outs, paint); the deterministic engine builds it into real parts, removes anything floating, checks every stud connection, prices it, and sends problems back to the model for one revision. Quality depends on the model. The first real test (ChatGPT via Codex, "a 600 piece Tudor style home") gave a recognisable timber-framed house of 602 pieces in about a minute; it is still blocky and simpler than an expert's custom build.
+- **No design has been physically built and tested.** Stability is an estimate.
+- Prices come from a configurable cost model with sample part prices (about 7 cents of parts per piece). They are not live supplier quotes.
 - Sample brick collections are clearly labeled illustrative data, not official LEGO set inventories. Real inventories can be imported as CSV or BrickLink XML.
-- Everything is stored in your browser (localStorage). There are no accounts, no server and no network calls.
+- Everything is stored in your browser (localStorage). There are no accounts. The only network calls go from the local server to the AI provider you choose.
 
 ## Run it on Windows
 
@@ -65,28 +65,27 @@ Display bases are built from thin plates (1/3 of a brick tall) instead of bricks
 
 Say "give it a smooth tiled finish" (or tick *Smooth tiled tops* under Customize) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.
 
-## Connect an AI model (optional)
+## Connect an AI designer
 
-Off by default. When connected, the model only turns your sentence into a structured plan; the same deterministic engine still builds, validates and prices the bricks, and anything outside the catalogue is dropped or clamped (`app/src/engine/aiPlan.ts`). The chat says which interpreter handled each request, and a checkbox under the message box switches back to the rule-based parser. If the AI call fails, the app falls back to the parser and tells you.
+The designer is required. Settings live in `app\.env.local` (git-ignored; copy `app\.env.example`). Logins and keys stay in the local Node process and never reach the browser. A local cap (`KW_AI_MAX_CALLS_PER_HOUR`, default 60) limits runaway use. Each design is one call, plus one more when the engine asks for a revision.
 
-1. Copy `app\.env.example` to `app\.env.local` (git-ignored; keys never leave the local Node process and are never sent to the browser).
-2. Pick one:
-   - **Free, open-source, on your machine:** install Ollama (https://ollama.com), run `ollama pull qwen3:8b`, and set `KW_AI_PROVIDER=ollama`. Any Ollama model works via `OLLAMA_MODEL`; larger models follow the schema more reliably.
-   - **Claude (billed to your Anthropic Console account):** run `ant auth login` (no key to paste), or put a key in `ANTHROPIC_API_KEY`, and set `KW_AI_PROVIDER=anthropic`. Default model `claude-opus-5-5` at low effort; roughly 2–3k input and a few hundred output tokens per request (about one to two cents at list price). A local cap (`KW_AI_MAX_CALLS_PER_HOUR`, default 60) limits runaway use. Set a spend limit in the Console as well.
-3. Restart `npm run dev`. The label under the message box shows the connected model.
+- **ChatGPT via Codex (set up on this machine):** `codex login` and choose *Sign in with ChatGPT*, then `KW_AI_PROVIDER=codex`. Uses your ChatGPT plan's Codex allowance, with no API key and no separate bill. About 30–90 seconds per design.
+- **OpenAI API:** `KW_AI_PROVIDER=openai` and `OPENAI_API_KEY=` from platform.openai.com. Billed separately from ChatGPT plans.
+- **Claude:** `ant auth login` (or `ANTHROPIC_API_KEY`) and `KW_AI_PROVIDER=anthropic`. Billed to your Anthropic Console account.
+- **Free local open-source model:** install Ollama, `ollama pull qwen3:8b`, `KW_AI_PROVIDER=ollama`. Small local models may struggle to write good scripts.
 
-No-cost test of the wiring: `npm run mock:model` in one window, then `$env:KW_AI_PROVIDER='ollama'; $env:OLLAMA_URL='http://127.0.0.1:11999'; npx vite` in another, then `npm run qa:ai`.
+Restart `start.bat` after changing settings. The label under the message box shows the connected designer.
 
 ## Try these
 
 | Scenario | What to type / do |
 |---|---|
-| A: new design | "Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75." |
-| B: modify | "Make the towers taller, change the roofs to red, and keep both towers." |
-| C: owned only | Go to **My bricks** and add "Sample starter tub", then in the studio: "Create something using only the pieces I already own." |
-| D: hybrid | "A small red house, use my bricks and buy the rest." |
-| E: composite | "Create a green turtle with a tiny red house on its back." |
-| F: impossible | "Build a huge castle with four towers for under $5." The app says it can't, and why. |
+| A: new design | "Design a 600 piece Tudor style home with a jettied upper floor and a tall brick chimney." |
+| B: modify | "Make the roof dark red and add a second chimney." |
+| C: owned only | Go to **My bricks** and add "Sample starter tub", then in the studio: "Something I can build using only the bricks I already own." |
+| D: hybrid | "A small cottage, use my bricks and buy the rest." |
+| E: creative | "A Japanese pagoda with three tiers and dark red roofs, about 400 pieces." |
+| F: impossible | "A big castle for under $5." The app says it can't, and why. |
 | G: validation | Every design shows checks: geometry, inventory, connectivity, stability (estimate), physical build (not yet tested). |
 | H: dashboard | Open `business-dashboard\index.html`, switch scenarios and edit inputs. |
 

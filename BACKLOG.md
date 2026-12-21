@@ -3,17 +3,20 @@
 Priority: P1 = before showing real users · P2 = during validation · P3 = after go decision.
 
 ## Product / engine
-- **B1 (DONE, D13; needs a real-model eval) Optional LLM interpreter.** Prompt → `DesignIntent` JSON only (geometry stays deterministic and validated). Off by default; clearly labeled; requires an explicit decision to use a paid API. The fallback is the current parser.
+- **B1 (SUPERSEDED by D14: the model now designs the shape).** Optional LLM interpreter. Prompt → `DesignIntent` JSON only (geometry stays deterministic and validated). Off by default; clearly labeled; requires an explicit decision to use a paid API. The fallback is the current parser.
 - **B2 (P1, mostly DONE 2026-12-21) Plates, tiles and a baseplate part.** Shipped: smooth tiled tops (opt-in); plate layers (a whole layer is plates or bricks, `VoxelGrid.plates`), used automatically for display bases and by the car chassis/roof and spaceship deck/wings; seam repair now also re-splits plates; owned/hybrid modes fall back to bricks when that uses fewer purchased parts. Still to do: plate layers in more recipes (boat deck, bridge deck), which need the recipes reshaped so the thin layer covers the whole cross-section. Join side-by-side subjects into one assembly (today: "separate assemblies" warning); finer detail; flat roofs.
-- **B3 (P1) Physically build all 16 recipes** at default size and record failures. Turn the results into validator rules or recipe fixes. Only then may the UI show "tested build" for a specific design.
-- **B4 (P2) More recipes:** cat, bird, rocket, plane, lighthouse, windmill, train, flower, lowercase and more punctuation for signs (currently A–Z, 0–9, & + ♥), plus a generic "object" from basic shapes.
+- **B3 (P1) Physically build 5 AI-generated designs** at default size and record failures. Turn the results into validator rules or recipe fixes. Only then may the UI show "tested build" for a specific design.
+- **B4 (OBSOLETE, D14) More recipes:** cat, bird, rocket, plane, lighthouse, windmill, train, flower, lowercase and more punctuation for signs (currently A–Z, 0–9, & + ♥), plus a generic "object" from basic shapes.
 - **B5 (P2) Colour availability data.** Replace the sample availability matrix with real per-part colour availability (Rebrickable CSV dumps, subject to their terms).
 - **B6 (P2) Better instructions:** a per-step rendered image, a sub-assembly for mounted subjects, and a PDF export with images.
 - **B7 (P3) LDraw (.ldr) export** for BrickLink Studio users.
 - **B8 (P2) Real set inventories via import:** guided Rebrickable CSV import per set number (the user downloads it themselves; no scraping).
 - **B9 (P3) Stability:** torque and overhang checks beyond the centre-of-mass estimate; suggest supports automatically.
-- **B10 (P2) Parser:** synonyms, typo tolerance, "make the left tower taller" (per-instance edits), undo/redo shortcuts in chat.
+- **B10 (OBSOLETE, D14) Parser:** synonyms, typo tolerance, "make the left tower taller" (per-instance edits), undo/redo shortcuts in chat.
 - **B11 (P3) Performance:** move generation into a Web Worker (big castles take ~1–2 s on the main thread).
+
+- **B12 (P1) Designer prompt tuning:** collect 10 real requests, score results, adjust `designer.ts`; consider more ops (arches, diagonal beams, stairs).
+- **B13 (P1) Honest pricing view:** show parts cost per piece next to typical LEGO® per-piece prices; lead with digital instructions; offer kits only where size makes sense.
 
 ## Business
 - **B20 (P1) Trademark search** for the final name (USPTO TESS, domain, social handles).

@@ -10,7 +10,7 @@ export function download(filename: string, text: string, type = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const PENDING_PROMPT_KEY = 'kitwright:pendingPrompt';
+export const PENDING_PROMPT_KEY = 'kitmi:pendingPrompt';
 
 /** Physical size: 1 stud = 8 mm, 1 brick layer = 9.6 mm. */
 export const cm = (studs: number) => (studs * 0.8).toFixed(1);

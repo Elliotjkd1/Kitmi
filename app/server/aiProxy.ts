@@ -59,7 +59,7 @@ export function aiProxy(env: Env): Plugin {
     return send(res, 404, { error: 'Not found' });
   };
   return {
-    name: 'kitwright-ai-proxy',
+    name: 'kitmi-ai-proxy',
     configureServer(server) { server.middlewares.use(handler); },
     configurePreviewServer(server) { server.middlewares.use(handler); },
   };

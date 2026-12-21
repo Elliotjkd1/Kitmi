@@ -163,7 +163,7 @@ try {
   const invTotal = await page.locator('.page-head .price-big').innerText();
   check('Inventory unchanged after designing (358 pieces)', /^358\b/.test(invTotal.trim()), invTotal.replace(/\n/g, ' '));
   // corrupted storage must not crash the app
-  await page.evaluate(() => localStorage.setItem('kitwright:v2', JSON.stringify({ projects: 'oops', inventory: 5 })));
+  await page.evaluate(() => localStorage.setItem('kitmi:v2', JSON.stringify({ projects: 'oops', inventory: 5 })));
   await page.reload();
   await page.waitForTimeout(500);
   check('Survives malformed saved state', (await page.locator('.topbar').count()) === 1);

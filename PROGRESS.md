@@ -1,9 +1,9 @@
 # PROGRESS: authoritative recovery checkpoint
 
-**Last updated:** 2026-12-21 (session 2)
+**Last updated:** 2026-12-21 (session 3)
 
 ## Current phase
-**All phases complete (0–6).** FINAL_REPORT.md says `Status: COMPLETE`. The project is in handoff; further work comes from BACKLOG.md when the founder asks.
+Session 3: the AI designer replaced the 16 templates and the rule-based parser (D14). Product renamed to Kitmi with a new logo (D15). The repo moved to `C:\Users\ellio\desktop\workspace\Kitmi` (remote github.com/Elliotjkd1/Kitmi; local commits only, nothing pushed unless the founder asks).
 
 ## Completed milestones
 - Phase 0: environment discovered (Node 24.15, npm 11.12, Python 3.13, git 2.52, Codex CLI present, Chrome automation MCP present but extension not connected). Windows 11, PowerShell 5.1. Local git only (no remote). `core.autocrlf=false`.
@@ -20,29 +20,25 @@
 - Smooth tiled tops (part of B2): 6 tile parts, `src/engine/tiles.ts`, opt-in via chat ("smooth tiled finish"), Customize toggle, or the AI plan.
 
 ## Current application state
-Runs locally with `start.bat`, or `cd app; npm run dev` → http://127.0.0.1:5173/. All acceptance scenarios A–H pass.
+Runs locally with `start.bat` → http://127.0.0.1:5173/. `app/.env.local` sets `KW_AI_PROVIDER=codex` (ChatGPT sign-in via the Codex CLI; works).
 
 ## Last successful commands (in `app/`)
-`npm test` (65/65) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (20/20) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
-
-## Tests completed
-See `docs/testing/test-report.md` (unit, build, lint, headless browser, dashboard; 7 bugs found and fixed).
+`npm test` (27/27) · `npm run build` (pass) · `npm run lint` (0 errors) · `npm run qa:browser` (23/23; self-contained, mock designer) · `npm run qa:dashboard` (7/7). One live Codex design: "600 piece Tudor style home" → 602 pieces, 59 s (`docs/testing/live-tudor-codex-round1.json`, screenshot 40).
 
 ## Known issues
-- Side-by-side subjects are separate assemblies on a shared plinth (needs a baseplate/plate part, BACKLOG B2).
+- Model designs are recognisable but still blocky; detail depends on the model and the prompt in `designer.ts`.
+- The live design was 4 separate assemblies (no base op); the critique now flags this so the revision round fixes it. Not yet re-tested live.
 - No physical build testing; stability is an estimate.
-- Advisory React lint warnings in Studio and Viewer3D.
-- PowerShell 5.1 `Get-Content`/`Set-Content` mangle UTF-8; edit with the Edit/Write tools or Node.
 
 ## Remaining priorities
-BACKLOG.md P1: plates and baseplate (B2), physical build tests (B3), trademark search (B20), interviews (B21), physical-kit legal checklist (B22).
+Prompt tuning against more live requests; honest pricing view (parts cost vs per-piece benchmarks, digital-first); B3 physical builds; B20 trademark search for "Kitmi".
 
 ## Resource limitations / founder constraints
 - Minimize subagents and Codex (token cost). On a usage limit: stop and wait for the reset. Never use overage or credits.
 - The hourly session-only resume cron was removed at completion.
 
 ## Codex availability
-Installed; not used (the founder asked to minimize delegation).
+Codex CLI 0.177.1, signed in with the founder's ChatGPT account; used as the app's AI designer provider (each design uses the plan's Codex allowance).
 
 ## Exact next action
-Founder: connect a model (README, "Connect an AI model") and try real requests. Next engineering candidate: plate layers in more recipes (spaceship wings, boat/bridge decks), then B3 physical build tests by the founder.
+Founder: run `start.bat` and try creative requests. Engineering: tune the designer prompt on a few live requests, then the honest-pricing view.
