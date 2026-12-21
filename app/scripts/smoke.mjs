@@ -119,6 +119,23 @@ try {
   await page.waitForTimeout(400);
   check('Clicking the model selects a brick', (await page.locator('.brick-info').count()) > 0);
 
+  // persistence + inventory never consumed by previews/orders
+  await page.waitForTimeout(400); // debounced save
+  await page.goto(BASE + '#/projects');
+  await page.reload();
+  await page.waitForSelector('.project-row', { timeout: 5000 }).catch(() => {});
+  const nProjects = await page.locator('.project-row').count();
+  check('Projects persist across reload', nProjects >= 5, `${nProjects} projects`);
+  check('Simulated order listed', (await page.locator('text=Simulated orders').count()) > 0);
+  await page.goto(BASE + '#/inventory');
+  const invTotal = await page.locator('.page-head .price-big').innerText();
+  check('Inventory unchanged after designing (358 pieces)', /^358\b/.test(invTotal.trim()), invTotal.replace(/\n/g, ' '));
+  // corrupted storage must not crash the app
+  await page.evaluate(() => localStorage.setItem('kitwright:v1', JSON.stringify({ projects: 'oops', inventory: 5 })));
+  await page.reload();
+  await page.waitForTimeout(500);
+  check('Survives malformed saved state', (await page.locator('.topbar').count()) === 1);
+
   // mobile
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE);

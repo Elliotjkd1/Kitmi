@@ -1,32 +1,15 @@
-# React + TypeScript + Vite
+# Kitwright prototype (app)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+See the project README one level up for setup and usage. Quick reference (PowerShell, from this folder):
 
-Currently, two official plugins are available:
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | Dev server at http://127.0.0.1:5173/ |
+| `npm test` | Engine unit tests (vitest) |
+| `npm run build` | Type-check + production build to `dist/` |
+| `npm run lint` | oxlint |
+| `npm run qa:browser` | Headless browser walkthrough (needs `npm run dev` running; uses installed Edge/Chrome) |
+| `npm run qa:dashboard` | Headless check of `../business-dashboard/index.html` over file:// |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Code map: `src/engine/` (pure TypeScript: parser, recipes, voxel → brick decomposer, validator, instructions, pricing, inventory), `src/components/` (3D viewer, studio panels, checkout), `src/pages/`, `src/state/store.tsx` (localStorage).

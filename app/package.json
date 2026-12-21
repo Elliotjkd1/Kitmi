@@ -1,13 +1,16 @@
 {
-  "name": "app",
+  "name": "kitwright-prototype",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "lint": "oxlint src",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "qa:browser": "node scripts/smoke.mjs",
+    "qa:dashboard": "node scripts/dashboard-qa.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

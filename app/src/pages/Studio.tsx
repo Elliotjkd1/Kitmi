@@ -46,15 +46,21 @@ export default function Studio() {
   const [resetSignal, setResetSignal] = useState(0);
   const chatEnd = useRef<HTMLDivElement>(null);
 
-  // regenerate whenever the design, inventory or pricing changes
+  // regenerate whenever the design, inventory or pricing changes (skip if commit() just generated this exact input)
+  const lastGen = useRef<{ intent: DesignIntent; inv: unknown; pricing: unknown } | null>(null);
   useEffect(() => {
     if (!intent) { setResult(null); return; }
+    const g = lastGen.current;
+    if (g && g.inv === state.inventory && g.pricing === state.pricing && JSON.stringify(g.intent) === JSON.stringify(intent)) return;
+    lastGen.current = { intent, inv: state.inventory, pricing: state.pricing };
     setBusy(true);
+    let done = false;
     const t = setTimeout(() => {
       try { setResult(generateDesign(intent, state.inventory, state.pricing)); }
-      finally { setBusy(false); }
+      finally { done = true; setBusy(false); }
     }, 10);
-    return () => clearTimeout(t);
+    // if cancelled before running, forget the memo so the next run (e.g. StrictMode re-run) still generates
+    return () => { if (!done) { clearTimeout(t); setBusy(false); lastGen.current = null; } };
   }, [intent, state.inventory, state.pricing]);
 
   useEffect(() => { setStep(null); setSelected(null); }, [project?.id, project?.versions.length]);
@@ -62,6 +68,7 @@ export default function Studio() {
 
   const commit = useCallback((next: DesignIntent, userText: string | null, notes: string[], isNew: boolean) => {
     const r = generateDesign(next, state.inventory, state.pricing);
+    lastGen.current = { intent: next, inv: state.inventory, pricing: state.pricing };
     const reply = summarize(r);
     if (notes.length) reply.bullets = [...notes, ...(reply.bullets ?? [])];
     const chat = [...(userText ? [msg('user', userText)] : []), reply];

@@ -1,0 +1,52 @@
+# Decision log
+
+Each entry: decision · alternatives considered · why · consequence / revisit trigger.
+
+## D1. Independent temporary brand "Kitwright"
+- **Alternatives:** keep "LegoAI"; brick-themed names containing "Lego"/"Brick".
+- **Why:** LEGO's Fair Play policy forbids the trademark in names and domains (docs/research/legal-commercial.md, risk #2). "LegoAI" stays only as the folder name.
+- **Consequence:** no trademark search has been done for "Kitwright". **Run a USPTO/domain search before any public use.**
+
+## D2. Deterministic geometry engine; the interpreter only produces structured intent
+- **Alternatives:** an LLM emitting brick coordinates directly (BrickGPT-style); a mesh-to-voxel pipeline.
+- **Why:** an LLM emitting coordinates produces floating or overlapping bricks and would need retries plus paid inference. Parametric recipes → voxels → a validated decomposer give a model in which every brick is checked, at $0 cost, deterministically. (See docs/research/technical-feasibility.md.)
+- **Consequence:** shapes are limited to 16 recipe types and their parameters and compositions. Variety grows by adding recipes or primitives, or by an optional LLM that emits `DesignIntent` JSON only (BACKLOG B1).
+
+## D3. Local rule-based parser, labeled as such
+- **Alternatives:** a Claude/OpenAI API call per prompt.
+- **Why:** the brief forbids enabling paid APIs or billing and requires honesty about AI. The parser handles subjects, colours, sizes, counts, features, relations, budgets, modes, edits and trademark flags.
+- **Consequence:** unusual phrasings fail gracefully (clarifying question or nearest supported subject). The UI always shows "Interpreter: local rule-based parser — no AI model connected."
+
+## D4. Inventory-aware generation is the core differentiator
+- **Why:** research found no competitor that generates *new* designs from a user's own bricks; Brickit and Rebrickable only match existing designs.
+- **How:** the decomposer prefers owned parts (owned mode: only owned; hybrid: owned first, then purchase). Colour substitution is opt-in and always listed. Owned-only mode searches scale and features, then tries other subject types (`autoOwned`) for "something from my bricks".
+
+## D5. Part vocabulary: 14 standard parts (bricks 1×1 to 2×8, slopes 45° 2×1/2×2, round 1×1)
+- **Alternatives:** plates and tiles, SNOT, Technic.
+- **Why:** reliable stud-graph validation, cheap common parts, simple instructions.
+- **Consequence:** blocky look; side-by-side subjects can't be joined without a baseplate (shown as a warning). Plates and baseplates are BACKLOG B2.
+
+## D6. Pricing solved for a target contribution margin
+- **Formula:** price = (COGS + AI cost + acquisition cost + payment fixed fee) / (1 − margin − payment %), rounded up to .99. COGS includes parts, inbound shipping, packaging, printed instructions, labour at $15/h, USPS shipping, and a 3% replacement allowance.
+- **Why:** the founder targets ~30% contribution margin; acquisition cost is never free; labour is valued even though it is unpaid.
+- **Default supplier profile:** genuine house stock (×0.7 marketplace prices, no inbound shipping). Buying per order on BrickLink adds about $12 in inbound shipping and makes small kits uncompetitive.
+
+## D7. Budget handling: shrink honestly, never fake
+- **Order of attempts:** economy decomposition → scale ×0.88 steps → drop optional decorations, keeping features whose colours the user explicitly set. If still over budget: status "Constraint not met", the lowest achievable price, the reasons (fixed costs), and alternatives (digital instructions).
+
+## D8. Client-only app, localStorage, simulated checkout
+- **Why:** no accounts, payments or personal data in a prototype; runs offline; nothing to deploy.
+- **Consequence:** projects live in one browser. A backend plus Stripe Checkout comes only after demand is validated.
+
+## D9. Sample collections are illustrative
+- **Why:** there is no offline official set-inventory dataset, and inventing official set contents is forbidden.
+- **How:** three `SAMPLE-*` collections marked "illustrative / sample data". Unknown set numbers get guidance to import a Rebrickable CSV or BrickLink XML.
+
+## D10. Trademarked or licensed names are flagged, and only generic designs are generated
+- **Why:** selling third-party IP is high risk (legal-commercial.md, risk #4).
+
+## D11. Headless QA via playwright-core + installed Edge
+- **Why:** the Chrome extension was not connected during the build. playwright-core downloads no browsers and drives the system Edge or Chrome.
+
+## D12. Business recommendation: GO as a 4-week, ≤$150 validation sprint, digital-first
+- See FINAL_REPORT.md §18 and the dashboard's Recommendation section.

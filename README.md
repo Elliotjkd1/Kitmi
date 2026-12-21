@@ -1,0 +1,93 @@
+# Kitwright: custom brick builds from a sentence (local prototype)
+
+> "LegoAI" is only this folder's internal name. The public-facing prototype uses the temporary independent name **Kitwright**. That name has not been trademark-searched; see `DECISIONS.md` D1.
+> LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project.
+
+Type a description such as *"a small medieval castle with two towers, blue roofs and a drawbridge for under $75"* and the app produces:
+
+- a 3D brick model built from real standard parts (bricks, slopes, round bricks), which you can rotate, step through and click to inspect
+- a parts list with part IDs, colours, quantities, owned/missing counts and prices
+- step-by-step building instructions, viewable in 3D and printable
+- a price estimate for a complete kit, a missing-parts order, or digital instructions only
+- conversational edits ("make the towers taller", "change the roof to red", "make it cheaper", "use only my bricks"), with version history
+- three inventory modes: **only my bricks**, **complete kit** (market parts), or **my bricks + missing**
+- a simulated checkout. It collects no payment or personal data and sends nothing anywhere.
+
+There is also a standalone **business dashboard** (`business-dashboard/index.html`). It covers the market, competitors, business model, supply chain, an interactive 12-month financial model with sensitivity and scenarios, marketing, architecture, a roadmap, risks and a founder recommendation.
+
+## Honest limits (read first)
+
+- **The interpreter is a local rule-based parser, not an AI model.** The UI says so. It understands 16 subject types (castle, tower, house, car, spaceship, turtle, tree, boat, bridge, stadium, robot, wall, pyramid, dog, heart, sign) and their colours, sizes, features, counts, relations ("on its back", "to the left of") and budgets. Anything else gets a clarifying question or a nearest supported alternative.
+- Models are blocky, voxel-style designs from 14 standard parts. They are checked for geometry, stud connectivity, floating parts, weak joints and estimated stability. **No design has been physically built and tested.**
+- Prices come from a configurable cost model with sample part prices. They are not live supplier quotes.
+- Sample brick collections are clearly labeled illustrative data, not official LEGO set inventories. Real inventories can be imported as CSV or BrickLink XML.
+- Everything is stored in your browser (localStorage). There are no accounts, no server and no network calls.
+
+## Run it on Windows
+
+Requirements: **Node.js 20+** (tested with Node 24.15 / npm 11.12) and a modern browser.
+
+**Easiest:** double-click `start.bat`. It installs dependencies the first time, starts the local server and opens http://127.0.0.1:5173/.
+
+**PowerShell:**
+
+```powershell
+cd C:\Users\ellio\desktop\workspace\LegoAI\app
+npm install
+npm run dev
+# open http://127.0.0.1:5173/
+```
+
+**Business dashboard:** open `business-dashboard\index.html` directly in a browser by double-clicking it. It needs no server or internet.
+
+```powershell
+start ..\business-dashboard\index.html
+```
+
+### Tests and checks (PowerShell, in `app\`)
+
+```powershell
+npm test                 # 38 engine unit tests (parser, recipes, scenarios A-G, validation, inventory, pricing)
+npm run build            # TypeScript type-check + production build
+npm run lint             # oxlint
+npm run dev              # in one terminal, then in another:
+npm run qa:browser       # 13 headless browser checks with screenshots -> docs\testing\screenshots
+npm run qa:dashboard     # 7 headless checks of the dashboard over file://
+```
+
+The browser QA scripts drive your installed Microsoft Edge or Google Chrome through `playwright-core`; no browser download is needed.
+
+## Try these
+
+| Scenario | What to type / do |
+|---|---|
+| A: new design | "Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75." |
+| B: modify | "Make the towers taller, change the roofs to red, and keep both towers." |
+| C: owned only | Go to **My bricks** and add "Sample starter tub", then in the studio: "Create something using only the pieces I already own." |
+| D: hybrid | "A small red house, use my bricks and buy the rest." |
+| E: composite | "Create a green turtle with a tiny red house on its back." |
+| F: impossible | "Build a huge castle with four towers for under $5." The app says it can't, and why. |
+| G: validation | Every design shows checks: geometry, inventory, connectivity, stability (estimate), physical build (not yet tested). |
+| H: dashboard | Open `business-dashboard\index.html`, switch scenarios and edit inputs. |
+
+## Project layout
+
+```
+LegoAI/
+  app/                    React 19 + TypeScript + Vite + three.js prototype
+    src/engine/           pure TS: parser, recipes, voxels, decomposer, validator, instructions, pricing, inventory (+ tests)
+    src/components/       3D viewer, studio panels, checkout modal
+    src/pages/            landing, studio, inventory, projects, pricing
+    scripts/              headless browser QA (smoke.mjs, dashboard-qa.mjs)
+  business-dashboard/     single-file interactive dashboard (file://-safe)
+  docs/research/          market, sourcing, legal, technical research (cited, labeled)
+  docs/architecture/      system design
+  docs/business/          business plan summary
+  docs/testing/           test report + screenshots
+  README.md  CLAUDE.md  PROGRESS.md  DECISIONS.md  BACKLOG.md  FINAL_REPORT.md
+  start.bat / start.ps1   Windows launcher
+```
+
+## Safety and scope
+
+This is a local prototype. It never deploys, publishes, pushes, emails or contacts anyone, and never charges money. Checkout is simulated. Requests naming licensed or trademarked subjects (e.g. film characters or brand logos) are flagged in the chat, and only a generic, original design is generated.

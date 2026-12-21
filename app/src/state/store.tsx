@@ -36,8 +36,16 @@ function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return initial();
-    const s = JSON.parse(raw) as AppState;
-    return { ...initial(), ...s, pricing: { ...DEFAULT_PRICING, ...s.pricing } };
+    const s = JSON.parse(raw) as Partial<AppState>;
+    const base = initial();
+    const inv = s.inventory && Array.isArray(s.inventory.sets) && Array.isArray(s.inventory.loose) && Array.isArray(s.inventory.adjustments) ? s.inventory : base.inventory;
+    const projects = Array.isArray(s.projects) ? s.projects.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.versions) && Array.isArray(p.chat)) : [];
+    return {
+      ...base, inventory: inv, projects,
+      currentId: projects.some((p) => p.id === s.currentId) ? s.currentId! : null,
+      orders: Array.isArray(s.orders) ? s.orders : [],
+      pricing: { ...DEFAULT_PRICING, ...(s.pricing ?? {}) },
+    };
   } catch { return initial(); }
 }
 
