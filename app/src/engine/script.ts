@@ -1,0 +1,159 @@
+import type { BuildOp, BuildScript, ColorId } from './types';
+import { COLORS, COLOR_WORDS } from './catalog';
+import { carve, cylinder, dome, plinth, rect, roof } from './primitives';
+import { VoxelGrid } from './voxel';
+
+/**
+ * Turns an AI-written BuildScript into voxels. The script is untrusted: every number is clamped, unknown
+ * colours and ops are reported, and the total size is capped. Cells that float in mid-air (not connected to
+ * the ground through other cells) are removed and reported, so the designer can be told to add support.
+ */
+
+export const LIMITS = { span: 64, height: 60, ops: 400, cells: 60_000 };
+
+export interface ScriptIssue { op: number; label: string; message: string }
+export interface ScriptBuild { grid: VoxelGrid; issues: ScriptIssue[]; floating: { cells: number; near: string[] } }
+
+export function colorByName(name: string): ColorId | undefined {
+  const n = (name ?? '').trim().toLowerCase();
+  if (!n) return undefined;
+  return COLORS.find((c) => c.name.toLowerCase() === n)?.id ?? COLOR_WORDS.find(([w]) => w === n)?.[1]
+    ?? COLORS.find((c) => c.name.toLowerCase().includes(n))?.id;
+}
+
+const int = (v: unknown, lo: number, hi: number, dflt = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+const num = (v: unknown, lo: number, hi: number, dflt = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+
+export function buildScript(script: BuildScript): ScriptBuild {
+  const g = new VoxelGrid();
+  const issues: ScriptIssue[] = [];
+  const S = LIMITS.span, H = LIMITS.height;
+  const ops = Array.isArray(script?.ops) ? script.ops.slice(0, LIMITS.ops) : [];
+  if ((script?.ops?.length ?? 0) > LIMITS.ops) issues.push({ op: LIMITS.ops, label: '', message: `Only the first ${LIMITS.ops} operations were used.` });
+  let base: { color: ColorId; pad: number } | null = null;
+  const hasBase = ops.some((o) => o?.op === 'base');
+
+  ops.forEach((raw: BuildOp, i) => {
+    const o = raw ?? ({} as BuildOp);
+    const label = String(o.label ?? '').slice(0, 40) || `${o.op} ${i + 1}`;
+    const feature = label.replace(/[^\w -]/g, '').trim().toLowerCase() || `op${i + 1}`;
+    const needsColor = o.op !== 'cut';
+    const color = needsColor ? colorByName(o.color) : 0;
+    if (needsColor && color === undefined) { issues.push({ op: i, label, message: `unknown colour "${o.color}"; operation skipped` }); return; }
+    const x = int(o.x, -S, S), y = int(o.y, 0, H), z = int(o.z, -S, S);
+    const w = int(o.w, 1, S, 1), h = int(o.h, 1, H, 1), d = int(o.d, 1, S, 1);
+    switch (o.op) {
+      case 'box': hollowBox(g, x, y, z, w, h, d, color!, feature, !!o.hollow, !hasBase); break;
+      case 'paint': // recolour existing cells only (never creates floating cells)
+        for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) for (let zz = z; zz < z + d; zz++) {
+          const c = g.get(xx, yy, zz);
+          if (c) g.set(xx, yy, zz, color!, feature, c.kind, c.facing);
+        }
+        break;
+      case 'cut': carve(g, x, y, z, w, h, d); break;
+      case 'wall': {
+        // 1-stud-thick wall along a straight line (rasterised), h layers tall
+        const x2 = int(o.x2, -S, S), z2 = int(o.z2, -S, S);
+        const n = Math.max(Math.abs(x2 - x), Math.abs(z2 - z));
+        for (let k = 0; k <= n; k++) {
+          const cx = Math.round(x + ((x2 - x) * k) / Math.max(1, n)), cz = Math.round(z + ((z2 - z) * k) / Math.max(1, n));
+          for (let yy = y; yy < y + h; yy++) g.set(cx, yy, cz, color!, feature);
+        }
+        break;
+      }
+      case 'cylinder': cylinder(g, x, y, z, num(o.r, 0.5, S / 2, 1), h, color!, feature, { hollow: !!o.hollow }); break;
+      case 'dome': { const r = num(o.r, 0.5, S / 2, 2); dome(g, x, y, z, r, r, Math.max(1, h), color!, feature); break; }
+      case 'roof': {
+        const st = String(o.style ?? '').toLowerCase();
+        if (st === 'flat') { hollowBox(g, x, y, z, w, 1, d, color!, feature, false); break; }
+        const style = st === 'gable_z' || st === 'gable-z' ? 'gable-z' : st === 'gable_x' || st === 'gable-x' || st === 'gable' ? 'gable' : 'hip';
+        const before = new Set(g.cells.keys());
+        roof(g, rect(x, z, w, d), y, color!, feature, style, h > 1 ? h : 99);
+        if (o.hollow) hollowRoof(g, before, x, z, w, d, style);
+        break;
+      }
+      case 'base': base = { color: color!, pad: int(o.w, 0, 4, 1) }; break;
+      default: issues.push({ op: i, label, message: `unknown operation "${o.op}"; skipped` });
+    }
+    if (g.size > LIMITS.cells) { issues.push({ op: i, label, message: 'model too large; later operations ignored' }); ops.length = i + 1; }
+  });
+
+  // display base: everything moves up one layer and a footprint-shaped base goes underneath
+  // two staggered plate layers, as real display bases use, so every base plate interlocks with its neighbours
+  if (base) {
+    const b = base as { color: ColorId; pad: number };
+    const shifted = new VoxelGrid();
+    shifted.merge(g, 0, 2, 0);
+    plinth(shifted, b.color, 'base', b.pad, 1);
+    plinth(shifted, b.color, 'base', 0, 0);
+    g.cells = shifted.cells;
+  }
+  g.normalize();
+  const floating = removeFloating(g);
+  markBasePlates(g);
+  return { grid: g, issues, floating };
+}
+
+/**
+ * Box; hollow = 1-stud walls with a solid floor and a two-layer ceiling. A single layer of small bricks spanning an
+ * empty room cannot interlock, so the ceiling is doubled whenever the box is tall enough.
+ */
+function hollowBox(g: VoxelGrid, x0: number, y0: number, z0: number, w: number, h: number, d: number, color: ColorId, feature: string, hollow: boolean, bareGround = false) {
+  const capTop = h >= 5 ? 2 : 1;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) for (let z = z0; z < z0 + d; z++) {
+    const edge = x === x0 || x === x0 + w - 1 || z === z0 || z === z0 + d - 1;
+    // a room standing on the ground needs no solid floor (a loose one-layer floor would not interlock)
+    if (hollow && w > 2 && d > 2 && !edge && (y !== y0 || (y0 === 0 && bareGround)) && y < y0 + h - capTop) continue;
+    g.set(x, y, z, color, feature);
+  }
+}
+
+/**
+ * Keep a roof's shell only: the sloped surface plus the cell behind it (so each course rests on the one below),
+ * the gable end walls and the ridge. Cells that existed before the roof op are never touched.
+ */
+function hollowRoof(g: VoxelGrid, before: Set<string>, x0: number, z0: number, w: number, d: number, style: string) {
+  const roofCells = [...g.entries()].filter(([x, y, z]) => !before.has(VoxelGrid.key(x, y, z)) && x >= x0 && x < x0 + w && z >= z0 && z < z0 + d);
+  const byLayer = new Map<number, Set<string>>();
+  for (const [x, y, z] of roofCells) { if (!byLayer.has(y)) byLayer.set(y, new Set()); byLayer.get(y)!.add(`${x},${z}`); }
+  const top = Math.max(...byLayer.keys());
+  for (const [x, y, z] of roofCells) {
+    if (y === top) continue;
+    const L = byLayer.get(y)!;
+    const near = (dx: number, dz: number) => !L.has(`${x + dx},${z + dz}`) || !L.has(`${x + 2 * dx},${z + 2 * dz}`);
+    const alongZ = style === 'gable' ? near(0, 1) || near(0, -1) : style === 'gable-z' ? near(1, 0) || near(-1, 0) : near(0, 1) || near(0, -1) || near(1, 0) || near(-1, 0);
+    const gableEnd = style === 'gable' ? !L.has(`${x - 1},${z}`) || !L.has(`${x + 1},${z}`) : style === 'gable-z' ? !L.has(`${x},${z - 1}`) || !L.has(`${x},${z + 1}`) : false;
+    if (!alongZ && !gableEnd) g.delete(x, y, z);
+  }
+}
+
+/** Remove cells not connected to the ground (through face-adjacent cells). Returns what was removed. */
+function removeFloating(g: VoxelGrid) {
+  const seen = new Set<string>();
+  const stack: [number, number, number][] = [];
+  for (const [x, y, z] of g.entries()) if (y === 0) { seen.add(VoxelGrid.key(x, y, z)); stack.push([x, y, z]); }
+  while (stack.length) {
+    const [x, y, z] = stack.pop()!;
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const k = VoxelGrid.key(x + dx, y + dy, z + dz);
+      if (!seen.has(k) && g.cells.has(k)) { seen.add(k); stack.push([x + dx, y + dy, z + dz]); }
+    }
+  }
+  const near = new Map<string, number>();
+  let cells = 0;
+  for (const [x, y, z, c] of [...g.entries()]) {
+    if (seen.has(VoxelGrid.key(x, y, z))) continue;
+    g.delete(x, y, z); cells++;
+    near.set(c.feature, (near.get(c.feature) ?? 0) + 1);
+  }
+  return { cells, near: [...near].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, n]) => `${f} (${n} cells)`) };
+}
+
+/** Layers that hold nothing but the display base become plate layers: a thin base, as real display builds use. */
+export function markBasePlates(g: VoxelGrid): VoxelGrid {
+  const mixed = new Set<number>(), seen = new Set<number>();
+  for (const [, y, , c] of g.entries()) { seen.add(y); if (c.feature !== 'base') mixed.add(y); }
+  for (const y of seen) if (!mixed.has(y)) g.plates.add(y);
+  return g;
+}
+

@@ -28,7 +28,7 @@ type Action =
   | { type: 'addOrder'; order: SimOrder }
   | { type: 'reset' };
 
-const KEY = 'kitwright:v1';
+const KEY = 'kitwright:v2';
 
 const initial = (): AppState => ({ inventory: emptyInventory(), projects: [], currentId: null, pricing: DEFAULT_PRICING, orders: [] });
 

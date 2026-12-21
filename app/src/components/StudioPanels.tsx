@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { DesignResult } from '../engine/generate';
-import type { DesignIntent, InventoryMode, Subject, SubjectType } from '../engine/types';
-import { COLORS, colorName, partName, PART_BY_ID } from '../engine/catalog';
+import type { DesignIntent, InventoryMode } from '../engine/types';
+import { colorName, partName, PART_BY_ID } from '../engine/catalog';
 import { colorHex, SUPPLIERS } from '../engine/pricing';
 import { exportBrickLinkXml, exportCsv } from '../engine/inventory';
-import { RECIPES, RECIPE_BY_TYPE } from '../engine/templates';
-import { describeSubject } from '../engine/parser';
 import { cm, cmH, download, money } from '../lib/util';
 import { useStore, type Project } from '../state/store';
 import { go } from '../App';
@@ -94,10 +92,9 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
       </div>
 
       <div>
-        <div className="subhead" style={{ marginBottom: 6 }}>Design interpretation</div>
-        <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
-          {r.intent.subjects.map((s) => <li key={s.id}>{describeSubject(s)}{s.relation ? ` — ${s.relation === 'on' ? 'mounted on top' : `placed ${s.relation}`}` : ''}</li>)}
-        </ul>
+        <div className="subhead" style={{ marginBottom: 6 }}>Design: {r.intent.title}</div>
+        {r.intent.script.summary && <p className="small" style={{ margin: '0 0 6px' }}>{r.intent.script.summary}</p>}
+        <div className="small muted">Parts of the design ({r.intent.script.ops.length} build operations): {[...new Set(r.intent.script.ops.map((o) => o.label).filter(Boolean))].slice(0, 24).join(', ')}</div>
       </div>
 
       <div>
@@ -237,59 +234,18 @@ table{border-collapse:collapse;width:100%;margin:8px 0 24px}td,th{border:1px sol
 // ------------------------------------------------------------------ customize
 export function CustomizePanel({ intent, onChange }: { intent: DesignIntent; onChange: (i: DesignIntent, label: string) => void }) {
   const { state, dispatch } = useStore();
-  const [si, setSi] = useState(0);
-  const s: Subject | undefined = intent.subjects[si] ?? intent.subjects[0];
-  if (!s) return null;
-  const r = RECIPE_BY_TYPE[s.type];
-  const patchSubject = (patch: Partial<Subject>, label: string) => {
-    const next: DesignIntent = JSON.parse(JSON.stringify(intent));
-    Object.assign(next.subjects[si], patch);
-    onChange(next, label);
-  };
   return (
     <>
-      {intent.subjects.length > 1 && (
-        <div className="seg">{intent.subjects.map((x, i) => <button key={x.id} className={i === si ? 'on' : ''} onClick={() => setSi(i)}>{x.label}</button>)}</div>
-      )}
-      <label className="field">Subject
-        <select className="select" value={s.type} onChange={(e) => patchSubject({ type: e.target.value as SubjectType, label: RECIPE_BY_TYPE[e.target.value as SubjectType].label, params: {}, features: {}, colors: {} }, `Subject changed to ${e.target.value}.`)}>
-          {RECIPES.map((x) => <option key={x.type} value={x.type}>{x.label}</option>)}
-        </select>
-      </label>
-      {s.type === 'sign' && (
-        <label className="field">Text (up to 10 characters)
-          <input className="input" defaultValue={s.text} maxLength={10} onBlur={(e) => e.target.value !== s.text && patchSubject({ text: e.target.value.toUpperCase() }, `Text set to "${e.target.value.toUpperCase()}".`)} />
-        </label>
-      )}
-      <div className="slider-row"><span>Overall size</span><input type="range" min={0.5} max={2} step={0.05} value={s.scale} onChange={(e) => patchSubject({ scale: Number(e.target.value) }, `Size set to ${Math.round(Number(e.target.value) * 100)}%.`)} /><span className="mono">{Math.round(s.scale * 100)}%</span></div>
-      {Object.entries(r.paramRanges).map(([k, [lo, hi]]) => lo === hi ? null : (
-        <div key={k} className="slider-row"><span>{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</span>
-          <input type="range" min={lo} max={hi} step={1} value={s.params[k] ?? r.params[k]} onChange={(e) => patchSubject({ params: { ...s.params, [k]: Number(e.target.value) } }, `${k} set to ${e.target.value}.`)} />
-          <span className="mono">{s.params[k] ?? r.params[k]}</span></div>
-      ))}
-      {Object.keys(r.features).length > 0 && (
-        <div><div className="subhead" style={{ marginBottom: 6 }}>Features</div>
-          <div className="row wrap">{Object.keys(r.features).map((f) => {
-            const on = s.features[f] ?? r.features[f];
-            return <label key={f} className="toggle"><input type="checkbox" checked={on} onChange={() => patchSubject({ features: { ...s.features, [f]: !on } }, `${on ? 'Removed' : 'Added'} ${f}.`)} />{f}</label>;
-          })}</div></div>
-      )}
-      <div><div className="subhead" style={{ marginBottom: 6 }}>Colours</div>
-        {Object.keys(r.colors).map((role) => {
-          const cur = s.colors[role] ?? r.colors[role];
-          return (
-            <div key={role} style={{ marginBottom: 8 }}>
-              <div className="small" style={{ marginBottom: 3 }}>{role} — <span className="muted">{colorName(cur)}</span></div>
-              <div className="color-grid">{COLORS.map((c) => <button key={c.id} className={`color-dot ${c.id === cur ? 'on' : ''}`} style={{ background: c.hex }} title={c.name} aria-label={`${role}: ${c.name}`} onClick={() => patchSubject({ colors: { ...s.colors, [role]: c.id } }, `${role} colour → ${c.name}.`)} />)}</div>
-            </div>
-          );
-        })}
-      </div>
+      <p className="small muted" style={{ marginTop: 0 }}>Shape, style and colours are changed by asking in the chat (for example “make the roof dark red” or “add a second floor”). These settings change how it is built and priced.</p>
       <div className="card panel" style={{ padding: 12 }}>
         <div className="subhead">Constraints</div>
         <label className="field">Budget (USD, blank = none)
           <input className="input" type="number" min={1} defaultValue={intent.budget ?? ''} onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : undefined; if (v !== intent.budget) onChange({ ...intent, budget: v && v > 0 ? v : undefined }, v ? `Budget set to $${v}.` : 'Budget removed.'); }} />
         </label>
+        <label className="field">Target piece count (blank = designer decides; the designer is asked to match it)
+          <input className="input" type="number" min={20} max={5000} defaultValue={intent.targetPieces ?? ''} onBlur={(e) => { const v = e.target.value ? Math.round(Number(e.target.value)) : undefined; if (v !== intent.targetPieces) onChange({ ...intent, targetPieces: v && v > 0 ? v : undefined }, v ? `Target set to ${v} pieces (takes effect on the next design request).` : 'Piece target removed.'); }} />
+        </label>
+        <label className="toggle"><input type="checkbox" checked={intent.partSize !== 'mixed'} onChange={() => onChange({ ...intent, partSize: intent.partSize === 'mixed' ? 'small' : 'mixed' }, intent.partSize === 'mixed' ? 'Small parts only (bricks up to 4 studs long).' : 'Long bricks allowed (fewer, bigger pieces).')} />Small parts only (bricks up to 4 studs long: more detail, more pieces)</label>
         <label className="toggle"><input type="checkbox" checked={!!intent.smoothTops} onChange={() => onChange({ ...intent, smoothTops: !intent.smoothTops }, `Smooth tiled tops ${intent.smoothTops ? 'removed' : 'added'}.`)} />Smooth tiled tops (caps exposed studs with flat tiles; more pieces)</label>
         <label className="toggle"><input type="checkbox" checked={intent.allowColorSubstitution} onChange={() => onChange({ ...intent, allowColorSubstitution: !intent.allowColorSubstitution }, `Colour substitutions ${intent.allowColorSubstitution ? 'disabled' : 'allowed'}.`)} />Allow colour substitutions from my bricks (always listed)</label>
         <label className="field">Material / supplier profile (pricing)

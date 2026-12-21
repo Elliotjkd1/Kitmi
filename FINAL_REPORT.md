@@ -16,14 +16,14 @@ A working local web prototype turns a plain-English request into a validated bri
 ## 3. How to start the application
 Double-click **`start.bat`** in the project root, or in PowerShell:
 ```powershell
-cd C:\Users\ellio\desktop\workspace\LegoAI\app
+cd C:\Users\ellio\desktop\workspace\Kitmi\app
 npm install      # first time only
 npm run dev      # then open http://127.0.0.1:5173/
 ```
 Requires Node.js 20+ (tested on Node 24.15).
 
 ## 4. How to open the business dashboard
-Double-click `C:\Users\ellio\desktop\workspace\LegoAI\business-dashboard\index.html`, or run `start business-dashboard\index.html` from the project root. No server or internet needed.
+Double-click `C:\Users\ellio\desktop\workspace\Kitmi\business-dashboard\index.html`, or run `start business-dashboard\index.html` from the project root. No server or internet needed.
 
 ## 5. Recommended demonstration walkthrough
 1. Landing page → click the castle example, or type: **"Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75."** (≈119 pieces, kit ≈ $59.99, all checks green.)

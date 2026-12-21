@@ -1,7 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { AI_PLAN_SCHEMA, buildSystemPrompt, buildUserMessage } from '../src/engine/aiPlan';
-import type { DesignIntent } from '../src/engine/types';
+import { DESIGN_SCHEMA, buildDesignerPrompt } from '../src/engine/designer';
 import { callModel, friendlyError, providerLabel, readAiConfig } from './providers';
 
 /**
@@ -11,10 +10,10 @@ import { callModel, friendlyError, providerLabel, readAiConfig } from './provide
  */
 
 type Env = Record<string, string>;
-const PLAN_SYSTEM = buildSystemPrompt();
+const DESIGN_SYSTEM = buildDesignerPrompt();
 const calls: number[] = [];
 
-function readBody(req: IncomingMessage, limit = 256_000): Promise<string> {
+function readBody(req: IncomingMessage, limit = 600_000): Promise<string> {
   return new Promise((resolve, reject) => {
     let s = '';
     req.on('data', (c) => { s += c; if (s.length > limit) { reject(new Error('Request too large')); req.destroy(); } });
@@ -40,18 +39,19 @@ export function aiProxy(env: Env): Plugin {
     if (req.url === '/api/ai/status' && req.method === 'GET') {
       return send(res, 200, { provider: cfg.provider, model: cfg.provider === 'off' ? null : cfg.model, label: providerLabel(cfg), billed: cfg.provider === 'anthropic' || cfg.provider === 'openai', maxPerHour: cfg.maxPerHour });
     }
-    if (req.url === '/api/ai/interpret' && req.method === 'POST') {
+    if (req.url === '/api/ai/design' && req.method === 'POST') {
       if (cfg.provider === 'off') return send(res, 409, { error: 'AI is not configured. See .env.example.' });
       const now = Date.now();
       while (calls.length && now - calls[0] > 3_600_000) calls.shift();
       if (calls.length >= cfg.maxPerHour) return send(res, 429, { error: `Local safety cap reached (${cfg.maxPerHour} AI calls per hour). Change KW_AI_MAX_CALLS_PER_HOUR in .env.local.` });
       try {
-        const body = JSON.parse(await readBody(req)) as { text?: unknown; current?: unknown };
-        const text = typeof body.text === 'string' ? body.text.slice(0, 2000) : '';
-        if (!text.trim()) return send(res, 400, { error: 'Empty request.' });
+        // the browser builds the designer message (request + current script + inventory summary + engine feedback)
+        const body = JSON.parse(await readBody(req)) as { message?: unknown };
+        const message = typeof body.message === 'string' ? body.message.slice(0, 500_000) : '';
+        if (!message.trim()) return send(res, 400, { error: 'Empty request.' });
         calls.push(now);
-        const out = await callModel(cfg, PLAN_SYSTEM, buildUserMessage(text, (body.current ?? null) as DesignIntent | null), AI_PLAN_SCHEMA as unknown as Record<string, unknown>);
-        return send(res, 200, { plan: out.json, model: out.model, usage: out.usage, provider: cfg.provider });
+        const out = await callModel(cfg, DESIGN_SYSTEM, message, DESIGN_SCHEMA as unknown as Record<string, unknown>);
+        return send(res, 200, { design: out.json, model: out.model, usage: out.usage, provider: cfg.provider });
       } catch (e) {
         return send(res, 502, { error: friendlyError(e) });
       }

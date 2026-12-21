@@ -3,19 +3,19 @@ import Viewer3D from '../components/Viewer3D';
 import { CustomizePanel, InstructionsPanel, OverviewPanel, PartsPanel } from '../components/StudioPanels';
 import CheckoutModal from '../components/CheckoutModal';
 import { currentProject, latestIntent, uid, useStore, type ChatMessage } from '../state/store';
-import { interpret, type ParseOutcome } from '../engine/parser';
-import { aiInterpret, aiLabel, fetchAiStatus, type AiStatus } from '../lib/ai';
-import { autoOwned, generateDesign, type DesignResult } from '../engine/generate';
+import { aiDesign, aiLabel, fetchAiStatus, type AiStatus } from '../lib/ai';
+import { generateDesign, type DesignResult } from '../engine/generate';
+import { critique } from '../engine/designer';
 import type { DesignIntent } from '../engine/types';
 import { colorName, partName } from '../engine/catalog';
-import { effectiveStock, totalPieces } from '../engine/inventory';
+import { effectiveStock } from '../engine/inventory';
 import { colorHex } from '../engine/pricing';
 import { EXAMPLES, PENDING_PROMPT_KEY, cmH, money } from '../lib/util';
 import { go } from '../App';
 
 type Tab = 'overview' | 'parts' | 'instructions' | 'customize';
 
-const SUGGESTIONS = ['Make it taller', 'Change the roof to red', 'Make it cheaper', 'Use only the bricks I own', 'Show me which pieces I am missing', 'Add a small tree on the right'];
+const SUGGESTIONS = ['Make it taller', 'Change the roof to red', 'Add more detail', 'Make it cheaper', 'Use only the bricks I own', 'Add a garden with a fence'];
 
 const msg = (role: ChatMessage['role'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({ id: uid('m'), role, text, at: Date.now(), ...extra });
 
@@ -48,10 +48,9 @@ export default function Studio() {
   const [resetSignal, setResetSignal] = useState(0);
   const chatEnd = useRef<HTMLDivElement>(null);
   const [ai, setAi] = useState<AiStatus | null>(null);
-  const [useAi, setUseAi] = useState(() => localStorage.getItem('kitwright:useAi') !== '0');
   const [aiChecked, setAiChecked] = useState(false);
   useEffect(() => { fetchAiStatus().then((s) => { setAi(s); setAiChecked(true); }); }, []);
-  const aiOn = !!ai && useAi;
+  const [progress, setProgress] = useState('');
 
   // regenerate whenever the design, inventory or pricing changes (skip if commit() just generated this exact input)
   const lastGen = useRef<{ intent: DesignIntent; inv: unknown; pricing: unknown } | null>(null);
@@ -81,7 +80,7 @@ export default function Studio() {
     const chat = [...(userText ? [msg('user', userText)] : []), reply];
     const version = { id: uid('v'), at: Date.now(), intent: next, summary: userText ?? 'Edited with controls', price: r.quotes.kit.price, pieces: r.placements.length };
     if (isNew || !project) {
-      const name = (userText ?? 'Untitled design').replace(/^(please\s+)?(build|create|design|make)( me)?\s+(a|an)?\s*/i, '').slice(0, 48) || 'Untitled design';
+      const name = (next.title || userText || 'Untitled design').slice(0, 48);
       dispatch({ type: 'newProject', project: { id: uid('p'), name: name[0].toUpperCase() + name.slice(1), created: Date.now(), updated: Date.now(), versions: [version], chat } });
     } else {
       dispatch({ type: 'addVersion', id: project.id, version, chat });
@@ -93,65 +92,51 @@ export default function Studio() {
     const t = raw.trim();
     if (!t) return;
     setText('');
-    setBusy(true);
     const project = forceNew ? null : currentProj;
     const intent = forceNew ? null : curIntent;
-    const ctx = { lastPrice: result && !forceNew ? (result.intent.mode === 'market' ? result.quotes.kit.price : result.quotes.missing.price) : undefined };
-    let out: ParseOutcome;
-    let via = 'Rule-based parser';
-    if (aiOn && ai) {
-      try { const r = await aiInterpret(t, intent); out = r; via = `Interpreted by ${aiLabel(ai)}`; }
-      catch (e) { out = interpret(t, intent, ctx); via = `AI interpreter failed (${e instanceof Error ? e.message : 'error'}); used the rule-based parser instead`; }
-    } else {
-      await new Promise((r) => setTimeout(r, 10));
-      out = interpret(t, intent, ctx);
+    const say = (m: ChatMessage[], name = 'New design') => {
+      if (project) dispatch({ type: 'appendChat', id: project.id, messages: m });
+      else dispatch({ type: 'newProject', project: { id: uid('p'), name, created: Date.now(), updated: Date.now(), versions: [], chat: m } });
+    };
+    if (!ai) {
+      say([msg('user', t), msg('assistant', 'No AI designer is connected, so I can’t design this yet. Connect ChatGPT (Codex), OpenAI, Claude or a local model: see “Connect an AI designer” in the README, then restart the app.', { tone: 'warn' })]);
+      return;
     }
-    if (aiOn) { out = { ...out, changes: [`${via}.`, ...out.changes] }; if (out.clarification) out.clarification = `${out.clarification} (${via}.)`; }
-    {
-      try {
-        if (out.action === 'autoOwned') {
-          const stock = effectiveStock(state.inventory);
-          if (!totalPieces(stock)) {
-            const m = [msg('user', t), msg('assistant', 'Your inventory is empty. Add a set or pieces on “My bricks” (sample collections are available), then ask again.', { tone: 'warn' })];
-            if (project) dispatch({ type: 'appendChat', id: project.id, messages: m });
-            else dispatch({ type: 'newProject', project: { id: uid('p'), name: 'From my bricks', created: Date.now(), updated: Date.now(), versions: [], chat: m } });
-            return;
+    setBusy(true);
+    const stock = effectiveStock(state.inventory);
+    try {
+      // round 1: the designer writes a script; the engine builds and checks it
+      setProgress(`Designing with ${aiLabel(ai)}…`);
+      const first = await aiDesign(t, intent, stock.size ? stock : null);
+      if (!first.intent) { say([msg('user', t), msg('assistant', first.reply, { tone: 'warn' })]); return; }
+      let chosen = first.intent;
+      let built = generateDesign(chosen, state.inventory, state.pricing);
+      let problems = critique(built);
+      const notes = [`Designed by ${aiLabel(ai)}${first.summary ? `: ${first.summary}` : '.'}`];
+      // round 2: send the engine's findings back for one revision, keep whichever result checks out better
+      if (problems.length) {
+        setProgress(`Checking found ${problems.length} issue(s); asking ${aiLabel(ai)} to fix them…`);
+        try {
+          const second = await aiDesign(t, intent, stock.size ? stock : null, `Your script:\n${JSON.stringify(chosen.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}`);
+          if (second.intent) {
+            const b2 = generateDesign(second.intent, state.inventory, state.pricing);
+            const p2 = critique(b2);
+            if (p2.length <= problems.length) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; built = b2; problems = p2; }
+            else notes.push('A revision was tried but checked out worse, so the first version is shown.');
           }
-          const found = autoOwned(state.inventory, state.pricing, 3);
-          if (!found.length) {
-            const m = [msg('user', t), msg('assistant', 'I could not find any supported design that your current inventory can fully build, even at the smallest size. Try adding more pieces or allow buying a few missing parts.', { tone: 'warn' })];
-            if (project) dispatch({ type: 'appendChat', id: project.id, messages: m }); else dispatch({ type: 'newProject', project: { id: uid('p'), name: 'From my bricks', created: Date.now(), updated: Date.now(), versions: [], chat: m } });
-            return;
-          }
-          const best = found[0];
-          const others = found.slice(1).map((f) => `${f.intent.subjects[0].label} (${f.placements.length} pieces)`);
-          commit(best.intent, t, [`Searched every supported design for one your bricks can fully build. Best fit: ${best.intent.subjects[0].label.toLowerCase()} at ${Math.round(best.intent.subjects[0].scale * 100)}% scale.`, ...(others.length ? [`Other options that fit: ${others.join(', ')}.`] : [])], true);
-          return;
-        }
-        if (out.clarification || !out.intent) {
-          const m = [msg('user', t), msg('assistant', out.clarification ?? 'Could you rephrase that?', { tone: 'warn' })];
-          if (project) dispatch({ type: 'appendChat', id: project.id, messages: m });
-          else dispatch({ type: 'newProject', project: { id: uid('p'), name: 'New design', created: Date.now(), updated: Date.now(), versions: [], chat: m } });
-          return;
-        }
-        commit(out.intent, t, out.changes, out.isNew);
-        if (out.action === 'showMissing') { setTab('parts'); setMissingOnly(true); }
-        if (out.action === 'showParts') { setTab('parts'); setMissingOnly(false); }
-        if (out.action === 'showInstructions') { setTab('instructions'); setStep(1); }
-      } finally { setBusy(false); }
-    }
-  }, [curIntent, currentProj, result, state.inventory, state.pricing, dispatch, commit, aiOn, ai]);
+        } catch (e) { notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
+        if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);
+      }
+      commit(chosen, t, notes, !intent);
+    } catch (e) {
+      say([msg('user', t), msg('assistant', `The AI designer failed: ${e instanceof Error ? e.message : 'unknown error'}`, { tone: 'error' })]);
+    } finally { setBusy(false); setProgress(''); }
+  }, [curIntent, currentProj, state.inventory, state.pricing, dispatch, commit, ai]);
 
-  const sendNew = (p: string) => {
-    if (aiOn) { dispatch({ type: 'open', id: null }); void send(p, true); return; }
-    const out = interpret(p, null);
-    if (out.intent && !out.clarification) commit(out.intent, p, out.changes, true);
-    else if (out.action === 'autoOwned') { dispatch({ type: 'open', id: null }); void send(p, true); }
-    else dispatch({ type: 'newProject', project: { id: uid('p'), name: 'New design', created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', p), msg('assistant', out.clarification ?? 'Could you rephrase that?', { tone: 'warn' })] } });
-  };
+  const sendNew = (p: string) => { dispatch({ type: 'open', id: null }); void send(p, true); };
   // prompt handed over from the landing page
   useEffect(() => {
-    if (!aiChecked) return; // wait until we know whether an AI interpreter is connected
+    if (!aiChecked) return; // wait until we know whether an AI designer is connected
     const p = sessionStorage.getItem(PENDING_PROMPT_KEY);
     if (p) { sessionStorage.removeItem(PENDING_PROMPT_KEY); dispatch({ type: 'open', id: null }); setTimeout(() => sendNew(p), 0); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,7 +156,7 @@ export default function Studio() {
         <div className="chat" aria-live="polite">
           {!project?.chat.length && (
             <div className="msg assistant">
-              Describe what you’d like to build — a subject, colours, size and budget. For example:
+              Describe anything you’d like to build: a style, details, colours, a piece count or a budget. For example:
               <div className="suggestions" style={{ marginTop: 8 }}>
                 {EXAMPLES.slice(0, 6).map((e) => <button key={e} className="chip" onClick={() => send(e)}>{e}</button>)}
               </div>
@@ -188,16 +173,13 @@ export default function Studio() {
         <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
           {intent && <div className="suggestions">{SUGGESTIONS.map((s) => <button type="button" key={s} className="chip" onClick={() => send(s)}>{s}</button>)}</div>}
           <label htmlFor="composer" className="sr-only">Message</label>
-          <textarea id="composer" className="input" value={text} placeholder={intent ? 'Ask for a change… e.g. “make the towers taller”' : 'Describe your build…'}
+          <textarea id="composer" className="input" value={text} placeholder={intent ? 'Ask for a change… e.g. “add a second chimney”' : 'Describe your build: style, size, colours, piece count, budget…'}
             onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }} />
           <div className="row">
             <span className="interp-note grow">
-              {ai ? (
-                <label title={ai.billed ? 'Each request is a billed Claude API call on your account.' : 'Runs on your own machine; free.'}>
-                  <input type="checkbox" checked={useAi} onChange={(e) => { setUseAi(e.target.checked); localStorage.setItem('kitwright:useAi', e.target.checked ? '1' : '0'); }} />{' '}
-                  Interpreter: {useAi ? <>{aiLabel(ai)}{ai.billed ? ' · billed per request' : ai.provider === 'codex' ? ' · uses your ChatGPT plan' : ' · local, free'}</> : 'local rule-based parser (AI available but switched off)'}
-                </label>
-              ) : 'Interpreter: local rule-based parser — no AI model connected.'}
+              {ai ? <span title={ai.billed ? 'Each request is a billed API call on your account.' : ai.provider === 'codex' ? 'Uses your ChatGPT plan’s Codex allowance.' : 'Runs on your own machine; free.'}>
+                Designer: {aiLabel(ai)}{ai.billed ? ' · billed per request' : ai.provider === 'codex' ? ' · uses your ChatGPT plan' : ' · local, free'}</span>
+                : 'No AI designer connected: see the README to connect one.'}
             </span>
             <button className="btn btn-primary" type="submit" disabled={!text.trim() || busy}>Send</button>
           </div>
@@ -217,7 +199,7 @@ export default function Studio() {
             </div>
           </div>
         )}
-        {busy && <div className="busy">Generating bricks…</div>}
+        {busy && <div className="busy">{progress || 'Generating bricks…'}</div>}
         {result && (
           <div className="stage-toolbar">
             <div className="stage-stats grow">

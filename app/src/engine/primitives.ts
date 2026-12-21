@@ -1,4 +1,4 @@
-﻿import type { ColorId, Facing } from './types';
+import type { ColorId, Facing } from './types';
 import { VoxelGrid } from './voxel';
 
 /**
@@ -85,13 +85,13 @@ function outwardFacing(set: Set<string>, x: number, z: number, preferAxis: 'x' |
  * style 'hip' shrinks on all sides, 'gable' only along z (ridge runs along x), 'cone' for round footprints.
  */
 export function roof(g: VoxelGrid, footprint: [number, number][], y0: number, color: ColorId, feature: string,
-  style: 'hip' | 'gable' | 'cone' = 'hip', maxLayers = 99) {
+  style: 'hip' | 'gable' | 'gable-z' | 'cone' = 'hip', maxLayers = 99) {
   let layer = new Set(footprint.map(([x, z]) => `${x},${z}`));
   let y = y0;
   while (layer.size && y - y0 < maxLayers) {
     const cells = [...layer].map((k) => k.split(',').map(Number) as [number, number]);
     for (const [x, z] of cells) {
-      const facing = outwardFacing(layer, x, z, style === 'gable' ? 'z' : 'any');
+      const facing = outwardFacing(layer, x, z, style === 'gable' ? 'z' : style === 'gable-z' ? 'x' : 'any');
       if (facing) g.set(x, y, z, color, feature, 'slope', facing);
       else g.set(x, y, z, color, feature);
     }
@@ -100,6 +100,8 @@ export function roof(g: VoxelGrid, footprint: [number, number][], y0: number, co
     for (const [x, z] of cells) {
       const keep = style === 'gable'
         ? layer.has(`${x},${z - 1}`) && layer.has(`${x},${z + 1}`)
+        : style === 'gable-z'
+        ? layer.has(`${x - 1},${z}`) && layer.has(`${x + 1},${z}`)
         : layer.has(`${x},${z - 1}`) && layer.has(`${x},${z + 1}`) && layer.has(`${x - 1},${z}`) && layer.has(`${x + 1},${z}`);
       if (keep) next.add(`${x},${z}`);
     }

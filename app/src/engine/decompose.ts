@@ -11,6 +11,7 @@ export interface DecomposeOptions {
   stock: Stock | null; // owned inventory (copied; never mutated)
   allowColorSubstitution: boolean;
   variant: number; // alters orientation preference / scan order to explore alternative layouts
+  maxLen?: number; // longest part allowed (studs); 4 gives realistic, detailed builds
 }
 
 export interface Shortfall { color: ColorId; cells: number; feature: string }
@@ -82,7 +83,8 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
     const cells = layers.get(y)!;
     const parity = (y + opts.variant) % 2;
     const plateLayer = grid.plates.has(y);
-    const RECTS = plateLayer ? RECT_PLATES : RECT_BRICKS; // a plate layer uses plates only (slope cells become plates too)
+    // a plate layer uses plates only (slope cells become plates too); maxLen keeps parts small for detail
+    const RECTS = plateLayer ? RECT_PLATES : RECT_BRICKS.filter((p) => Math.max(p.w, p.d) <= (opts.maxLen ?? 99)); // plates may stay long
     const cellAt = (x: number, z: number) => grid.get(x, y, z);
     const free = (x: number, z: number) => !assigned.has(VoxelGrid.key(x, y, z)) && grid.has(x, y, z);
 

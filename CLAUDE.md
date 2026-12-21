@@ -1,10 +1,10 @@
 # CLAUDE.md: working notes for AI assistants on this repo
 
 ## What this is
-Kitwright ("LegoAI" is only the folder name) is a local prototype: text prompt → brick model → parts list → price → instructions → simulated checkout. A standalone business dashboard lives at `business-dashboard/index.html`. Read `PROGRESS.md` first; it is the recovery checkpoint.
+Kitwright (folder `Kitmi`, formerly `LegoAI`; repo github.com/Elliotjkd1/Kitmi) is a local prototype: text prompt → brick model → parts list → price → instructions → simulated checkout. A standalone business dashboard lives at `business-dashboard/index.html`. Read `PROGRESS.md` first; it is the recovery checkpoint.
 
 ## Hard rules
-- Local only. Never deploy, publish, push to a remote, send messages, contact suppliers, create accounts, or enable paid APIs or billing.
+- Local only. Never deploy, publish, push to a remote (unless the user asks for that push in chat), send messages, contact suppliers, create accounts, or enable paid APIs or billing.
 - Never use "LEGO" in product, brand or domain names. Use it only as an adjective with ®, plus the trademark notice.
 - The parser is rule-based. **Never present it as an AI model** in UI or docs.
 - Never claim a design was physically tested. Never present sample collections as official set inventories.

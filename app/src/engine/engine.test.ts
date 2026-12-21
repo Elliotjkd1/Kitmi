@@ -1,242 +1,162 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { interpret, parseNew } from './parser';
-import { autoOwned, generateDesign } from './generate';
+import { generateDesign } from './generate';
 import { DEFAULT_PRICING, buildBom, quote } from './pricing';
 import { effectiveStock, emptyInventory, exportBrickLinkXml, importBrickLinkXml, importCsv, SAMPLE_SET_BY_NUM } from './inventory';
 import { decompose } from './decompose';
-import { validate } from './validate';
+import { components, connectionGraph, validate } from './validate';
 import { verifySteps } from './instructions';
 import { VoxelGrid } from './voxel';
 import { PART_BY_ID } from './catalog';
-import { RECIPES, buildSubject } from './templates';
-import type { DesignIntent, Inventory, Placement } from './types';
+import { buildScript } from './script';
+import { tudorExample } from './samples';
+import { DESIGN_SCHEMA, buildDesignerMessage, critique, responseToIntent } from './designer';
+import type { BuildOp, DesignIntent, Inventory, Placement } from './types';
 
 const cfg = DEFAULT_PRICING;
-const gen = (text: string, inv: Inventory = emptyInventory()) => {
-  const o = parseNew(text);
-  if (!o.intent) throw new Error(o.clarification);
-  return generateDesign(o.intent, inv, cfg);
-};
 const invWith = (...setNums: string[]): Inventory => ({ sets: setNums.map((n) => ({ ...SAMPLE_SET_BY_NUM[n], copies: 1 })), loose: [], adjustments: [] });
+const op = (o: Partial<BuildOp>): BuildOp => ({ op: 'box', x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, x2: 0, z2: 0, r: 0, color: 'Red', style: '', hollow: false, label: 'part', ...o });
+const design = (ops: BuildOp[], extra: Partial<DesignIntent> = {}): DesignIntent => ({ title: 'Test', script: { title: 'Test', summary: '', ops }, mode: 'market', allowColorSubstitution: true, partSize: 'small', notes: [], ...extra });
+const tudor = (extra: Partial<DesignIntent> = {}) => ({ ...tudorExample(), ...extra });
 
-/** Shared consistency checks (Scenario G) for any result. */
-function assertConsistent(placements: Placement[], r: ReturnType<typeof gen>) {
+/** Shared consistency checks for any result: parts list, steps and model all agree. */
+function assertConsistent(r: ReturnType<typeof generateDesign>) {
   const bomTotal = r.bom.reduce((a, l) => a + l.qty, 0);
-  expect(bomTotal).toBe(placements.length);
+  expect(bomTotal).toBe(r.placements.length);
   for (const l of r.bom) {
     expect(l.owned + l.missing).toBe(l.qty);
-    expect(placements.filter((p) => p.part === l.part && p.color === l.color).length).toBe(l.qty);
+    expect(r.placements.filter((p) => p.part === l.part && p.color === l.color).length).toBe(l.qty);
   }
-  expect(verifySteps(placements, r.steps).ok).toBe(true);
+  expect(verifySteps(r.placements, r.steps).ok).toBe(true);
   expect(r.validation.geometryVerified).toBe(true);
-  expect(new Set(placements.map((p) => p.uid)).size).toBe(placements.length);
+  expect(new Set(r.placements.map((p) => p.uid)).size).toBe(r.placements.length);
 }
 
-describe('parser', () => {
-  it('parses Scenario A castle request', () => {
-    const o = parseNew('Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75.');
-    const s = o.intent!.subjects[0];
-    expect(s.type).toBe('castle');
-    expect(s.params.towers).toBe(2);
-    expect(s.colors.roof).toBe(1);
-    expect(s.features.drawbridge).toBe(true);
-    expect(s.scale).toBeLessThan(1);
-    expect(o.intent!.budget).toBe(75);
-    expect(o.intent!.subjects).toHaveLength(1);
+describe('example Tudor cottage (hand-written script)', () => {
+  const r = generateDesign(tudor(), emptyInventory(), cfg);
+  it('is one connected, valid build of realistic size', () => {
+    expect(r.validation.floatingCount).toBe(0);
+    expect(r.validation.componentCount).toBe(1);
+    expect(r.placements.length).toBeGreaterThan(400);
+    expect(r.placements.length).toBeLessThan(900);
+    assertConsistent(r);
   });
-  it('parses composite turtle + house', () => {
-    const o = parseNew('Create a green turtle with a tiny red house on its back');
-    expect(o.intent!.subjects.map((s) => s.type)).toEqual(['turtle', 'house']);
-    expect(o.intent!.subjects[1].relation).toBe('on');
-    expect(o.intent!.subjects[0].colors.shell).toBe(2);
-    // modifiers belong to the noun they precede
-    expect(o.intent!.subjects[0].scale).toBe(1);
-    expect(o.intent!.subjects[1].scale).toBe(0.6);
-    expect(o.intent!.subjects[1].colors.wall ?? o.intent!.subjects[1].colors.roof).toBe(4);
+  it('uses small parts: no brick longer than 4 studs', () => {
+    for (const p of r.placements) if (PART_BY_ID[p.part].kind === 'brick') expect(Math.max(p.w, p.d)).toBeLessThanOrEqual(4);
   });
-  it('parses colour + role for cars and hats', () => {
-    const car = parseNew('Design a red sports car with black wheels').intent!.subjects[0];
-    expect(car.colors.body).toBe(4);
-    expect(car.colors.wheels).toBe(0);
-    const t = parseNew('Build a small green turtle wearing a red hat').intent!.subjects[0];
-    expect(t.features.hat).toBe(true);
-    expect(t.colors.hat).toBe(4);
+  it('sits on a two-layer plate base', () => {
+    const base = r.placements.filter((p) => p.feature === 'base');
+    expect(base.length).toBeGreaterThan(0);
+    expect(base.every((p) => PART_BY_ID[p.part].kind === 'plate')).toBe(true);
+    expect(new Set(base.map((p) => p.y))).toEqual(new Set([0, 1]));
   });
-  it('detects owned and hybrid modes and additional budgets', () => {
-    expect(parseNew('Make a spaceship using only the bricks I already own').intent!.mode).toBe('owned');
-    const h = parseNew('Create a miniature soccer stadium using my existing building sets and no more than $30 in additional pieces').intent!;
-    expect(h.mode).toBe('hybrid');
-    expect(h.budget).toBe(30);
-    expect(h.budgetScope).toBe('additional');
-    expect(h.subjects[0].type).toBe('stadium');
+  it('allowing long bricks gives fewer, bigger pieces', () => {
+    const mixed = generateDesign(tudor({ partSize: 'mixed' }), emptyInventory(), cfg);
+    expect(mixed.placements.length).toBeLessThan(r.placements.length);
   });
-  it('asks for clarification instead of guessing', () => {
-    const o = parseNew('Create a personalized anniversary gift representing the location of our first date');
-    // "anniversary" maps to the heart recipe — a supported, honest nearest alternative
-    expect(o.intent?.subjects[0].type ?? 'none').toBe('heart');
-    const o2 = parseNew('something with quantum flux');
-    expect(o2.intent).toBeNull();
-    expect(o2.clarification).toBeTruthy();
-  });
-  it('flags unsupported subjects rather than faking them', () => {
-    const o = parseNew('castle with a dragon');
-    expect(o.intent!.unsupported).toContain('dragon');
-  });
-  it('applies Scenario B modification preserving other features', () => {
-    const a = parseNew('Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75.').intent!;
-    const b = interpret('Make the towers taller, change the roofs to red, and keep both towers.', a);
-    const s = b.intent!.subjects[0];
-    expect(b.isNew).toBe(false);
-    expect(s.params.towerHeight).toBeGreaterThan(7);
-    expect(s.colors.roof).toBe(4);
-    expect(s.params.towers).toBe(2);
-    expect(s.features.drawbridge).toBe(true);
-    expect(b.intent!.budget).toBe(75);
-  });
-  it('handles add/remove/cheaper/missing commands', () => {
-    const a = parseNew('a house').intent!;
-    expect(interpret('remove the windows', a).intent!.subjects[0].features.windows).toBe(false);
-    const added = interpret('add a smaller tower on the left', a).intent!;
-    expect(added.subjects).toHaveLength(2);
-    expect(added.subjects[1].relation).toBe('left');
-    expect(interpret('make it cheaper', a, { lastPrice: 60 }).intent!.budget).toBe(48);
-    expect(interpret('show me which pieces I am missing', a).action).toBe('showMissing');
-    expect(interpret('keep the design under $50', a).intent!.budget).toBe(50);
-    expect(interpret('use only the bricks I already own', a).intent!.mode).toBe('owned');
+  it('parts cost per piece is in a realistic range', () => {
+    const perPiece = r.quotes.kit.partsCost / r.placements.length;
+    expect(perPiece).toBeGreaterThan(0.03);
+    expect(perPiece).toBeLessThan(0.2);
   });
 });
 
-describe('every recipe generates a valid, connected model', () => {
-  for (const r of RECIPES) {
-    it(r.type, () => {
-      const intent: DesignIntent = { subjects: [{ id: 'x', type: r.type, scale: 1, colors: {}, params: {}, features: {}, label: r.label, text: 'AB' }], mode: 'market', allowColorSubstitution: true, hollow: true, unsupported: [], notes: [] };
-      const res = generateDesign(intent, emptyInventory(), cfg);
-      expect(res.placements.length).toBeGreaterThan(5);
-      expect(res.validation.floatingCount).toBe(0);
-      expect(res.validation.connected).toBe(true);
-      assertConsistent(res.placements, res as ReturnType<typeof gen>);
-    });
-  }
+describe('build scripts are untrusted and checked', () => {
+  it('skips unknown colours and operations, and reports them', () => {
+    const b = buildScript({ title: '', summary: '', ops: [op({ w: 4, d: 4 }), op({ color: 'Plaid', label: 'odd' }), op({ op: 'teleport' as BuildOp['op'], label: 'magic' })] });
+    expect(b.issues.map((i) => i.label)).toEqual(['odd', 'magic']);
+    expect(b.grid.size).toBe(16);
+  });
+  it('clamps absurd sizes', () => {
+    const b = buildScript({ title: '', summary: '', ops: [op({ w: 1e9, h: 1e9, d: 1 })] });
+    const bb = b.grid.bounds();
+    expect(bb.maxX + 1).toBeLessThanOrEqual(64);
+    expect(bb.maxY + 1).toBeLessThanOrEqual(60);
+  });
+  it('removes and reports cells that would float', () => {
+    const b = buildScript({ title: '', summary: '', ops: [op({ w: 2, d: 2 }), op({ y: 5, w: 2, d: 2, label: 'cloud' })] });
+    expect(b.floating.cells).toBe(4);
+    expect(b.floating.near[0]).toMatch(/cloud/);
+  });
+  it('paint recolours existing cells and never creates new ones', () => {
+    const b = buildScript({ title: '', summary: '', ops: [op({ w: 2, d: 1 }), op({ op: 'paint', x: 0, w: 5, h: 5, d: 5, color: 'Blue' })] });
+    expect(b.grid.size).toBe(2);
+    expect([...b.grid.cells.values()].every((c) => c.color === 1)).toBe(true);
+  });
+  it('hollow roofs keep a connected shell with fewer cells', () => {
+    const solid = buildScript({ title: '', summary: '', ops: [op({ op: 'roof', w: 10, d: 10, style: 'gable_x' })] });
+    const hollow = buildScript({ title: '', summary: '', ops: [op({ op: 'roof', w: 10, d: 10, style: 'gable_x', hollow: true })] });
+    expect(hollow.grid.size).toBeLessThan(solid.grid.size);
+    expect(hollow.floating.cells).toBe(0);
+  });
+  it('a hollow room gets a two-layer ceiling so it interlocks', () => {
+    const r = generateDesign(design([op({ w: 12, h: 8, d: 10, hollow: true, color: 'White' })]), emptyInventory(), cfg);
+    expect(r.validation.componentCount).toBe(1);
+    expect(r.validation.floatingCount).toBe(0);
+  });
 });
 
-describe('smooth tiled tops', () => {
-  for (const r of RECIPES) {
-    it(`${r.type} stays valid with tiles`, () => {
-      const intent: DesignIntent = { subjects: [{ id: 'x', type: r.type, scale: 1, colors: {}, params: {}, features: {}, label: r.label, text: 'AB' }], mode: 'market', allowColorSubstitution: true, hollow: true, unsupported: [], notes: [], smoothTops: true };
-      const res = generateDesign(intent, emptyInventory(), cfg);
-      const plain = generateDesign({ ...intent, smoothTops: false }, emptyInventory(), cfg);
-      const tiles = res.placements.filter((p) => p.feature.endsWith('-tile'));
-      expect(res.placements.length).toBe(plain.placements.length + tiles.length);
-      expect(res.validation.floatingCount).toBe(0);
-      expect(res.validation.connected).toBe(true);
-      assertConsistent(res.placements, res as ReturnType<typeof gen>);
-      // nothing rests on a tile, and no tile covers a display base
-      for (const t of tiles) {
-        expect(res.placements.some((p) => p.y === t.y + 1 && p.x <= t.x && t.x < p.x + p.w && p.z <= t.z && t.z < p.z + p.d)).toBe(false);
-        expect(t.feature).not.toMatch(/base-tile$|stand-tile$/);
+describe('designer contract', () => {
+  it('schema is strict: every object lists all its properties as required', () => {
+    const check = (s: Record<string, unknown>) => {
+      if (s.type === 'object') {
+        expect(s.additionalProperties).toBe(false);
+        expect([...(s.required as string[])].sort()).toEqual(Object.keys(s.properties as object).sort());
+        for (const v of Object.values(s.properties as Record<string, Record<string, unknown>>)) check(v);
       }
-    });
-  }
-  it('parser understands smooth finish requests and edits', () => {
-    const o = parseNew('a small red house with a smooth tiled finish');
-    expect(o.intent!.smoothTops).toBe(true);
-    const off = interpret('show the studs again', o.intent);
-    expect(off.intent!.smoothTops).toBe(false);
-    expect(interpret('make the tops smooth finish', off.intent).intent!.smoothTops).toBe(true);
+      if (s.type === 'array') check(s.items as Record<string, unknown>);
+    };
+    check(DESIGN_SCHEMA as unknown as Record<string, unknown>);
   });
-  it('owned mode only uses tiles the customer owns', () => {
-    const o = parseNew('a house using only my bricks with a smooth finish');
-    const res = generateDesign(o.intent!, invWith('SAMPLE-STARTER'), cfg);
-    expect(res.placements.filter((p) => p.feature.endsWith('-tile') && p.source !== 'owned')).toHaveLength(0);
+  it('turns a model answer into a design, and a question into a reply', () => {
+    const got = responseToIntent({ reply: '', title: 'Hut', summary: 's', mode: 'hybrid', budget: 40, budgetScope: 'additional', targetPieces: 300, partSize: 'small', smoothTops: false, ops: [op({ w: 3 })] }, null);
+    expect(got.intent!.mode).toBe('hybrid');
+    expect(got.intent!.budget).toBe(40);
+    expect(got.intent!.budgetScope).toBe('additional');
+    expect(got.intent!.targetPieces).toBe(300);
+    const q = responseToIntent({ reply: 'What colour?', ops: [] }, null);
+    expect(q.intent).toBeNull();
+    expect(q.reply).toBe('What colour?');
+    expect(responseToIntent('garbage', null).intent).toBeNull();
   });
-});
-
-describe('plate layers', () => {
-  const kind = (p: Placement) => PART_BY_ID[p.part]?.kind;
-  const plateLayersOnlyHoldPlates = (ps: Placement[]) => {
-    const plateYs = new Set(ps.filter((p) => kind(p) === 'plate').map((p) => p.y));
-    return ps.every((p) => !plateYs.has(p.y) || kind(p) === 'plate' || kind(p) === 'tile');
-  };
-  it('display bases become thin plates and lower the model', () => {
-    const r = gen('a small medieval castle with two towers, blue roofs and a drawbridge');
-    expect(r.placements.filter((p) => p.y === 0).every((p) => kind(p) === 'plate')).toBe(true);
-    expect(r.dims.hUnits).toBeCloseTo(r.dims.h - 2 / 3, 1);
-    expect(plateLayersOnlyHoldPlates(r.placements)).toBe(true);
+  it('message carries the current design, inventory summary and engine feedback', () => {
+    const inv = effectiveStock(invWith('SAMPLE-STARTER'));
+    const m = buildDesignerMessage('make it taller', tudor(), inv, 'Op 3 floats');
+    expect(m).toMatch(/make it taller/);
+    expect(m).toMatch(/jettied upper storey/);
+    expect(m).toMatch(/The customer owns \d+ pieces/);
+    expect(m).toMatch(/Op 3 floats/);
   });
-  it('the car uses a plate chassis and roof', () => {
-    const r = gen('a red car');
-    const ys = new Set(r.placements.filter((p) => kind(p) === 'plate').map((p) => p.y));
-    expect([...ys].sort()).toEqual([1, 4]);
-    expect(r.validation.connected).toBe(true);
-  });
-  it('mixed scenes keep plate layers consistent and connected', () => {
-    for (const t of ['a red car next to a small house', 'a green turtle with a tiny red house on its back', 'a castle with a tree on the right and a car in front']) {
-      const r = gen(t);
-      expect(plateLayersOnlyHoldPlates(r.placements)).toBe(true);
-      expect(r.validation.floatingCount).toBe(0);
-      assertConsistent(r.placements, r);
-    }
-  });
-  it('owned mode falls back to bricks when the collection has no plates', () => {
-    const o = parseNew('a small house using only my bricks');
-    const r = generateDesign(o.intent!, invWith('SAMPLE-STARTER'), cfg);
-    expect(r.shortfalls.reduce((a, s) => a + s.cells, 0)).toBe(0);
-    expect(r.placements.every((p) => p.source === 'owned')).toBe(true);
+  it('critique flags a piece count far from the request, and stays quiet when close', () => {
+    const r = generateDesign(tudor({ targetPieces: 2000 }), emptyInventory(), cfg);
+    expect(critique(r).join(' ')).toMatch(/asked for about 2000 pieces/);
+    const ok = generateDesign(tudor({ targetPieces: r.placements.length }), emptyInventory(), cfg);
+    expect(critique(ok)).toEqual([]);
   });
 });
 
-describe('generation scenarios', () => {
-  it('A: castle under $75 produces a priced, consistent model', () => {
-    const r = gen('Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75.');
-    expect(r.placements.length).toBeGreaterThan(50);
-    expect(r.placements.some((p) => p.feature === 'drawbridge')).toBe(true);
-    expect(r.placements.some((p) => p.color === 1 && p.feature.includes('roof'))).toBe(true);
-    expect(r.quotes.kit.price).toBeGreaterThan(0);
-    if (r.status !== 'infeasible') expect(r.quotes.kit.price).toBeLessThanOrEqual(75);
-    else expect(r.messages.join(' ')).toMatch(/couldn't get this under/);
-    assertConsistent(r.placements, r);
-  });
-  it('B: modification changes geometry, quantities, price and steps', () => {
-    const a = parseNew('Build me a small medieval castle with two towers, blue roofs, and a drawbridge').intent!;
-    const ra = generateDesign(a, emptyInventory(), cfg);
-    const b = interpret('Make the towers taller, change the roofs to red, and keep both towers.', a).intent!;
-    const rb = generateDesign(b, emptyInventory(), cfg);
-    expect(rb.placements.length).toBeGreaterThan(ra.placements.length);
-    expect(rb.placements.some((p) => p.color === 4 && p.feature.includes('roof'))).toBe(true);
-    expect(rb.placements.some((p) => p.color === 1 && p.feature.includes('roof'))).toBe(false);
-    expect(rb.placements.some((p) => p.feature === 'drawbridge')).toBe(true);
-    expect(rb.quotes.kit.price).not.toBe(ra.quotes.kit.price);
-    expect(rb.steps.length).toBeGreaterThanOrEqual(ra.steps.length);
-  });
-  it('C: owned-only never exceeds inventory and costs nothing extra', () => {
+describe('inventory modes', () => {
+  it('only-my-bricks never exceeds inventory; when it cannot fit, it says so and shows what is missing', () => {
     const inv = invWith('SAMPLE-STARTER');
     const stock = effectiveStock(inv);
-    const r = gen('Build a house using only the bricks I already own', inv);
-    if (r.status !== 'infeasible') {
-      expect(r.placements.every((p) => p.source === 'owned')).toBe(true);
-      expect(r.quotes.missing.pieces).toBe(0);
-      const used = new Map<string, number>();
-      for (const p of r.placements) used.set(`${p.part}|${p.color}`, (used.get(`${p.part}|${p.color}`) ?? 0) + 1);
-      for (const [k, n] of used) expect(n).toBeLessThanOrEqual(stock.get(k) ?? 0);
-      expect(r.validation.inventoryVerified).toBe(true);
-    }
-    const auto = autoOwned(inv, cfg, 3);
-    expect(auto.length).toBeGreaterThan(0);
-    for (const a of auto) {
-      expect(a.placements.every((p) => p.source === 'owned')).toBe(true);
-      expect(a.validation.inventoryVerified).toBe(true);
-    }
+    const before = JSON.stringify([...stock]);
+    const small = generateDesign(design([op({ w: 4, h: 2, d: 2 })], { mode: 'owned' }), inv, cfg);
+    expect(small.status).not.toBe('infeasible');
+    expect(small.placements.every((p) => p.source === 'owned')).toBe(true);
+    expect(small.quotes.missing.pieces).toBe(0);
+    const used = new Map<string, number>();
+    for (const p of small.placements) used.set(`${p.part}|${p.color}`, (used.get(`${p.part}|${p.color}`) ?? 0) + 1);
+    for (const [k, n] of used) expect(n).toBeLessThanOrEqual(stock.get(k) ?? 0);
+    const big = generateDesign(tudor({ mode: 'owned' }), invWith('SAMPLE-TINY'), cfg);
+    expect(big.status).toBe('infeasible');
+    expect(big.intent.mode).toBe('hybrid');
+    expect(big.alternatives.length).toBeGreaterThan(0);
+    expect(JSON.stringify([...effectiveStock(inv)])).toBe(before); // previews never consume inventory
   });
-  it('D: hybrid counts owned vs missing exactly (5 needed, 3 owned → 2 missing)', () => {
+  it('hybrid counts owned vs missing exactly (5 needed, 3 owned → 2 missing)', () => {
     const placements: Placement[] = Array.from({ length: 5 }, (_, i) => ({ uid: `p${i}`, part: '3001', color: 4, x: i * 4, y: 0, z: 0, w: 4, d: 2, rot: 0, feature: 't', step: 1, source: i < 3 ? 'owned' : 'purchase' }));
     const bom = buildBom(placements, cfg);
     expect(bom[0].qty).toBe(5); expect(bom[0].owned).toBe(3); expect(bom[0].missing).toBe(2);
-    const q = quote('missing', bom, placements, cfg);
-    expect(q.partsCost).toBeCloseTo(2 * bom[0].unitPrice, 1);
-    const full = quote('kit', bom, placements, cfg);
-    expect(full.partsCost).toBeCloseTo(5 * bom[0].unitPrice, 1);
-
-    // and via the decomposer: stock of 3 red 2x4 for a wall needing more
+    expect(quote('missing', bom, placements, cfg).partsCost).toBeCloseTo(2 * bom[0].unitPrice, 1);
     const g = new VoxelGrid();
     for (let x = 0; x < 20; x++) for (let z = 0; z < 2; z++) g.set(x, 0, z, 4, 'wall');
     const stock = new Map([['3001|4', 3]]);
@@ -244,25 +164,23 @@ describe('generation scenarios', () => {
     expect(r.placements.filter((p) => p.source === 'owned').length).toBe(3);
     expect(stock.get('3001|4')).toBe(3); // caller's inventory not consumed
   });
-  it('E: composes an unfamiliar turtle-with-house', () => {
-    const r = gen('Create a green turtle with a tiny red house on its back');
-    expect(r.placements.some((p) => p.feature.startsWith('house'))).toBe(true);
-    expect(r.placements.some((p) => p.feature === 'shell')).toBe(true);
-    expect(r.validation.floatingCount).toBe(0);
-    assertConsistent(r.placements, r);
+  it('smooth tops add tiles; owned mode uses only tiles the customer owns', () => {
+    const plain = generateDesign(design([op({ w: 6, h: 3, d: 4 })]), emptyInventory(), cfg);
+    const tiled = generateDesign(design([op({ w: 6, h: 3, d: 4 })], { smoothTops: true }), emptyInventory(), cfg);
+    expect(tiled.placements.filter((p) => PART_BY_ID[p.part].kind === 'tile').length).toBeGreaterThan(0);
+    expect(tiled.placements.length).toBeGreaterThan(plain.placements.length);
+    const owned = generateDesign(design([op({ w: 4, h: 2, d: 2 })], { smoothTops: true, mode: 'owned' }), invWith('SAMPLE-STARTER'), cfg);
+    expect(owned.placements.every((p) => p.source === 'owned')).toBe(true);
   });
-  it('F: impossible request is reported, not faked', () => {
-    const r = gen('Build a huge castle with four towers using only the bricks I own', invWith('SAMPLE-TINY'));
+});
+
+describe('budgets', () => {
+  it('an impossible budget is reported honestly, with the cost breakdown', () => {
+    const r = generateDesign(tudor({ budget: 5 }), emptyInventory(), cfg);
     expect(r.status).toBe('infeasible');
-    expect(r.alternatives.length).toBeGreaterThan(0);
-    const r2 = gen('Build a huge castle with four towers for under $5');
-    expect(r2.status).toBe('infeasible');
-    expect(r2.messages.join(' ')).toMatch(/couldn't get this under \$5/);
-  });
-  it('G: placements, BOM and instructions agree for a large composite build', () => {
-    const r = gen('a large stadium with a tree on the left and a red car on the right');
-    assertConsistent(r.placements, r);
-    expect(r.validation.floatingCount).toBe(0); // side-by-side subjects may be separate assemblies (reported as a warning)
+    expect(r.messages.join(' ')).toMatch(/over your \$5 budget/);
+    expect(r.alternatives.some((a) => /Digital/.test(a.label))).toBe(true);
+    expect(critique(r).join(' ')).toMatch(/over the \$5 budget/);
   });
 });
 
@@ -280,9 +198,13 @@ describe('validation catches defects', () => {
     const v = validate([{ uid: 'a', part: '3001', color: 4, x: 0, y: 0, z: 0, w: 3, d: 2, rot: 0, feature: 't', step: 1, source: 'purchase' }], null);
     expect(v.issues.map((i) => i.code)).toContain('invalid-dimensions');
   });
+  it('connection graph sees the example as one piece', () => {
+    const r = generateDesign(tudor(), emptyInventory(), cfg);
+    expect(components(connectionGraph(r.placements)).length).toBe(1);
+  });
 });
 
-describe('inventory', () => {
+describe('inventory import', () => {
   it('multiplies duplicate set copies and applies adjustments', () => {
     const inv: Inventory = { sets: [{ ...SAMPLE_SET_BY_NUM['SAMPLE-TINY'], copies: 3 }], loose: [{ part: '3001', color: 4, qty: 1 }], adjustments: [{ part: '3001', color: 4, qty: -2 }] };
     const s = effectiveStock(inv);
@@ -294,15 +216,14 @@ describe('inventory', () => {
     expect(r.lines.find((l) => l.part === '3001')!.qty).toBe(12);
     expect(r.lines.find((l) => l.part === '3003')!.color).toBe(1);
     expect(r.skipped.length).toBe(2);
-    const xml = exportBrickLinkXml([{ part: '3001', color: 4, qty: 7 }]);
-    const back = importBrickLinkXml(xml);
+    const back = importBrickLinkXml(exportBrickLinkXml([{ part: '3001', color: 4, qty: 7 }]));
     expect(back.lines).toEqual([{ part: '3001', color: 4, qty: 7 }]);
   });
 });
 
 describe('pricing', () => {
   it('price yields the target contribution margin and handles impossible margins', () => {
-    const r = gen('a house');
+    const r = generateDesign(tudor(), emptyInventory(), cfg);
     const q = r.quotes.kit;
     expect(q.contributionMargin).toBeGreaterThanOrEqual(cfg.targetMargin - 0.01);
     expect(q.paymentFees).toBeCloseTo(q.price * cfg.paymentPct + cfg.paymentFixed, 2);
@@ -311,10 +232,10 @@ describe('pricing', () => {
     expect(Number.isNaN(bad.price)).toBe(true);
   });
   it('missing-parts quote never charges for owned parts', () => {
-    const inv = invWith('SAMPLE-STARTER');
-    const r = gen('a small red house, use my bricks and buy the rest', inv);
+    const r = generateDesign(tudor({ mode: 'hybrid' }), invWith('SAMPLE-STARTER'), cfg);
     const ownedCost = r.bom.reduce((a, l) => a + l.owned * l.unitPrice, 0);
     const missingCost = r.bom.reduce((a, l) => a + l.missing * l.unitPrice, 0);
+    expect(ownedCost).toBeGreaterThan(0);
     expect(r.quotes.missing.partsCost).toBeCloseTo(missingCost, 1);
     expect(r.quotes.kit.partsCost).toBeCloseTo(ownedCost + missingCost, 1);
     expect(r.ownedValue).toBeCloseTo(ownedCost, 1);
@@ -322,10 +243,8 @@ describe('pricing', () => {
 });
 
 describe('determinism', () => {
-  it('same intent gives the same model', () => {
-    const o = parseNew('a blue spaceship').intent!;
-    const a = generateDesign(o, emptyInventory(), cfg), b = generateDesign(o, emptyInventory(), cfg);
+  it('same script gives the same model', () => {
+    const a = generateDesign(tudor(), emptyInventory(), cfg), b = generateDesign(tudor(), emptyInventory(), cfg);
     expect(a.placements.map((p) => `${p.part}${p.x}${p.y}${p.z}`)).toEqual(b.placements.map((p) => `${p.part}${p.x}${p.y}${p.z}`));
-    expect(buildSubject(o.subjects[0]).size).toBeGreaterThan(0);
   });
 });

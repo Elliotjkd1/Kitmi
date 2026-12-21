@@ -17,14 +17,12 @@ export const cm = (studs: number) => (studs * 0.8).toFixed(1);
 export const cmH = (layers: number) => (layers * 0.96).toFixed(1);
 
 export const EXAMPLES = [
-  'Build me a small medieval castle with two towers, blue roofs, and a drawbridge for under $75.',
-  'Create a green turtle with a tiny red house on its back',
-  'Design a red sports car with black wheels',
-  'Make a spaceship using only the bricks I already own',
-  'Create a miniature soccer stadium using my existing building sets and no more than $30 in additional pieces',
-  'Build a small green turtle wearing a red hat',
-  'A cozy two-story house with a blue roof and a tree on the right',
-  'A name sign that says "MAYA" with pink letters',
-  'A white sailboat with a tan deck',
-  'A robot with red eyes next to a small tower',
+  'Design a 600 piece Tudor style home with a jettied upper floor and a tall brick chimney',
+  'A medieval castle gatehouse with two round towers, arrow slits and a drawbridge, under $120',
+  'A lighthouse on a rocky island with a red and white striped tower',
+  'A Japanese pagoda with three tiers and dark red roofs, about 400 pieces',
+  'Something I can build using only the bricks I already own',
+  'A cosy corner bakery with a striped awning and big front windows',
+  'A retro rocket on a launch pad, white and orange',
+  'A small seaside cottage with a blue roof and a picket fence',
 ];

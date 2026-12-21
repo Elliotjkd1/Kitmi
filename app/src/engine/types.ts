@@ -52,38 +52,38 @@ export interface Placement {
   substitutedFrom?: ColorId; // original requested color when a color substitution was made
 }
 
-// ---------- Design intent (structured representation of the request) ----------
+// ---------- Design (written by the AI designer, built by the engine) ----------
 
-export type SubjectType =
-  | 'castle' | 'tower' | 'house' | 'car' | 'spaceship' | 'turtle' | 'tree'
-  | 'boat' | 'bridge' | 'stadium' | 'robot' | 'wall' | 'pyramid' | 'dog' | 'heart' | 'sign';
-
-export type Relation = 'on' | 'left' | 'right' | 'front' | 'behind';
-
-export interface Subject {
-  id: string;
-  type: SubjectType;
-  scale: number; // 0.5 tiny .. 2 large; 1 = default
-  colors: Record<string, ColorId>; // role -> color (e.g. roof, wall, body)
-  params: Record<string, number>; // e.g. towers, towerHeight, width, floors
-  features: Record<string, boolean>; // e.g. windows, drawbridge, battlements
-  text?: string; // for signs / initials
-  attachTo?: string; // subject id
-  relation?: Relation;
-  label: string; // human readable description
+/**
+ * One shape operation. Coordinates: x = studs east, z = studs south, y = brick layers up (1 layer = 9.6 mm,
+ * 1 stud = 8 mm). Every field is always present (strict-schema friendly); fields an op does not use are 0 / "".
+ */
+export interface BuildOp {
+  op: 'box' | 'wall' | 'cylinder' | 'roof' | 'dome' | 'cut' | 'paint' | 'base';
+  x: number; y: number; z: number; // min corner (box/roof/cut/paint), centre (cylinder/dome), start point (wall)
+  w: number; h: number; d: number; // size in studs (w along x, d along z) and layers (h)
+  x2: number; z2: number;          // wall end point
+  r: number;                       // radius in studs (cylinder, dome)
+  color: string;                   // colour name from the catalogue
+  style: string;                   // roof: gable_x | gable_z | hip | pyramid | flat ; others: ""
+  hollow: boolean;                 // box/cylinder: 1-stud shell
+  label: string;                   // what this part is ("north wall", "chimney"): used in instructions and feedback
 }
+
+export interface BuildScript { title: string; summary: string; ops: BuildOp[] }
 
 export type InventoryMode = 'market' | 'owned' | 'hybrid';
 
 export interface DesignIntent {
-  subjects: Subject[];
+  title: string;
+  script: BuildScript;
   mode: InventoryMode;
   budget?: number; // USD, customer-facing price limit
   budgetScope?: 'total' | 'additional'; // "under $75" vs "no more than $30 in additional pieces"
+  targetPieces?: number; // e.g. "600 piece" requests
   allowColorSubstitution: boolean;
-  hollow: boolean;
   smoothTops?: boolean; // cap exposed flat tops with tiles (decorative finish)
-  unsupported: string[]; // requested things the engine could not represent
+  partSize?: 'small' | 'mixed'; // small = bricks up to 4 studs long (realistic detail); mixed = any length (fewer pieces)
   notes: string[];
 }
 

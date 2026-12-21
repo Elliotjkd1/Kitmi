@@ -1,9 +1,18 @@
 // Headless browser walkthrough of the main customer journey (uses the locally installed Edge/Chrome via playwright-core).
-// Usage: start the dev server (npm run dev), then: node scripts/smoke.mjs [baseUrl]
+// Self-contained and free: starts the mock designer (scripts/mock-model.mjs, not a model) and its own dev server on
+// port 5199 wired to it, so no AI account is used. Usage: npm run qa:browser
 import { chromium } from 'playwright-core';
 import { mkdirSync, existsSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 
-const BASE = process.argv[2] ?? 'http://127.0.0.1:5173/';
+const BASE = 'http://127.0.0.1:5199/';
+const kids = [];
+const run = (cmd, args, env = {}) => { const c = spawn(cmd, args, { cwd: new URL('..', import.meta.url), env: { ...process.env, ...env }, shell: process.platform === 'win32', stdio: 'ignore' }); kids.push(c); return c; };
+run('node', ['scripts/mock-model.mjs']);
+run('npx', ['vite', '--port', '5199', '--strictPort', '--host', '127.0.0.1'], { KW_AI_PROVIDER: 'ollama', OLLAMA_URL: 'http://127.0.0.1:11999', OLLAMA_MODEL: 'mock-designer' });
+for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }
+const status = await (await fetch(BASE + 'api/ai/status')).json();
+if (status.provider !== 'ollama') { console.log('Refusing to run: the test server is not wired to the mock designer', status); kids.forEach((k) => k.kill()); process.exit(1); }
 const OUT = new URL('../../docs/testing/screenshots/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
 const exe = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
@@ -33,17 +42,21 @@ try {
   await shot('01-landing');
   check('Landing renders 3D showcase', await page.locator('.hero-viewer canvas').count() === 1);
 
-  // Scenario A
+  // Scenario A: a new design from the designer
   await page.click('.chip >> nth=0');
-  await page.waitForSelector('.stage canvas', { timeout: 20000 });
+  await page.waitForSelector('.stage canvas', { timeout: 30000 });
   await page.waitForTimeout(1500);
   const a = await statText();
-  await shot('02-scenario-a-castle');
-  check('Scenario A: castle generated with price', /pieces/.test(a) && /\$\d/.test(a), a.replace(/\n/g, ' | '));
+  await shot('02-scenario-a-design');
+  check('Scenario A: design generated with price', /pieces/.test(a) && /\$\d/.test(a), a.replace(/\n/g, ' | '));
+  check('Designer label names the connected designer', /mock-designer via Ollama/.test(await page.locator('.interp-note').innerText()));
+  check('Reply says which designer made it', /Designed by/.test(await page.locator('.chat').innerText()));
   const aPieces = Number((a.match(/(\d+)\s*pieces/) ?? [])[1]);
 
-  // Scenario B
-  await send('Make the towers taller, change the roofs to red, and keep both towers.');
+  // Scenario B: edits
+  await send('Change the roof to red');
+  check('Edit keeps the design (same piece count after a colour change)', Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]) === aPieces);
+  await send('Make it taller');
   const b = await statText();
   const bPieces = Number((b.match(/(\d+)\s*pieces/) ?? [])[1]);
   await shot('03-scenario-b-modified');
@@ -118,15 +131,14 @@ try {
   await shot('10-scenario-d-hybrid');
   check('Scenario D: hybrid shows missing count', /missing/.test(d), d.replace(/\n/g, ' | '));
 
-  // Scenario E
+  // Scenario E: an unclear request gets a question, not a made-up design
   await page.click('button:has-text("New")');
-  await send('Create a green turtle with a tiny red house on its back');
-  await shot('11-scenario-e-turtle');
-  check('Scenario E: composite turtle+house generated', /pieces/.test(await statText()));
+  await send('asdf');
+  check('Scenario E: unclear request gets a question', /What would you like me to build/.test(await page.locator('.chat').innerText()));
 
   // Scenario F
   await page.click('button:has-text("New")');
-  await send('Build a huge castle with four towers for under $5');
+  await send('A big cottage for under $5');
   await page.click('.tab:has-text("Overview")');
   await page.waitForTimeout(300);
   await shot('12-scenario-f-impossible');
@@ -151,7 +163,7 @@ try {
   const invTotal = await page.locator('.page-head .price-big').innerText();
   check('Inventory unchanged after designing (358 pieces)', /^358\b/.test(invTotal.trim()), invTotal.replace(/\n/g, ' '));
   // corrupted storage must not crash the app
-  await page.evaluate(() => localStorage.setItem('kitwright:v1', JSON.stringify({ projects: 'oops', inventory: 5 })));
+  await page.evaluate(() => localStorage.setItem('kitwright:v2', JSON.stringify({ projects: 'oops', inventory: 5 })));
   await page.reload();
   await page.waitForTimeout(500);
   check('Survives malformed saved state', (await page.locator('.topbar').count()) === 1);
@@ -170,6 +182,9 @@ try {
   const relevant = errors.filter((e) => !/favicon|DevTools|GPU stall|WebGL/i.test(e));
   check('No console errors', relevant.length === 0, relevant.slice(0, 5).join(' || '));
   await browser.close();
+  // kill whole process trees first (on Windows the shell wrapper's children would otherwise be orphaned)
+  if (process.platform === 'win32') for (const k of kids) spawnSync('taskkill', ['/pid', String(k.pid), '/T', '/F'], { stdio: 'ignore' });
+  kids.forEach((k) => k.kill());
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);
   process.exit(failed ? 1 : 0);

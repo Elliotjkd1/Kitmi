@@ -1,6 +1,6 @@
 # Kitwright: custom brick builds from a sentence (local prototype)
 
-> "LegoAI" is only this folder's internal name. The public-facing prototype uses the temporary independent name **Kitwright**. That name has not been trademark-searched; see `DECISIONS.md` D1.
+> "Kitmi" (formerly "LegoAI") is only this folder's internal name. The public-facing prototype uses the temporary independent name **Kitwright**. That name has not been trademark-searched; see `DECISIONS.md` D1.
 > LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project.
 
 Type a description such as *"a small medieval castle with two towers, blue roofs and a drawbridge for under $75"* and the app produces:
@@ -32,7 +32,7 @@ Requirements: **Node.js 20+** (tested with Node 24.15 / npm 11.12) and a modern 
 **PowerShell:**
 
 ```powershell
-cd C:\Users\ellio\desktop\workspace\LegoAI\app
+cd C:\Users\ellio\desktop\workspace\Kitmi\app
 npm install
 npm run dev
 # open http://127.0.0.1:5173/
@@ -93,7 +93,7 @@ No-cost test of the wiring: `npm run mock:model` in one window, then `$env:KW_AI
 ## Project layout
 
 ```
-LegoAI/
+Kitmi/
   app/                    React 19 + TypeScript + Vite + three.js prototype
     src/engine/           pure TS: parser, recipes, voxels, decomposer, validator, instructions, pricing, inventory (+ tests)
     src/components/       3D viewer, studio panels, checkout modal
