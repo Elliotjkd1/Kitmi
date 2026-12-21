@@ -117,8 +117,10 @@ TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 - style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
 
 SHOWING WHAT MATTERS
+- Display windows: place each identifying face immediately behind a clear pane and turn it toward the opening camera; line frame joints up with the gaps between subjects, never across a face. Fit the sill and lintel last. Keep enough body visible around each face to show its requested silhouette (tall, wide, sideways).
 - Composition first: lay out the focal subject and its opening together before sizing the shell. Put each identifying mark (eyes, ears, tail, goods, lenses) inside a clear sightline from the opening camera, which looks from the south-east and above. Leave visible space around ears, tails and merchandise. Lower a sill, planter, rail or counter when it crosses the subject. Glass (window parts) is see-through; frames and bricks are not.
 - Build the focal object at the smallest scale where its pose and outline are distinct, then size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, the gap around a handle. For display cases use window_small (clear glass) and keep the object right behind the glass, filling it.
+- Thin horizontal marks (closed eyelids, mouths, stripes, shelf edges): tile_1x2, a smooth plate-height tile with its long edge facing the viewer. A folded ear is a lower, outward shape (slope facing out), not just a colour change.
 - Eyes and lenses on a vertical face: side_eye (a round tile on a side stud, facing S or E). Eyes on top surfaces: round_tile.
 - Shape with slopes, not tall blocks: slope_1x2 / slope_2x2 make tapered ears, snouts, beaks and sign ends; round_tile makes eyes; round_plate makes noses and buttons.
 - When something must be seen through an opening (a character, merchandise, a counter), size the opening around it: keep eyes and goods above the sill and below the lintel, or use an open counter. Use window_small (clear glass) for shop windows; use window_large (lattice) only where the diamond pattern is a defining feature (Tudor, cottage).
@@ -254,7 +256,7 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
  * and more than half a stud face, is in front. Window parts and transparent bricks do not block the view.
  */
 /** Projected area (in sample pixels) of each placement drawn alone, and of what stays in front in the full view. */
-export function visibility(placements: Placement[]): { solo: Map<string, number>; shown: Map<string, number> } {
+export function visibility(placements: Placement[]): { solo: Map<string, number>; shown: Map<string, number>; pixels: Map<string, Set<string>>; owner: Map<string, string> } {
   const norm = (v: number[]) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
   const V = norm([0.62, 0.55, 0.75]); // towards the opening camera (Viewer3D fit)
   const R = norm([V[2], 0, -V[0]]); // up x V
@@ -262,6 +264,7 @@ export function visibility(placements: Placement[]): { solo: Map<string, number>
   const PX = 0.2, H = 1.2;
   const depth = new Map<string, number>(), owner = new Map<string, string>(), solo = new Map<string, number>();
   const at = layerOffsets(placements);
+  const pixels = new Map<string, Set<string>>();
   for (const p of placements) {
     const def = PART_BY_ID[p.part];
     if (COLOR_BY_ID[p.color]?.trans) continue;
@@ -273,7 +276,7 @@ export function visibility(placements: Placement[]): { solo: Map<string, number>
     const splat = (x: number, y: number, z: number) => {
       if (glazed) {
         const lat = p.facing === 'E' || p.facing === 'W' ? z - z0 : x - x0, span = p.facing === 'E' || p.facing === 'W' ? z1 - z0 : x1 - x0;
-        const inPane = lat > 0.3 && lat < span - 0.3 && y > y0 + 0.35 && y < y1 - 0.3;
+        const inPane = lat > 0.15 && lat < span - 0.15 && y > y0 + 0.2 && y < y1 - 0.15; // real frames are ~2 mm
         if (inPane && (!lattice || (Math.round(lat / PX) + Math.round(y / PX)) % 2 === 0)) return;
       }
       const k = `${Math.round((x * R[0] + y * R[1] + z * R[2]) / PX)},${Math.round((x * U[0] + y * U[1] + z * U[2]) / PX)}`;
@@ -286,31 +289,46 @@ export function visibility(placements: Placement[]): { solo: Map<string, number>
     for (let i = 0; i <= n(x0, x1); i++) for (let j = 0; j <= n(y0, y1); j++) splat(x0 + ((x1 - x0) * i) / n(x0, x1), y0 + ((y1 - y0) * j) / n(y0, y1), z1); // south face
     for (let i = 0; i <= n(z0, z1); i++) for (let j = 0; j <= n(y0, y1); j++) splat(x1, y0 + ((y1 - y0) * j) / n(y0, y1), z0 + ((z1 - z0) * i) / n(z0, z1)); // east face
     solo.set(p.uid, mine.size);
+    pixels.set(p.uid, mine);
   }
   const shown = new Map<string, number>();
   for (const uid of owner.values()) shown.set(uid, (shown.get(uid) ?? 0) + 1);
-  return { solo, shown };
+  return { solo, shown, pixels, owner };
 }
 
-const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, pair: 2, both: 2, twin: 2 };
-export function hiddenMustSee(r: DesignResult): string[] {
+const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5 };
+export function hiddenMustSee(r: DesignResult): string[] { return mustSeeReport(r).messages; }
+
+/** Best visibility (percent) of each must-see item's best-shown instance, then the minimum across items (100 if none). */
+export function mustSeeVisibility(r: DesignResult): number { return mustSeeReport(r).minPct; }
+
+function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } {
   const want = r.intent.script.plan?.mustSee ?? [];
-  if (!want.length) return [];
+  if (!want.length) return { messages: [], minPct: 100 };
   const vis = visibility(r.placements);
   const seen = (group: Placement[]) => {
     let solo = 0, shown = 0;
     for (const p of group) { solo += vis.solo.get(p.uid) ?? 0; shown += vis.shown.get(p.uid) ?? 0; }
-    return { ok: solo === 0 || (shown >= 12 && shown / solo >= 0.35), pct: solo ? Math.round((100 * shown) / solo) : 100 };
+    // what stands in front of it: the labels owning its covered pixels, most first
+    const mine = new Set(group.map((p) => p.uid)), feat = new Map(r.placements.map((p) => [p.uid, p.feature]));
+    const block = new Map<string, number>();
+    for (const p of group) for (const k of vis.pixels.get(p.uid) ?? []) { const o = vis.owner.get(k); if (o && !mine.has(o)) { const f = feat.get(o) ?? '?'; block.set(f, (block.get(f) ?? 0) + 1); } }
+    const blockers = [...block.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([f]) => f);
+    return { ok: solo === 0 || (shown >= 12 && shown / solo >= 0.35), pct: solo ? Math.round((100 * shown) / solo) : 100, blockers };
   };
   const out: string[] = [];
+  let minPct = 100;
   for (const f of want) {
     const lower = f.toLowerCase();
-    const words = lower.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !(w in NUMBER_WORDS));
-    const count = Math.max(1, ...lower.split(/[^a-z0-9]+/).map((w) => NUMBER_WORDS[w] ?? (Number(w) > 1 && Number(w) < 10 ? Number(w) : 1)));
+    // a number before a word is a count ("2 fish", "two fish"); a number after a word is an ID ("camera 1"), required in the label
+    const all = lower.split(/[^a-z0-9]+/).filter(Boolean);
+    const isId = (i: number) => /^\d+$/.test(all[i]) && i > 0 && !/^\d+$/.test(all[i - 1]);
+    const words = all.filter((w, i) => (w.length > 2 && !(w in NUMBER_WORDS) && !/^\d+$/.test(w)) || isId(i));
+    const count = Math.max(1, ...all.map((w, i) => NUMBER_WORDS[w] ?? (!isId(i) && Number(w) > 1 && Number(w) < 10 ? Number(w) : 1)));
     // whole-word match: the feature's noun (its last word) must be in the label; labels with every word win
     const stem = (w: string) => w.replace(/(es|s)$/, '');
     const toks = (label: string) => new Set(label.split(/[^a-z0-9]+/).filter(Boolean).map(stem));
-    const noun = stem(words[words.length - 1] ?? '');
+    const noun = stem([...words].reverse().find((w) => !/^\d+$/.test(w)) ?? '');
     const cands = r.placements.filter((p) => toks(p.feature).has(noun));
     const full = cands.filter((p) => words.every((w) => toks(p.feature).has(stem(w))));
     const groups = new Map<string, Placement[]>();
@@ -318,17 +336,22 @@ export function hiddenMustSee(r: DesignResult): string[] {
     // an opening (cut op) has no parts of its own to look at; its contents carry their own must-see entries
     if (!groups.size && r.intent.script.ops.some((o) => o.op === 'cut' && toks(String(o.label ?? '').toLowerCase()).has(noun))) continue;
     if (groups.size < count) {
+      minPct = 0;
       out.push(groups.size === 0
         ? `"${f}" is a must-see feature but no op label contains that word. Label the ops that build it.`
         : `"${f}" asks for ${count}, but only ${groups.size} separately labelled group(s) exist. Build each one with its own label (e.g. "${words[0] ?? 'item'} 1", "${words[0] ?? 'item'} 2").`);
       continue;
     }
-    const hidden = [...groups.entries()].map(([name, g]) => ({ name, ...seen(g) })).filter((h) => !h.ok).map((h) => `${h.name} (${h.pct}% visible)`);
+    const rated = [...groups.entries()].map(([name, g]) => ({ name, ...seen(g) }));
+    const pcts = rated.map((h) => h.pct).sort((a, b) => b - a);
+    minPct = Math.min(minPct, pcts[count - 1] ?? 0); // the count-th best shown instance
+    const hidden = rated.filter((h) => !h.ok)
+      .map((h) => `${h.name} (${h.pct}% visible${h.blockers.length ? `, blocked by ${h.blockers.map((b) => `"${b}"`).join(' and ')}` : ''})`);
     // one item: some visible part of it is enough; several: at least that many must be visible
     if (groups.size - hidden.length >= count) continue;
     if (hidden.length) out.push(`"${f}": ${hidden.join(', ')} cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.`);
   }
-  return out;
+  return { messages: out, minPct };
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }
@@ -341,10 +364,14 @@ export const problemScore = (r: DesignResult) => critiqueDetailed(r).reduce((a, 
  * adding detail parts (a tie in problems alone is not progress).
  */
 export function preferRevision(first: DesignResult, revised: DesignResult): boolean {
+  // hard problems first (floating parts, disconnected assemblies, hard piece limits, budget)
+  const hard = (r: DesignResult) => critiqueDetailed(r).filter((p) => p.weight >= 2).reduce((a, p) => a + p.weight, 0);
+  if (hard(revised) !== hard(first)) return hard(revised) < hard(first);
+  // then how well the customer's must-see features read in the opening view
+  const va = mustSeeVisibility(first), vb = mustSeeVisibility(revised);
+  if (Math.abs(vb - va) >= 5) return vb > va;
   const a = problemScore(first), b = problemScore(revised);
   if (b !== a) return b < a;
-  const hidden = (r: DesignResult) => hiddenMustSee(r).length;
-  if (hidden(revised) !== hidden(first)) return hidden(revised) < hidden(first);
   const det = (r: DesignResult) => r.placements.filter((p) => PART_BY_ID[p.part]?.kind === 'detail').length;
   return det(revised) > det(first);
 }

@@ -69,3 +69,8 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Applied: must-see visibility is now a projected depth-buffer measurement from the viewer's opening camera (designer.ts `visibility`): window frames block, glass and transparent parts do not, lattice blocks about half; an instance needs 35% of its area in view. It now flags the camera shop's side lens (29%) and the round-2 aquarium fish, matching Codex's verdicts.
 - New real part: side_eye = 87087 side-stud brick + 98138 round tile (color2) for eyes, lenses and headlights on vertical faces. Composition rule (smallest distinct scale, enclosure around the object, objects right behind the glass).
 - Not done: stable instance IDs separate from labels, 3069b tile op, documented part/colour table, wheel clearance, clickable feature views.
+
+### Session 5d (2026-12-21): review round 4
+- Prompts: watchmaker's window (<=90), fox in a watering can, station trolley (<=65), camera shop regression. All connected, caps met. Codex: watchmaker 2/3/3/4, fox 3/3/3/5, trolley 5/4/4/5, camera shop 3/3/4/5 (up from 2/2/3/4).
+- Applied: must-see IDs ("camera 1 lens" matches only camera 1; "wheel pair" is not a count); visibility feedback names the parts in front ("blocked by ..."); window frames thinned to the real ~2 mm; revisions now ranked by hard problems, then must-see visibility, then other problems; display-window layout rule; tile_1x2 (3069b) part for eyelids, mouths and stripes; folded-ear guidance.
+- Not done: street-view / axle-height camera buttons and edit chips, see-through checks for loops and deck gaps, documented part/colour table.

@@ -324,7 +324,7 @@ describe('review round 1 fixes', () => {
     const plan = { definingFeatures: [], mustSee: ['fox'], scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] };
     const hidden = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' }), op({ op: 'box', x: 0, y: 3, z: 4, w: 6, h: 2, d: 2, color: 'White', label: 'front wall' }), op({ op: 'box', x: 4, y: 3, z: 0, w: 2, h: 2, d: 4, color: 'White', label: 'side wall' }), op({ op: 'box', x: 0, y: 5, z: 0, w: 6, h: 1, d: 6, color: 'White', label: 'roof slab' })]) };
     hidden.script.plan = plan;
-    expect(critique(generateDesign(hidden, emptyInventory(), cfg)).join(' ')).toMatch(/fox head \(\d+% visible\) cannot be seen/);
+    expect(critique(generateDesign(hidden, emptyInventory(), cfg)).join(' ')).toMatch(/fox head \(\d+% visible[^)]*\) cannot be seen/);
     const shown = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' })]) };
     shown.script.plan = plan;
     expect(critique(generateDesign(shown, emptyInventory(), cfg)).join(' ')).not.toMatch(/cannot be seen|must-see/);
@@ -345,6 +345,15 @@ describe('review round 2 fixes', () => {
     two.script.plan = plan(['two orange fish']);
     expect(critique(generateDesign(two, emptyInventory(), cfg)).join(' ')).not.toMatch(/asks for|cannot be seen/);
   });
+  it('"camera 1 lens" is an ID, not a count, and "wheel pair" is not two of anything', () => {
+    const d = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 1, y: 1, z: 5, w: 1, h: 1, d: 1, color: 'Black', label: 'camera 1 lens' }),
+      op({ op: 'box', x: 3, y: 1, z: 2, w: 1, h: 1, d: 1, color: 'Black', label: 'camera 2 lens' }), op({ op: 'box', x: 2, y: 1, z: 3, w: 4, h: 3, d: 3, color: 'White', label: 'shop wall' })]);
+    d.script.plan = plan(['camera 1 lens', 'camera 2 lens', 'front wheel pair']);
+    const t = critique(generateDesign(d, emptyInventory(), cfg)).join(' ');
+    expect(t).not.toMatch(/"camera 1 lens":/);
+    expect(t).toMatch(/"camera 2 lens": camera 2 lens \(/);
+    expect(t).not.toMatch(/asks for 2/);
+  });
   it('window glass lets a fish be seen (the frame blocks part); a brick wall hides it', () => {
     const build = (front: BuildOp) => {
       const d = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 2, y: 1, z: 4, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish' }),
@@ -356,8 +365,20 @@ describe('review round 2 fixes', () => {
     const pct = (t: string) => Number(/fish \((\d+)% visible\)/.exec(t)?.[1] ?? 100);
     const glass = build(op({ op: 'part', part: 'window_small', x: 2, y: 1, z: 5, color: 'White', style: 'S', label: 'shop window' }));
     const wall = build(op({ op: 'paint', x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, color: 'White', label: 'nothing' }));
-    expect(wall).toMatch(/fish \(0% visible\) cannot be seen/);
+    expect(wall).toMatch(/fish \(0% visible, blocked by "front wall"/);
     expect(pct(glass)).toBeGreaterThan(10); // seen through the glass, partly blocked by the frame
+  });
+  it('a tile_1x2 is a real smooth 1x2 tile that attaches on top', () => {
+    const d = generateDesign(design([op({ op: 'box', w: 4, h: 2, d: 2, color: 'Tan', label: 'head' }), op({ op: 'part', part: 'tile_1x2', x: 1, y: 2, z: 1, color: 'Black', style: 'S', label: 'eyelid' })]), emptyInventory(), cfg);
+    const t = d.placements.find((p) => p.feature === 'eyelid');
+    expect([t?.part, t?.w, t?.d]).toEqual(['3069b', 2, 1]);
+    expect(d.validation.connected).toBe(true);
+  });
+  it('a revision that shows the must-see feature better wins', () => {
+    const plan = { definingFeatures: [], mustSee: ['fish'], scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] };
+    const mk = (fishZ: number) => { const d = design([op({ op: 'box', w: 6, h: 1, d: 6, color: 'White', label: 'floor' }), op({ op: 'box', x: 2, y: 1, z: fishZ, w: 2, h: 1, d: 1, color: 'Orange', label: 'fish' }), op({ op: 'box', x: 0, y: 1, z: 3, w: 6, h: 2, d: 1, color: 'White', label: 'low wall' })]); d.script.plan = plan; return generateDesign(d, emptyInventory(), cfg); };
+    expect(preferRevision(mk(1), mk(5))).toBe(true);
+    expect(preferRevision(mk(5), mk(1))).toBe(false);
   });
   it('a side eye is a side-stud brick plus a round tile in the second colour', () => {
     const d = generateDesign(design([op({ op: 'box', w: 3, h: 2, d: 3, color: 'White', label: 'head' }), op({ op: 'part', part: 'side_eye', x: 1, y: 1, z: 2, color: 'White', color2: 'Black', style: 'S', label: 'eye' })]), emptyInventory(), cfg);

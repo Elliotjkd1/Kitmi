@@ -1,0 +1,277 @@
+[
+ {
+  "prompt": "A tiny watchmaker’s window in 90 pieces or fewer, with two blue clocks behind clear glass. One is tall and one is wide, and both round faces must be visible from the street.",
+  "slug": "a-tiny-watchmaker-s-window-in-90-pieces",
+  "seconds": 72,
+  "revised": false,
+  "title": "The Watchmaker’s Window",
+  "summary": "A blue longcase clock and a low blue mantel clock share a wood-framed shop window. Each round white dial has its own clear pane, and the longcase clock’s gold pendulum shows through the pane below.",
+  "plan": {
+   "definingFeatures": [
+    "A narrow blue longcase clock with a gold pendulum",
+    "A wide blue mantel clock with sloping shoulders",
+    "Two white round dials facing the street behind clear glass",
+    "A deep wooden sill and a dark-green cornice"
+   ],
+   "mustSee": [
+    "tall blue clock",
+    "wide blue clock",
+    "clear glass"
+   ],
+   "scale": "An eight-stud-wide shop-window vignette gives the clocks room to stand side by side. Each dial sits directly behind a clear pane.",
+   "silhouette": "The tall clock rises on the left. The low mantel clock stretches across the right, with a stud of space between the cases.",
+   "palette": [
+    "Blue for both clock cases",
+    "White for the dials",
+    "Yellow for the pendulum",
+    "Reddish Brown for the sill and glazing bars",
+    "Tan for the display lining",
+    "Dark Green for the cornice"
+   ],
+   "focalPoint": "The two white dials sit at different heights, with a gold pendulum picking out the taller clock.",
+   "passes": [
+    "Build the sill and lined display recess.",
+    "Shape the two clock cases and fit their street-facing details.",
+    "Glaze the front and cap it with a stepped cornice."
+   ]
+  },
+  "metrics": {
+   "pieces": 54,
+   "kit": 46.99,
+   "partsCost": 3.99,
+   "dims": {
+    "w": 8,
+    "d": 4,
+    "h": 7,
+    "hUnits": 7
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front"
+   ],
+   "looseRemoved": [
+    "1 part(s) of \"hood of tall blue clock\" near x2 y3 z1"
+   ],
+   "problems": [
+    "These parts could not attach and were removed: 1 part(s) of \"hood of tall blue clock\" near x2 y3 z1. Each must sit on top of a brick or plate below it, overlapping by at least one stud. Parts only connect top-to-bottom: resting beside a wall, on a flower, on a round tile or on a fence does not hold.",
+    "\"tall blue clock\": flared foot of tall blue clock (22% visible), tall blue clock waist with gold pendulum (4% visible), round white dial of tall blue clock (23% visible) cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.",
+    "\"wide blue clock\": wide blue clock mantel plinth (10% visible), round white dial of wide blue clock (9% visible), swept left shoulder of wide blue clock (10% visible), rounded right end of wide blue clock (0% visible) cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do."
+   ],
+   "messages": [
+    "Removed loose parts that could not attach: 1 part(s) of \"hood of tall blue clock\" near x2 y3 z1.",
+    "Within the 90-piece limit: 54 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A sleepy cream fox curled inside a blue watering can, with two thin closed eyelids, one folded ear and a loop handle you can see through from the same view as its face.",
+  "slug": "a-sleepy-cream-fox-curled-inside-a-blue",
+  "seconds": 51,
+  "revised": false,
+  "title": "A Canful of Cream Fox",
+  "summary": "A cream fox naps with its nose tucked into its white-tipped tail. The low blue rim reveals its two narrow eyelids, and the handle extends past the folded ear so daylight shows through the loop from the same angle.",
+  "plan": {
+   "definingFeatures": [
+    "Cream fox with its chin tucked into its white-tipped tail",
+    "Two thin closed eyelids on a projecting cheek ledge",
+    "One upright ear and one ear folded outward",
+    "Blue watering can with a rising spout and an open loop handle"
+   ],
+   "mustSee": [
+    "two thin closed eyelids",
+    "folded ear",
+    "loop handle"
+   ],
+   "scale": "A six-stud-wide head leaves room for two separate eyelids and a small nose above the can lip.",
+   "silhouette": "The spout rises on the left and the handle loops out on the right. Between them, the fox curls against the high back of the can and rests its face over the low front rim.",
+   "palette": [
+    "Blue for the enamel can",
+    "Medium Azure for the rolled rim and spout mouth",
+    "Tan for cream fur",
+    "White for cheek fur and the tail tip",
+    "Dark Tan for the folded ear",
+    "Black for eyelids and nose"
+   ],
+   "focalPoint": "The fox's sleepy face rests just above the white brush of its tail, with the folded ear silhouetted beside the handle opening.",
+   "passes": [
+    "Build the can floor, low shell and raised back.",
+    "Step out the spout and frame the handle around clear air.",
+    "Finish the rim and curl the fox's body and tail inside.",
+    "Shape the cheeks, muzzle and mismatched ears, then lay the eyelids flat."
+   ]
+  },
+  "metrics": {
+   "pieces": 155,
+   "kit": 68.99,
+   "partsCost": 12.18,
+   "dims": {
+    "w": 22,
+    "d": 9,
+    "h": 11,
+    "hUnits": 11
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A low green station trolley in 65 pieces or fewer, with four rolling wheels, a yellow trunk over the front axle and enough open space beneath the deck to see across to the far side.",
+  "slug": "a-low-green-station-trolley-in-65-pieces",
+  "seconds": 61,
+  "revised": true,
+  "title": "Platform Porter's Trolley",
+  "summary": "A green luggage runner joins the two deck sections from above, leaving a four-stud gap between the axle mounts for a clear side-to-side view. The yellow trunk rides over the front pair of rolling wheels with its silver clasp facing forward.",
+  "plan": {
+   "definingFeatures": [
+    "Low green deck with a narrow raised luggage runner",
+    "Four rolling wheels on two axle holders",
+    "An open gap between the axle mounts with a view through to the far side",
+    "Yellow travel trunk with leather corner guards and a silver clasp",
+    "Open rear push handle with a wooden grip"
+   ],
+   "mustSee": [
+    "yellow trunk",
+    "front wheel pair",
+    "open space beneath the deck"
+   ],
+   "scale": "The four-stud-wide deck fits a travel trunk across its width and leaves the wheels visible from the side.",
+   "silhouette": "A low deck spans two short axle mounts. The trunk sits over the front axle, with clear deck space leading back to the open push handle.",
+   "palette": [
+    "Green for the deck, runner and handle uprights",
+    "Black for wheels and axle mounts",
+    "Yellow for the trunk",
+    "Reddish Brown for leather guards and the wooden grip",
+    "Light Bluish Gray for the clasp"
+   ],
+   "focalPoint": "A silver clasp stands proud of the yellow trunk between two brown leather corner guards.",
+   "passes": [
+    "Set the two wheel pairs beneath compact axle mounts.",
+    "Lay two green deck sections and tie their joint together from above with a luggage runner.",
+    "Build the trunk over the front wheels and fit its corner guards and clasp.",
+    "Finish the rear handle with a wooden crossbar."
+   ]
+  },
+  "metrics": {
+   "pieces": 30,
+   "kit": 40.99,
+   "partsCost": 1.8,
+   "dims": {
+    "w": 4,
+    "d": 8,
+    "h": 6,
+    "hUnits": 6
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Brick 1 x 1 with Stud on 1 Side"
+   ],
+   "looseRemoved": [],
+   "problems": [
+    "\"front wheel pair\" asks for 2, but only 1 separately labelled group(s) exist. Build each one with its own label (e.g. \"front 1\", \"front 2\")."
+   ],
+   "messages": [
+    "Within the 65-piece limit: 30 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A tiny camera repair shop in 120 pieces or fewer, with two separate black cameras behind the front glass, one upright and one on its side. Both lenses should be visible.",
+  "slug": "a-tiny-camera-repair-shop-in-120-pieces",
+  "seconds": 82,
+  "revised": true,
+  "title": "Two Lenses Camera Repair",
+  "summary": "The projecting display has clear glass across its front and east return. Each black camera sits behind its own pane, with a full stud of space between the bodies and both silver lenses below the window heads.",
+  "plan": {
+   "definingFeatures": [
+    "Two separate black cameras on a silver repair bench",
+    "A wide upright camera with a shutter button and a second camera balanced on its grip",
+    "White-framed front glass that wraps around the east corner",
+    "A camera-shaped sign above the recessed blue door"
+   ],
+   "mustSee": [
+    "two cameras",
+    "camera 1 lens",
+    "camera 2 lens"
+   ],
+   "scale": "Minifigure scale. The four-stud entrance and six-stud display share a ten-stud frontage.",
+   "silhouette": "The glass display projects one stud beyond the entrance. A thin white roof and a small blue camera sign cap the shop.",
+   "palette": [
+    "Tan for workshop walls",
+    "Dark Blue for the plinth, door and sign",
+    "White for frames and roof edging",
+    "Black for camera bodies",
+    "Light Bluish Gray for lenses, shutter button and bench"
+   ],
+   "focalPoint": "Two silver lenses face the street at the same low level. The upright camera extends sideways from its lens, while the camera on its side extends upward.",
+   "passes": [
+    "Build the shallow shop and open its front and east display corner.",
+    "Extend the sill and bench, then cap the shop with a white roof.",
+    "Glaze the display front and corner and fit the workshop windows and door.",
+    "Set the cameras behind separate panes and finish the entrance sign."
+   ]
+  },
+  "metrics": {
+   "pieces": 76,
+   "kit": 56.99,
+   "partsCost": 6.97,
+   "dims": {
+    "w": 12,
+    "d": 6,
+    "h": 10,
+    "hUnits": 9.33
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Plate Round 1 x 1",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Plate Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [
+    "\"camera 1 lens\": upright camera 1 lens (32% visible), sideways camera 2 lens (11% visible) cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.",
+    "\"camera 2 lens\": upright camera 1 lens (32% visible), sideways camera 2 lens (11% visible) cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do."
+   ],
+   "messages": [
+    "Within the 120-piece limit: 76 pieces."
+   ]
+  }
+ }
+]

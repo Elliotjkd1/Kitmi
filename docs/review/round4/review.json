@@ -1,0 +1,93 @@
+{
+  "overall": "The trolley is the clearest design. Its wheels, low green deck, yellow trunk and push handle read together at a glance. Both shops spend their strongest visual detail on the façade while the requested merchandise is hard to distinguish. The fox exposes a different gap: every engine check passes, yet four black dots give it the wrong expression. Buildability scores reflect the final connected placements and catalogue definitions. Physical builds and supplier stock are unverified.",
+  "scores": [
+    {
+      "prompt": "Watchmaker’s window",
+      "recognisable": 2,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The deep brown sill and green cornice make a convincing shop window. One white disc peeks through, but the six frames divide the blue cases so thoroughly that the tall and wide clocks are hard to tell apart. The final 54-piece build is connected after losing the tall clock’s hood."
+    },
+    {
+      "prompt": "Sleepy cream fox in a blue watering can",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 5,
+      "notes": "The black nose, white muzzle and mismatched ears give the fox character. Four round marks read as beads across its face, and the rectangular head hides the curl of its body. The blue handle has a visible slit of daylight. All 155 pieces survived the engine checks."
+    },
+    {
+      "prompt": "Low green station trolley",
+      "recognisable": 5,
+      "charm": 4,
+      "detail": 4,
+      "buildable": 5,
+      "notes": "Brown trunk guards, a silver clasp and a matching brown grip give this 30-piece model a clear identity. The near wheels are easy to see, though the high opening view makes the gap beneath the deck hard to judge. The two catalogue axle assemblies account for four wheels."
+    },
+    {
+      "prompt": "Tiny camera repair shop",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 4,
+      "buildable": 5,
+      "notes": "The blue door, glazed corner and camera-shaped roof sign identify the business. The sign is the easiest camera to recognise. At the counter, the frames interrupt the silver lenses and obscure the difference between the upright and sideways bodies. All 76 pieces remain connected."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add a concrete display-layout instruction. Place each identifying face immediately behind a clear pane, project it toward the opening camera, and put frame joints in the gaps between subjects. Fit the sill and lintel last. For paired objects, preserve enough visible body around each face to show the requested tall, wide or sideways silhouette.",
+      "why": "Both shops already follow the instruction to use clear windows. The watch dials still show only 23% and 9%, and the camera lenses 32% and 11%. Both builds had ample room under their piece caps to rearrange the display."
+    },
+    {
+      "priority": 2,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/catalog.ts"],
+      "change": "Carry a stable subject ID and feature role from each op through placement. Match camera 1’s lens only to that instance, group the two ends of one eyelid together, and derive assembly counts from catalogue extras. One 4870 holder contributes two 4624 wheels and two 3139 tyres.",
+      "why": "The round’s two lens warnings each cite both cameras. Four eyelid-end labels can satisfy a two-eyelid request, while a genuine front wheel pair drew a missing-wheel warning. Renaming or duplicating parts would give the wrong repair."
+    },
+    {
+      "priority": 3,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Measure visibility on the identifying surface itself, including the outward 98138 disc on a side-stud brick. For a requested hole, sample a bounded region inside the loop or beneath the deck and require a contiguous patch of rays to reach the far side. Use the same camera and frame geometry as the viewer, and test same-view requirements together.",
+      "why": "The current projection samples placement-box faces, and a matching cut label can skip an opening check entirely. A visible support brick says little about its dial, and a visible handle can surround a hole that is blocked from the buyer’s view."
+    },
+    {
+      "priority": 4,
+      "area": "engine",
+      "files": ["app/src/engine/designer.ts", "app/src/pages/Studio.tsx"],
+      "change": "Keep the original customer-required features fixed when comparing revisions. After connectivity, inventory and hard limits pass, rank candidates by the least-visible required face and then by the number of readable instances. Use detail-part count only after those comparisons.",
+      "why": "A lens improving from a sliver to nearly the full face is meaningful even while the number of warnings stays constant. The current tie-break can reward another window frame over a clearer view of the goods."
+    },
+    {
+      "priority": 5,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/designer.ts"],
+      "change": "Expose the existing 3069b smooth 1×2 tile as an explicitly placeable, rotatable part with plate height and a studless top. For a thin horizontal mark, prompt for one supported tile with its long edge facing the viewer. For a folded feature, specify a lower, outward silhouette as well as a colour change.",
+      "why": "The fox script spends four round tiles on two eyelids. Two continuous black tile edges would convey the sleepy expression with fewer parts. The same primitive serves trim, stripes and handles."
+    },
+    {
+      "priority": 6,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace the sample part-colour availability table with a versioned list of documented part-colour combinations. Validate each expanded bill-of-materials row, including 60601 glazing in Trans-Clear (47) and wheel and tyre colours, before reporting a complete kit. Surface any required substitution.",
+      "why": "The catalogue identifies the window glass and wheel components individually, but its availability table assumes common colours for some parts. A valid mould ID alone cannot establish that the quoted colour exists."
+    },
+    {
+      "priority": 7,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx", "app/src/components/Viewer3D.tsx"],
+      "change": "Put a feature-specific view button beside Reset view when a design has a display or opening. Use “Street view” for these shops and “Axle-height view” for the trolley. Turn the leading unresolved critique into an edit chip such as “Show both clock faces”; keep coordinates in the expandable build report.",
+      "why": "The watch page offers “Add a garden with a fence” while the buyer’s two clocks are obscured. A relevant view and edit put inspection and repair within one click."
+    }
+  ],
+  "nextPrompts": [
+    "A tiny optician’s window in 75 pieces or fewer, with two pairs of spectacles behind clear glass. One pair is red and round, one is blue and square, and I want to see daylight through all four lenses from the street.",
+    "A sleepy badger peeking from a red postbox, with two thin closed eyelids, one ear folded sideways, and one paw hanging over the lip. Show its face and the open mail slot together.",
+    "A low blue handcart in 45 pieces or fewer, with four rolling wheels and two upright milk cans over the rear axle. From the side I should see daylight beneath the deck between the axles."
+  ]
+}
