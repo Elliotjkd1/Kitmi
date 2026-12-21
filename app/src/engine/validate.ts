@@ -23,7 +23,12 @@ export function studCells(p: Placement): [number, number][] {
   const fp = footprint(p);
   const def = PART_BY_ID[p.part];
   if (def?.kind === 'tile') return []; // tiles are smooth on top
-  if (def?.kind === 'detail') return def.topStuds && (def.hp ?? 0) % 3 === 0 ? fp : []; // plate-height details: nothing stacks on them
+  if (def?.kind === 'detail') {
+    if (!def.topStuds || (def.hp ?? 0) % 3 !== 0) return []; // plate-height details: nothing stacks on them
+    if (!def.studMask) return fp;
+    const turned = p.facing === 'E' || p.facing === 'W';
+    return def.studMask.map(([i, j]) => (turned ? [p.x + j, p.z + i] : [p.x + i, p.z + j]) as [number, number]);
+  }
   if (PART_BY_ID[p.part]?.kind !== 'slope' || !p.facing) return fp;
   const [fx, fz] = FACING_VEC[p.facing];
   const set = new Set(fp.map(([x, z]) => `${x},${z}`));

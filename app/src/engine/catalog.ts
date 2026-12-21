@@ -50,8 +50,11 @@ export const PARTS: PartDef[] = [
   { id: '24866', name: 'Plate Round 1 x 1 with Flower Edge', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'flower', basePrice: 0.05 },
   { id: '6141', name: 'Plate Round 1 x 1', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'round-plate', basePrice: 0.05, bl: '4073' },
   { id: '98138', name: 'Tile Round 1 x 1', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'round-tile', basePrice: 0.05 },
+  { id: '4870', name: 'Plate 2 x 2 with Wheel Holders', kind: 'detail', w: 4, d: 2, h: 1, hp: 3, look: 'wheels', topStuds: true, studMask: [[1, 0], [2, 0], [1, 1], [2, 1]], basePrice: 0.10, extras: [{ part: '4624', color: 'wheel', qty: 2 }, { part: '3139', color: 'tyre', qty: 2 }] },
   { id: '973c01', name: 'Minifigure Torso with Arms and Hands', kind: 'detail', w: 2, d: 1, h: 4, hp: 12, look: 'figure', basePrice: 0.93, extras: [{ part: '3626cp01', color: 'skin', qty: 1 }, { part: '970c00', color: 'second', qty: 1 }] },
   // elements that only come with a special part above (never placed alone)
+  { id: '4624', name: 'Wheel 8mm D. x 6mm', kind: 'detail', w: 1, d: 1, h: 1, look: 'extra', basePrice: 0.05 },
+  { id: '3139', name: 'Tyre 14mm D. x 4mm Smooth', kind: 'detail', w: 1, d: 1, h: 1, look: 'extra', basePrice: 0.05 },
   { id: '60601', name: 'Glass for Window 1 x 2 x 2 Flat Front', kind: 'detail', w: 2, d: 1, h: 1, look: 'extra', basePrice: 0.10 },
   { id: '60607', name: 'Window 1 x 2 x 3 Pane Lattice Diamond', kind: 'detail', w: 2, d: 1, h: 1, look: 'extra', basePrice: 0.14 },
   { id: '60623', name: 'Door 1 x 4 x 6 with 4 Panes', kind: 'detail', w: 4, d: 1, h: 1, look: 'extra', basePrice: 0.53 },
@@ -69,6 +72,7 @@ export const DETAIL_PARTS: Record<string, { id: PartId; use: string }> = {
   round_plate: { id: '6141', use: '1x1 round plate (plate height): buds, knobs, berries, lamps' },
   round_tile: { id: '98138', use: '1x1 round tile (plate height, smooth): eyes, buttons, lamp lenses, cobbles' },
   round_brick: { id: '3062b', use: '1x1 round brick (1 brick tall): posts, lamp posts, trunks, chimney pots' },
+  wheel_pair: { id: '4870', use: 'two real wheels on a 2x2 holder plate: footprint 4 wide (the wheels stick out 1 stud each side) x 2 deep, 1 brick tall; the axle runs along x when style is S/N, along z when E/W. Build the chassis on its 2 middle columns; keep the 1-stud wheel columns empty one layer above (wheel arches)' },
   figure: { id: '973c01', use: 'minifigure 2 wide x 4 bricks tall: torso color, legs color2, yellow head' },
 };
 export const DETAIL_NAME_BY_ID: Record<PartId, string> = Object.fromEntries(Object.entries(DETAIL_PARTS).map(([k, v]) => [v.id, k]));
@@ -138,7 +142,7 @@ const AVAILABILITY: Record<PartId, number[]> = {
   '3070b': [...COMMON, 47], '3069b': COMMON, '63864': LIMITED, '2431': COMMON, '3068b': COMMON, '87079': LIMITED,
   '98283': [15, 0, 19, 28, 70, 71, 72, 320, 4],
   '60592': COMMON, '60601': [47], '60594': LIMITED, '60607': [0, 15, 70, 72, 71], '60596': LIMITED, '60623': LIMITED, '33303': LIMITED,
-  '24866': [15, 4, 14, 29, 25, 1, 322, 27, 10], '6141': [...COMMON, 47], '98138': [...COMMON, 47], '973c01': COMMON, '3626cp01': [14], '970c00': COMMON,
+  '24866': [15, 4, 14, 29, 25, 1, 322, 27, 10], '6141': [...COMMON, 47], '98138': [...COMMON, 47], '973c01': COMMON, '4870': [0, 71, 72, 15, 4, 1, 14], '4624': [71, 15, 0, 14, 4], '3139': [0], '3626cp01': [14], '970c00': COMMON,
 };
 
 export const isAvailable = (part: PartId, color: ColorId) => AVAILABILITY[part]?.includes(color) ?? false;

@@ -20,8 +20,8 @@ export function availableColor(part: string, want: ColorId): ColorId {
 }
 
 /** Colour of each extra element. */
-export function extraColor(p: Placement, role: 'glass' | 'second' | 'skin', extraPart: string): ColorId {
-  const want = role === 'glass' ? 47 : role === 'skin' ? 14 : (p.color2 ?? p.color);
+export function extraColor(p: Placement, role: 'glass' | 'second' | 'skin' | 'wheel' | 'tyre', extraPart: string): ColorId {
+  const want = role === 'glass' ? 47 : role === 'skin' ? 14 : role === 'tyre' ? 0 : role === 'wheel' ? (p.color2 ?? 71) : (p.color2 ?? p.color);
   return availableColor(extraPart, want);
 }
 
@@ -51,9 +51,9 @@ export function placeDetails(grid: VoxelGrid, details: Detail[], mode: 'market' 
     }
     const p: Placement = { uid: `d${++n}`, part: dt.part, color, color2: dt.color2, x, y, z, w: dt.w, d: dt.d, rot: ROT[dt.facing], facing: dt.facing, feature: dt.feature, step: 0, source: 'purchase' };
     // owned only when the part and all its extras are in the collection
-    const need = [[dt.part, color] as const, ...(def.extras ?? []).map((e) => [e.part, extraColor(p, e.color, e.part)] as const)];
-    if (mode !== 'market' && stock && need.every(([pt, col]) => left(stockKey(pt, col)) > 0)) {
-      for (const [pt, col] of need) used.set(stockKey(pt, col), (used.get(stockKey(pt, col)) ?? 0) + 1);
+    const need = [[dt.part, color, 1] as const, ...(def.extras ?? []).map((e) => [e.part, extraColor(p, e.color, e.part), e.qty] as const)];
+    if (mode !== 'market' && stock && need.every(([pt, col, q]) => left(stockKey(pt, col)) >= q)) {
+      for (const [pt, col, q] of need) used.set(stockKey(pt, col), (used.get(stockKey(pt, col)) ?? 0) + q);
       p.source = 'owned';
     } else if (mode === 'owned') {
       shortfalls.push({ color, cells: dt.w * dt.d * dt.layers, feature: dt.feature });

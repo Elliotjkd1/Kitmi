@@ -15,9 +15,10 @@ export interface PartDef {
   h: number; // layers (1 for every non-detail part)
   basePrice: number; // USD, configurable sample estimate (genuine, marketplace average)
   hp?: number; // detail parts: height in plates (a brick is 3 plates)
-  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'extra';
+  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'wheels' | 'extra';
+  studMask?: [number, number][]; // detail parts: cells (canonical orientation) that carry top studs, when not all of them
   topStuds?: boolean; // detail parts: carries studs that other parts can connect to
-  extras?: { part: PartId; color: 'glass' | 'second' | 'skin'; qty: number }[]; // separate elements that complete it (glass, door, head...)
+  extras?: { part: PartId; color: 'glass' | 'second' | 'skin' | 'wheel' | 'tyre'; qty: number }[]; // separate elements that complete it (glass, door, head...)
   bl?: string; // BrickLink item number when it differs from the id
 }
 
@@ -84,7 +85,7 @@ export interface BuildOp {
 export interface BuildScript {
   title: string; summary: string; ops: BuildOp[];
   /** The designer's plan, kept so edits preserve the design decisions. */
-  plan?: { definingFeatures: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
+  plan?: { definingFeatures: string[]; mustSee?: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
 }
 
 export type InventoryMode = 'market' | 'owned' | 'hybrid';

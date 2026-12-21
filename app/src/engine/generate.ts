@@ -181,10 +181,14 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     } else status = 'adjusted';
   }
 
-  if (pass.substitutions.length) messages.push(`Colour substitutions (from your inventory): ${pass.substitutions.map((s) => `${s.count}× ${colorName(s.from)} → ${colorName(s.to)}`).join('; ')}.`);
+  if (pass.substitutions.length) messages.push(`Colour substitutions (${intent.mode === 'market' ? 'parts not made in the requested colour' : 'from your inventory'}): ${pass.substitutions.map((s) => `${s.count}× ${colorName(s.from)} → ${colorName(s.to)}`).join('; ')}.`);
   if (pass.build.floating.cells) messages.push(`Removed ${pass.build.floating.cells} cells that would have floated in mid-air (${pass.build.floating.near.join(', ')}).`);
   if (pass.pruned.length) messages.push(`Removed loose parts that could not attach: ${pass.pruned.join('; ')}.`);
   if (pass.build.issues.length) messages.push(`Design script problems: ${pass.build.issues.slice(0, 3).map((i) => `${i.label}: ${i.message}`).join('; ')}.`);
+  if (intent.targetPieces) {
+    const n = pass.bom.reduce((a, l) => a + l.qty, 0), diff = Math.round(((n - intent.targetPieces) / intent.targetPieces) * 100);
+    messages.push(`Piece target ${intent.targetPieces} (a guide, design comes first): built ${n} (${diff >= 0 ? '+' : ''}${diff}%).`);
+  }
   messages.push(...intent.notes);
   return finish(intent, pass, status, messages, alternatives);
 }

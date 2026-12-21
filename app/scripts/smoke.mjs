@@ -50,7 +50,7 @@ try {
   await shot('02-scenario-a-design');
   check('Scenario A: design generated with price', /pieces/.test(a) && /\$\d/.test(a), a.replace(/\n/g, ' | '));
   check('Designer label names the connected designer', /mock-designer via Ollama/.test(await page.locator('.interp-note').innerText()));
-  check('Reply says which designer made it', /Designed by/.test(await page.locator('.chat').innerText()));
+  check('Reply says which designer made it', /Designed by/.test(await page.locator('.chat').textContent()));
   const aPieces = Number((a.match(/(\d+)\s*pieces/) ?? [])[1]);
 
   // Scenario B: edits

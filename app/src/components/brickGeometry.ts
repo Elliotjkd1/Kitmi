@@ -25,7 +25,7 @@ const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 2
  * their facing. role 'main' is the part itself; the others are the separate elements that complete it.
  */
 const studAt_ = (x: number, z: number, y: number) => studAt(x, z, y).toNonIndexed();
-function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs', w: number): THREE.BufferGeometry[] {
+function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs' | 'wheel' | 'tyre', w: number): THREE.BufferGeometry[] {
   const def = PART_BY_ID[part];
   const h = ((def.hp ?? 3) / 3) * H - GAP;
   const look = def.look;
@@ -79,6 +79,13 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
     g.push(cylAt(0.5, 0, 0.5, 0.46, h), studAt_(0.5, 0.5, h));
   } else if (look === 'round-tile') {
     g.push(cylAt(0.5, 0, 0.5, 0.46, h));
+  } else if (look === 'wheels') {
+    // holder plate under the chassis (top flush with the layer top); wheels on axles at both ends, along x
+    const top = H - GAP, py = H - H / 3, cy = H - H / 6;
+    const axle = (x0: number, len: number, r: number, seg = 24) => { const c = new THREE.CylinderGeometry(r, r, len, seg); c.rotateZ(Math.PI / 2); c.translate(x0 + len / 2, cy, 1); return c.toNonIndexed(); };
+    if (role === 'main') { g.push(boxAt(1 + GAP / 2, py, GAP / 2, 2 - GAP, top - py, 2 - GAP)); for (const [i, j] of def.studMask ?? []) g.push(studAt_(i + 0.5, j + 0.5, top)); g.push(axle(0.55, 2.9, 0.12, 10)); }
+    if (role === 'tyre') { g.push(axle(0.12, 0.62, 0.86), axle(3.26, 0.62, 0.86)); }
+    if (role === 'wheel') { g.push(axle(0.04, 0.74, 0.52), axle(3.22, 0.74, 0.52)); }
   } else if (look === 'figure') {
     const legsH = 1.35, torsoH = 1.3, headH = 1.05;
     if (role === 'legs') { g.push(boxAt(0.32, 0, 0.3, 0.66, legsH, 0.42), boxAt(1.02, 0, 0.3, 0.66, legsH, 0.42), boxAt(0.3, legsH - 0.3, 0.3, 1.4, 0.3, 0.42)); }
@@ -93,9 +100,9 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
   return g;
 }
 
-function orient(parts: THREE.BufferGeometry[], p: Placement, w: number) {
+function orient(parts: THREE.BufferGeometry[], p: Placement, w: number, d = 1) {
   const merged = mergeGeometries(parts.map((g) => { if (g.getAttribute('uv')) g.deleteAttribute('uv'); if (g.getAttribute('normal')) g.deleteAttribute('normal'); return g; }))!;
-  merged.translate(-w / 2, 0, -0.5);
+  merged.translate(-w / 2, 0, -d / 2);
   merged.rotateY({ S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[p.facing ?? 'S']);
   merged.translate(p.w / 2, 0, p.d / 2);
   merged.computeVertexNormals();
@@ -109,7 +116,7 @@ function detailGeometry(p: Placement, role: Parameters<typeof detailParts>[1]): 
   const def = PART_BY_ID[p.part];
   const w = def.w;
   const parts = detailParts(p.part, role, w);
-  const g = parts.length ? orient(parts, p, w) : new THREE.BufferGeometry();
+  const g = parts.length ? orient(parts, p, w, def.d) : new THREE.BufferGeometry();
   geoCache.set(key, g);
   return g;
 }
@@ -123,7 +130,7 @@ export function renderItems(p: Placement): RenderItem[] {
   const out = [main];
   for (const e of def.extras ?? []) {
     const look = PART_BY_ID[e.part]?.name ?? '';
-    const role = e.color === 'glass' ? 'glass' : e.color === 'skin' ? 'head' : def.look === 'door' ? 'panel' : def.look === 'figure' ? 'legs' : /lattice/i.test(look) ? 'lattice' : 'glass';
+    const role = e.color === 'wheel' ? 'wheel' : e.color === 'tyre' ? 'tyre' : e.color === 'glass' ? 'glass' : e.color === 'skin' ? 'head' : def.look === 'door' ? 'panel' : def.look === 'figure' ? 'legs' : /lattice/i.test(look) ? 'lattice' : 'glass';
     out.push({ key: `${p.part}|${role}|${p.facing ?? ''}`, geometry: () => detailGeometry(p, role), color: extraColor(p, e.color, e.part) });
   }
   return out;

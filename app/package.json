@@ -11,7 +11,8 @@
     "test": "vitest run",
     "qa:browser": "node scripts/smoke.mjs",
     "qa:dashboard": "node scripts/dashboard-qa.mjs",
-    "mock:model": "node scripts/mock-model.mjs"
+    "mock:model": "node scripts/mock-model.mjs",
+    "review:design": "vitest run --config review/vitest.review.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

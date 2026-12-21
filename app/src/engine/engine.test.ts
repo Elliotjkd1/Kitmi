@@ -311,3 +311,26 @@ describe('design first', () => {
     expect(buildDesignerMessage('edit', out.intent, null)).toMatch(/"definingFeatures":\["bay"\]/);
   });
 });
+
+describe('review round 1 fixes', () => {
+  it('a wheel pair is real parts: holder, 2 wheels, 2 tyres, and the chassis connects to its middle studs only', () => {
+    const d = generateDesign(design([op({ op: 'part', part: 'wheel_pair', x: 0, y: 0, z: 0, color: 'Light Bluish Gray' }), op({ op: 'box', x: 1, y: 1, z: 0, w: 2, h: 2, d: 2, color: 'Red' })]), emptyInventory(), cfg);
+    const qty = (id: string) => d.bom.filter((l) => l.part === id).reduce((a, l) => a + l.qty, 0);
+    expect([qty('4870'), qty('4624'), qty('3139')]).toEqual([1, 2, 2]);
+    expect(d.bom.find((l) => l.part === '3139')!.color).toBe(0);
+    expect(d.validation.connected).toBe(true);
+  });
+  it('a must-see feature hidden behind a wall is reported; a visible one is not', () => {
+    const plan = { definingFeatures: [], mustSee: ['fox'], scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] };
+    const hidden = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' }), op({ op: 'box', x: 0, y: 3, z: 4, w: 6, h: 2, d: 2, color: 'White', label: 'front wall' }), op({ op: 'box', x: 4, y: 3, z: 0, w: 2, h: 2, d: 4, color: 'White', label: 'side wall' }), op({ op: 'box', x: 0, y: 5, z: 0, w: 6, h: 1, d: 6, color: 'White', label: 'roof slab' })]) };
+    hidden.script.plan = plan;
+    expect(critique(generateDesign(hidden, emptyInventory(), cfg)).join(' ')).toMatch(/"fox" is a must-see feature/);
+    const shown = { ...design([op({ op: 'box', w: 6, h: 3, d: 6, color: 'White', label: 'van body' }), op({ op: 'box', x: 2, y: 3, z: 2, w: 2, h: 1, d: 2, color: 'Orange', label: 'fox head' })]) };
+    shown.script.plan = plan;
+    expect(critique(generateDesign(shown, emptyInventory(), cfg)).join(' ')).not.toMatch(/must-see/);
+  });
+  it('the result reports the piece target honestly', () => {
+    const r = generateDesign(tudor({ targetPieces: 300 }), emptyInventory(), cfg);
+    expect(r.messages.join(' ')).toMatch(/Piece target 300.*built \d+ \(\+\d+%\)/);
+  });
+});

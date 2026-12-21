@@ -1,5 +1,7 @@
 import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types';
 import { COLORS, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
+import { layersOf } from './validate';
+import type { Placement } from './types';
 import { LIMITS } from './script';
 import type { DesignResult } from './generate';
 import type { Stock } from './decompose';
@@ -40,10 +42,11 @@ export const DESIGN_SCHEMA = {
     reply: { type: 'string', description: 'Empty when you produced a design. A short question when the request is unclear or not buildable (then ops is empty).' },
     plan: {
       type: 'object', additionalProperties: false,
-      required: ['definingFeatures', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
+      required: ['definingFeatures', 'mustSee', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
       description: 'Your design plan, written BEFORE the ops. Keep it short.',
       properties: {
         definingFeatures: { type: 'array', items: { type: 'string' }, description: '3-6 features that make the subject instantly recognisable and charming.' },
+        mustSee: { type: 'array', items: { type: 'string' }, description: 'Up to 3 features a buyer must see in the opening front view. Each must be a word or phrase that appears in the labels of the ops that build it (e.g. "fox", "awning").' },
         scale: { type: 'string', description: 'Chosen scale and why it fits those features (e.g. "minifigure scale: door 4 wide x 6 tall").' },
         silhouette: { type: 'string', description: 'Main volumes and outline seen from the front and side.' },
         palette: { type: 'array', items: { type: 'string' }, description: '3-6 catalogue colours with their roles.' },
@@ -63,7 +66,7 @@ export const DESIGN_SCHEMA = {
   },
 } as const;
 
-export interface DesignPlan { definingFeatures: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
+export interface DesignPlan { definingFeatures: string[]; mustSee: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
 
 export interface DesignResponse {
   reply: string; plan: DesignPlan; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
@@ -86,6 +89,7 @@ PLAN FIRST (fill "plan" before writing ops)
 3. Silhouette and major volumes: avoid a single box. Use offsets, a projecting bay or porch, intersecting roofs, a tower, a lean-to, overhangs, steps up and down.
 4. Palette: 3-6 catalogue colours with roles (walls, trim/framing, roof, roof accent, details).
 5. Focal point: the memorable detail (an open art studio, a round window, a crooked chimney, a garden).
+   Must-see: name up to 3 features the buyer must see in the opening view (front three-quarter, from the south-east, above). Put them on the south (+z) or east (+x) faces or on top, never behind a wall, roof, awning or window frame. Use those words in the op labels so the engine can check they are visible.
 6. Build in passes and write the ops in that order: (a) structure, (b) depth (recesses, overhangs, layered walls, roof eaves sticking out 1 stud), (c) material changes (stone base, plaster upper floor, timber framing, shingle mix), (d) functional details (real door, real windows, shutters, chimney, steps, fence), (e) finishing touches (flowers, lamps, round tiles, a figure, a path). Check front, sides and rear: every face needs something.
 
 QUALITY BENCHMARK (a reference build, not AI output; do not copy it)
@@ -110,6 +114,12 @@ ${parts}
 TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 - color2 mixes a second colour into about a third of that op's cells: shingled roofs (Red + Dark Red), weathered stone (Light Bluish Gray + Dark Bluish Gray), brick (Dark Red + Red), foliage (Green + Bright Green).
 - style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
+
+SHOWING WHAT MATTERS
+- When something must be seen through an opening (a character, merchandise, a counter), size the opening around it: keep eyes and goods above the sill and below the lintel, or use an open counter. Use window_small (clear glass) for shop windows; use window_large (lattice) only where the diamond pattern is a defining feature (Tudor, cottage).
+- Characters and animals: build them big enough to read (a head at least 2x2 with ears, eyes from round_tile, a snout or nose) and place them where the front view sees them.
+- Roofs: one main roof colour by default; use color2 only for a deliberate shingle mix the subject calls for. Keep the roof in proportion to the walls: a low roof (small h) for shops and kiosks.
+- Vehicles: use wheel_pair for every axle (real wheels and tyres), with the body on the holder's middle columns and wheel arches left empty above the wheels.
 
 REAL PARTS ONLY
 - Everything becomes genuine catalogue parts: bricks up to 1x4 (small parts) or larger when the customer wants the fewest pieces, plates, 45° slopes, tiles, round bricks and the special parts above. Never describe parts that are not in this list. If the subject needs a mechanism (hinges, wheels that turn, opening doors), design the look and say in summary that the mechanism is not modelled.
@@ -177,7 +187,7 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
   const budget = n0(r.budget) > 0 ? Math.round(n0(r.budget) * 100) / 100 : undefined;
   const pl = (r.plan && typeof r.plan === 'object' ? r.plan : {}) as Partial<DesignPlan>;
   const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 8).map((x) => str(x, 160)).filter(Boolean) : []);
-  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
+  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), mustSee: list(pl.mustSee).slice(0, 3), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
   const script: BuildScript = { title: str(r.title, 80) || current?.title || 'Untitled design', summary: str(r.summary, 400), ops, plan };
   return {
     reply,
@@ -214,7 +224,8 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   if (r.validation.componentCount > 1) out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side. Add a base op, or overlap the parts so it lifts as one build.` });
   for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
-  if (t && (n < t * 0.6 || n > t * 1.4)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Trim hidden filler and repeated area (keep the details)'} to get closer.` });
+  if (t && (n < t * 0.75 || n > t * 1.25)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Consolidate hidden courses and repeated area first (keep the labelled focal features)'} to get closer.` });
+  for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: `"${f}" is a must-see feature but is hidden from the opening front view (south-east, above), or no op label contains that word. Move it to the south or east face or the top, or open the wall in front of it.` });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
     if (price > r.intent.budget) out.push({ weight: 2, text: `Price is $${price.toFixed(2)}, over the $${r.intent.budget} budget. Make it smaller, keeping the defining details.` });
@@ -226,6 +237,36 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   else if (n > 60 && details === 0) out.push({ weight: 1, text: 'No special detail parts were used. Add a few (windows, door, flowers, round tiles, a figure) where they suit the subject.' });
   if (r.dims.h <= 2 && n > 20) out.push({ weight: 1, text: 'The model is almost flat. Give it height and depth.' });
   return out;
+}
+
+/**
+ * Must-see features that the opening view cannot see. A part counts as visible when the column of cells in front of
+ * it is empty all the way out along south (+z), east (+x) or up (+y). Features are matched to placements by label words.
+ */
+export function hiddenMustSee(r: DesignResult): string[] {
+  const want = r.intent.script.plan?.mustSee ?? [];
+  if (!want.length) return [];
+  const occ = new Set<string>();
+  let maxX = 0, maxY = 0, maxZ = 0;
+  for (const p of r.placements) for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
+    occ.add(`${p.x + i},${p.y + ly},${p.z + j}`); maxX = Math.max(maxX, p.x + i); maxY = Math.max(maxY, p.y + ly); maxZ = Math.max(maxZ, p.z + j);
+  }
+  const clear = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    for (let k = 1; k < 80; k++) { const X = x + dx * k, Y = y + dy * k, Z = z + dz * k; if (X > maxX || Y > maxY || Z > maxZ) return true; if (occ.has(`${X},${Y},${Z}`)) return false; }
+    return true;
+  };
+  const seen = (p: Placement) => {
+    for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
+      const x = p.x + i, y = p.y + ly, z = p.z + j;
+      if (clear(x, y, z, 0, 0, 1) || clear(x, y, z, 1, 0, 0) || clear(x, y, z, 0, 1, 0)) return true;
+    }
+    return false;
+  };
+  return want.filter((f) => {
+    const words = f.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+    const mine = r.placements.filter((p) => words.some((w) => p.feature.includes(w)));
+    return !mine.some(seen);
+  });
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }
@@ -240,6 +281,8 @@ export const problemScore = (r: DesignResult) => critiqueDetailed(r).reduce((a, 
 export function preferRevision(first: DesignResult, revised: DesignResult): boolean {
   const a = problemScore(first), b = problemScore(revised);
   if (b !== a) return b < a;
+  const hidden = (r: DesignResult) => hiddenMustSee(r).length;
+  if (hidden(revised) !== hidden(first)) return hidden(revised) < hidden(first);
   const det = (r: DesignResult) => r.placements.filter((p) => PART_BY_ID[p.part]?.kind === 'detail').length;
   return det(revised) > det(first);
 }

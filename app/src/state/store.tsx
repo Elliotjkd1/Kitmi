@@ -3,7 +3,7 @@ import type { DesignIntent, Inventory } from '../engine/types';
 import { emptyInventory } from '../engine/inventory';
 import { DEFAULT_PRICING, type PricingConfig } from '../engine/pricing';
 
-export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; bullets?: string[]; tone?: 'info' | 'warn' | 'error'; at: number }
+export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; bullets?: string[]; details?: string[]; tone?: 'info' | 'warn' | 'error'; at: number }
 export interface Version { id: string; at: number; intent: DesignIntent; summary: string; price?: number; pieces?: number }
 export interface Project { id: string; name: string; created: number; updated: number; versions: Version[]; chat: ChatMessage[] }
 export interface SimOrder { id: string; at: number; projectId: string; product: string; total: number; pieces: number }

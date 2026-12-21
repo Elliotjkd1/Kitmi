@@ -1,0 +1,93 @@
+{
+  "overall": "The Tudor is the clearest success. Its timber frame, projecting bay and twin chimney pots identify it at a glance. The biggest improvement across prompts would be checking whether the customer's defining feature is visible in the finished build. The truck has a scripted fox and the bakery has pastries, yet both are hard to find in the opening view. Buildability scores reflect engine checks and visible construction. All four report one connected component, and none has a confirmed physical build.",
+  "scores": [
+    {
+      "prompt": "Design a 600 piece Tudor style home",
+      "recognisable": 5,
+      "charm": 4,
+      "detail": 4,
+      "buildable": 4,
+      "notes": "The jettied upper floor, recessed red door and flower sill reward a closer look. The thick front ridge and alternating grey shingles draw attention away from the timberwork. Good estimated stability, with 12 single-stud attachments flagged. At 819 pieces it exceeds the request by 219."
+    },
+    {
+      "prompt": "A cute food truck run by a fox, selling ice cream",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The pastel stripes, serving counter and two sizes of cone sell the ice-cream business. Only a sliver of orange and black shows beneath the lintel. The fox's ears and cheeks disappear, and rectangular tyres weaken the truck silhouette. Good estimated stability."
+    },
+    {
+      "prompt": "A cozy corner bakery with a striped awning and flower boxes",
+      "recognisable": 3,
+      "charm": 4,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The striped awning and planted sill make an inviting shopfront. The tall, stepped roof dominates the view, and the diamond lattice obscures the buns. A buyer could easily take it for a florist. Good estimated stability."
+    },
+    {
+      "prompt": "A small red tractor on a farm patch with a scarecrow",
+      "recognisable": 4,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 3,
+      "notes": "The bonnet, exhaust, headlights and larger rear wheels convey tractor. The scarecrow's hat and outstretched arms tell the farm story economically. Square tyres and a flat grey grille weaken the close-up. Connectivity passes, with fair estimated stability."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/types.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Ask the designer to name up to three features a buyer must see from the opening view and link each to op labels. Project the finished labelled placements from candidate front three-quarter views and count their visible area after occlusion. Use the best view and send hidden features into critique. Use improved feature visibility as a revision tie-breaker before special-part count.",
+      "why": "The truck script already contains two ears, cheeks and a nose. Adding more parts can win the current tie-breaker while leaving that fox hidden behind the serving hatch."
+    },
+    {
+      "priority": 2,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/designer.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/validate.ts", "app/src/components/brickGeometry.ts"],
+      "change": "Expose a `wheel_pair` assembly using holder 4870, two light-grey 4624 wheels and two black 3139 tyres. Attach the chassis to the holder's studs, reserve clearance around both tyres, render the axle horizontally and count all five pieces in inventory, instructions and price. [BrickLink assembly record](https://www.bricklink.com/catalogItemIn.asp?P=4624&in=P)",
+      "why": "Both vehicles stand on rectangular blocks. A real small wheel pair gives trucks, carts and tractor front ends a recognisable side profile and a buildable attachment."
+    },
+    {
+      "priority": 3,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace the shared assumed colour lists with a sourced allowlist per part ID. Check every final bill-of-materials line, including inserts, against it. Track catalogue and inventory substitutions separately. Reserve extras by quantity so a 60594 window consumes two 60607 lattice panes.",
+      "why": "The catalogue calls its availability data a sample. The Tudor attributes a Dark Red to Red substitution to an empty inventory. The detail allocator also checks and reserves just one pane for a two-pane window."
+    },
+    {
+      "priority": 4,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/catalog.ts"],
+      "change": "Add this instruction: “When the customer needs to see through an opening, size the opening around its contents. Keep eyes and merchandise above the sill and below the lintel. For a display case, use an open counter or adjacent 60592 frames with clear 60601 inserts. Use 60594 with 60607 when the diamond pattern is a defining feature.”",
+      "why": "Lattice helps identify the Tudor. The same treatment on the bakery masks the pastries that distinguish it from another shop. The existing catalogue already supports clear glazing."
+    },
+    {
+      "priority": 5,
+      "area": "engine",
+      "files": ["app/src/engine/primitives.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/designer.ts"],
+      "change": "Let a roof op set rise independently of footprint and request sparse accent shingles. Keep backing beneath the sloped surface, cap exposed ridges at plate height where stud support permits, and use a single main roof colour by default.",
+      "why": "The bakery plan calls for a low hip roof, yet its roof visually outweighs the storefront. Both buildings show prominent full-brick roof edges and repeated contrasting patches."
+    },
+    {
+      "priority": 6,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/generate.ts", "app/src/components/StudioPanels.tsx"],
+      "change": "Distinguish a piece target from a hard maximum. For a target, trigger the existing revision beyond a suggested ±15% and report the final difference. For a maximum, flag any overrun. Ask the revision to consolidate hidden courses first and preserve labelled focal features.",
+      "why": "The Tudor is 36.5% over target and still displays “All constraints met.” The current critique allows a 40% deviation, so the 819-piece result passes without a piece-count warning."
+    },
+    {
+      "priority": 7,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx", "app/src/components/StudioPanels.tsx"],
+      "change": "Lead the result with one sentence about the model, the piece count against the request and the kit estimate. Put repair history and provider details in an expandable section. Label replay fixtures “Recorded design preview” and give the existing step-by-step viewer a “Preview build” action beside Order.",
+      "why": "The studio uses its most prominent text for “mock-designer via Ollama” and roof-backing details. A buyer can judge the model more readily from its brief, price and first build steps. The replay label also makes the fixture's origin clear."
+    }
+  ],
+  "nextPrompts": [
+    "A sleepy red panda peeking out of a hollow log, with both eyes, little ears and its striped tail visible.",
+    "A lemon-yellow delivery van that rolls, with a low roof rack and a clearly visible stack of parcels in the open side hatch.",
+    "A corner aquarium shop in no more than 180 pieces, with two orange fish visible through the front window and a blue awning."
+  ]
+}

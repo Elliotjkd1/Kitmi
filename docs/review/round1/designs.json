@@ -1,0 +1,255 @@
+[
+ {
+  "prompt": "Design a 600 piece Tudor style home",
+  "slug": "design-a-600-piece-tudor-style-home",
+  "seconds": 139,
+  "revised": true,
+  "title": "Gable End House",
+  "summary": "This Tudor home pairs a flower-trimmed lattice bay with a sheltered red entrance and a twin-pot chimney. Widened oak plates and stepped slate backing support the projecting roof edges while retaining the original gable outlines.",
+  "plan": {
+   "definingFeatures": [
+    "White plaster panels between oak posts",
+    "A jettied upper storey",
+    "Stacked diamond-lattice windows beneath a tiny attic light",
+    "A recessed red door beside a flower ledge",
+    "A twin-pot brick chimney"
+   ],
+   "scale": "Minifigure scale, with a four-stud-wide entrance and a target of 600 pieces.",
+   "silhouette": "A long slate ridge crosses the house. A second gable projects toward the lane over the two-storey bay.",
+   "palette": [
+    "White plaster",
+    "Reddish Brown oak and lattice",
+    "Dark Blue slate",
+    "Dark Bluish Gray stone and slate accents",
+    "Dark Red door, chimney and blossoms",
+    "Dark Tan step and sill"
+   ],
+   "focalPoint": "Two red blossoms mark the foot of a vertical line of windows that ends at the little attic light.",
+   "passes": [
+    "Build the stone footings and hollow plaster rooms.",
+    "Carry the upper chamber out over the bay on an oak floor.",
+    "Frame the gable ends and widen the wall plates beneath the eaves to give the outer slate courses stud support.",
+    "Lay the intersecting roofs and pick out the timber framing.",
+    "Fit the windows, door, chimney pots and flower ledge."
+   ]
+  },
+  "metrics": {
+   "pieces": 819,
+   "kit": 187.99,
+   "partsCost": 69.94,
+   "dims": {
+    "w": 22,
+    "d": 17,
+    "h": 24,
+    "hUnits": 22.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 4 x 3",
+    "Window 1 x 4 x 3",
+    "Window 1 x 4 x 3",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 4 x 3",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 4 x 3",
+    "Window 1 x 2 x 2 Flat Front",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Colour substitutions (from your inventory): 2× Dark Red → Red."
+   ]
+  }
+ },
+ {
+  "prompt": "A cute food truck run by a fox, selling ice cream",
+  "slug": "a-cute-food-truck-run-by-a-fox-selling-i",
+  "seconds": 102,
+  "revised": true,
+  "title": "Little Fox Ice Cream",
+  "summary": "A white-cheeked fox serves a tiny strawberry cone beneath a striped awning, with a giant matching scoop on the roof. White end brackets and a lintel support the awning from below, and the truck stands on fixed brick-built tires.",
+  "plan": {
+   "definingFeatures": [
+    "An orange fox with pointed ears, white cheeks and a projecting black nose",
+    "A pink-and-white striped awning on a white serving-hatch frame",
+    "A giant strawberry cone on the roof and a matching one on the counter",
+    "A short cab with a split windshield and a projecting bumper"
+   ],
+   "scale": "Minifigure scale. The 16-stud body has room for an eight-stud serving counter and a separate cab.",
+   "silhouette": "The kitchen roof steps down to the cab and again to the hood. The striped awning projects toward the customer, with the rooftop cone above its left end.",
+   "palette": [
+    "Medium Azure for the bodywork",
+    "Bright Pink for strawberry scoops and awning stripes",
+    "White for the counter, canopy frame and fox cheeks",
+    "Orange for fox fur",
+    "Tan for wafer cones",
+    "Black for tires, eyes and nose"
+   ],
+   "focalPoint": "The fox peeks over the counter beside a strawberry cone small enough to hand to a customer.",
+   "passes": [
+    "Set four fixed tires beneath the white chassis.",
+    "Shape the kitchen, serving hatch, cab and hood.",
+    "Fit the windows, rear door and counter. Support the striped canopy with end brackets and a lintel across the hatch.",
+    "Build the fox behind the counter and finish with the two strawberry cones."
+   ]
+  },
+  "metrics": {
+   "pieces": 155,
+   "kit": 72.99,
+   "partsCost": 13.58,
+   "dims": {
+    "w": 17,
+    "d": 8,
+    "h": 16,
+    "hUnits": 16
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Plate Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A cozy corner bakery with a striped awning and flower boxes",
+  "slug": "a-cozy-corner-bakery-with-a-striped-awni",
+  "seconds": 110,
+  "revised": true,
+  "title": "Cherry Stripe Corner Bakery",
+  "summary": "A cherry-striped awning shades the pastry display, with white flower boxes along both street fronts. A continuous dark-tan deck gives the outer shingles and all four roof corners studs directly beneath them while preserving the one-stud overhang.",
+  "plan": {
+   "definingFeatures": [
+    "A projecting pastry window beneath a cherry-and-white striped awning",
+    "Flower boxes on both street-facing walls",
+    "A recessed red door with a tan doorstep",
+    "A brick oven chimney with twin clay pots"
+   ],
+   "scale": "Minifigure scale. Two adjoining four-stud windows leave room to display three buns beside the four-stud entrance.",
+   "silhouette": "The display bay projects ahead of the entrance. Its awning steps down at the hem, while a low hip roof overhangs the main shop by one stud.",
+   "palette": [
+    "Tan for plaster, the doorstep and golden buns",
+    "Dark Red for awning stripes, the door and chimney",
+    "White for lattice panes, awning stripes, blossoms and icing",
+    "Reddish Brown for shingles, window frames and planters",
+    "Dark Green for planter foliage",
+    "Dark Tan for masonry, the eave course and shingle accents"
+   ],
+   "focalPoint": "Cherry stripes frame the pair of lattice windows, with buns on the counter inside and white blossoms along the sill outside.",
+   "passes": [
+    "Lay the masonry foundation and raise the plaster walls.",
+    "Project the display bay and open it into the shop.",
+    "Tie the tops of the shop walls together with a continuous roof deck extending beneath every eave and hip corner.",
+    "Set the shingle roof on the deck and stripe the stepped awning.",
+    "Fit the windows, entrance and chimney, then plant the boxes and stock the pastry counter."
+   ]
+  },
+  "metrics": {
+   "pieces": 403,
+   "kit": 115.99,
+   "partsCost": 35.05,
+   "dims": {
+    "w": 17,
+    "d": 16,
+    "h": 16,
+    "hUnits": 14.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 4 x 3",
+    "Window 1 x 4 x 3",
+    "Window 1 x 4 x 3",
+    "Window 1 x 4 x 3",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Window 1 x 4 x 3",
+    "Tile Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A small red tractor on a farm patch with a scarecrow",
+  "slug": "a-small-red-tractor-on-a-farm-patch-with",
+  "seconds": 123,
+  "revised": true,
+  "title": "The Little Red Tractor",
+  "summary": "A little red tractor with fixed brick-built wheels rests beside three seedlings and a straw-hatted scarecrow. A shared display base ties the patch together, and black tread supports the full length of each tire shoulder.",
+  "plan": {
+   "definingFeatures": [
+    "Tall rear tires with red hubs and silver axle caps",
+    "Short red bonnet with a silver grille and twin yellow headlights",
+    "Open driver's seat with a low mounting step",
+    "Straw-hatted scarecrow watching over three seedlings"
+   ],
+   "scale": "Minifigure scale. The four-stud-wide bonnet leaves room for a driver's seat between the rear tires on a 17 × 13 stud farm patch.",
+   "silhouette": "The tractor faces south, with broad rear mudguards, smaller front wheels and a slim exhaust above the bonnet. The scarecrow stands to its right with its arms spread across the back of the planting bed.",
+   "palette": [
+    "Red for the tractor body, mudguards and hubs",
+    "Black for tires, seat and exhaust",
+    "Light Bluish Gray for grille, step and axle caps",
+    "Green for pasture",
+    "Reddish Brown for turned earth and the scarecrow's stake",
+    "Tan for straw hands, sack head and hat crown"
+   ],
+   "focalPoint": "The near rear wheel frames a red hub and silver axle cap beneath its close-fitting red mudguard.",
+   "passes": [
+    "Tie the pasture together with a fitted display base and lay the planting bed.",
+    "Extend the black contact patches under every tire shoulder, then bridge the axles with the chassis.",
+    "Fit the mudguards, bonnet, seat, steering grip and headlights.",
+    "Build the scarecrow around its stake and finish the row with three leaf rosettes."
+   ]
+  },
+  "metrics": {
+   "pieces": 142,
+   "kit": 73.99,
+   "partsCost": 12.73,
+   "dims": {
+    "w": 17,
+    "d": 13,
+    "h": 11,
+    "hUnits": 9.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "fair",
+   "detailParts": [
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ }
+]

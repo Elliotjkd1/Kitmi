@@ -19,17 +19,20 @@ const SUGGESTIONS = ['Make it taller', 'Change the roof to red', 'Add more detai
 
 const msg = (role: ChatMessage['role'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({ id: uid('m'), role, text, at: Date.now(), ...extra });
 
+/** Lead with the model itself (one sentence, size, price); engine and repair history go in an expandable section. */
 function summarize(r: DesignResult): ChatMessage {
   const bullets: string[] = [];
-  bullets.push(`${r.pieces} pieces · ${r.dims.w}×${r.dims.d} studs · ${r.steps.length} steps`);
-  if (r.intent.mode === 'market') bullets.push(`Complete kit estimate: ${money(r.quotes.kit.price)}`);
+  const target = r.intent.targetPieces ? ` (you asked for about ${r.intent.targetPieces})` : '';
+  bullets.push(`${r.pieces} real pieces${target} · ${r.dims.w}×${r.dims.d} studs · ${r.steps.length} build steps`);
+  if (r.intent.mode === 'market') bullets.push(`Complete kit estimate: ${money(r.quotes.kit.price)} · instructions only ${money(r.quotes.digital.price)}`);
   else bullets.push(`You own ${r.pieces - r.quotes.missing.pieces} of ${r.pieces} pieces · missing-parts order ${r.quotes.missing.pieces ? money(r.quotes.missing.price) : '$0'}`);
-  bullets.push(...r.messages);
   const v = r.validation;
   if (v.floatingCount) bullets.push(`⚠ ${v.floatingCount} bricks are not connected — see Overview.`);
+  if (r.status === 'infeasible') bullets.push('⚠ Not every constraint could be met: details below.');
   const tone = r.status === 'infeasible' ? 'warn' : 'info';
-  const head = r.status === 'infeasible' ? 'I could not meet every constraint — here is the closest honest result:' : r.status === 'adjusted' ? 'Done — with some adjustments:' : 'Here’s your design:';
-  return msg('assistant', head, { bullets, tone });
+  const title = r.intent.script.title || r.intent.title;
+  const head = r.intent.script.summary ? `${title}: ${r.intent.script.summary}` : `Here’s ${title}.`;
+  return msg('assistant', head, { bullets, details: r.messages, tone });
 }
 
 export default function Studio() {
@@ -76,7 +79,7 @@ export default function Studio() {
     const r = generateDesign(next, state.inventory, state.pricing);
     lastGen.current = { intent: next, inv: state.inventory, pricing: state.pricing };
     const reply = summarize(r);
-    if (notes.length) reply.bullets = [...notes, ...(reply.bullets ?? [])];
+    if (notes.length) reply.details = [...notes, ...(reply.details ?? [])];
     const chat = [...(userText ? [msg('user', userText)] : []), reply];
     const version = { id: uid('v'), at: Date.now(), intent: next, summary: userText ?? 'Edited with controls', price: r.quotes.kit.price, pieces: r.pieces };
     if (isNew || !project) {
@@ -112,7 +115,7 @@ export default function Studio() {
       let chosen = first.intent;
       let built = generateDesign(chosen, state.inventory, state.pricing);
       let problems = critique(built);
-      const notes = [`Designed by ${aiLabel(ai)}${first.summary ? `: ${first.summary}` : '.'}`];
+      const notes = [`Designed by ${aiLabel(ai)}.`];
       // round 2: send the engine's findings back for one revision, keep whichever result checks out better
       if (problems.length) {
         setProgress(`Checking found ${problems.length} issue(s); asking ${aiLabel(ai)} to fix them…`);
@@ -166,6 +169,7 @@ export default function Studio() {
             <div key={m.id} className={`msg ${m.role} ${m.tone ?? ''}`}>
               {m.text}
               {m.bullets?.length ? <ul>{m.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul> : null}
+              {m.details?.length ? <details className="msg-details"><summary>How it was built and checked ({m.details.length})</summary><ul>{m.details.map((b, i) => <li key={i}>{b}</li>)}</ul></details> : null}
             </div>
           ))}
           <div ref={chatEnd} />
