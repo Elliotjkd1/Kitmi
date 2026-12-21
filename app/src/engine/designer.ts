@@ -1,6 +1,6 @@
 import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types';
 import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
-import { layersOf } from './validate';
+import { layerOffsets, partHeight } from './heights';
 import type { Placement } from './types';
 import { LIMITS } from './script';
 import type { DesignResult } from './generate';
@@ -118,6 +118,8 @@ TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 
 SHOWING WHAT MATTERS
 - Composition first: lay out the focal subject and its opening together before sizing the shell. Put each identifying mark (eyes, ears, tail, goods, lenses) inside a clear sightline from the opening camera, which looks from the south-east and above. Leave visible space around ears, tails and merchandise. Lower a sill, planter, rail or counter when it crosses the subject. Glass (window parts) is see-through; frames and bricks are not.
+- Build the focal object at the smallest scale where its pose and outline are distinct, then size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, the gap around a handle. For display cases use window_small (clear glass) and keep the object right behind the glass, filling it.
+- Eyes and lenses on a vertical face: side_eye (a round tile on a side stud, facing S or E). Eyes on top surfaces: round_tile.
 - Shape with slopes, not tall blocks: slope_1x2 / slope_2x2 make tapered ears, snouts, beaks and sign ends; round_tile makes eyes; round_plate makes noses and buttons.
 - When something must be seen through an opening (a character, merchandise, a counter), size the opening around it: keep eyes and goods above the sill and below the lintel, or use an open counter. Use window_small (clear glass) for shop windows; use window_large (lattice) only where the diamond pattern is a defining feature (Tudor, cottage).
 - Characters and animals: build them big enough to read (a head at least 2x2 with ears, eyes from round_tile, a snout or nose) and place them where the front view sees them.
@@ -247,40 +249,58 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
 /**
  * Must-see features that the opening view cannot see, as revision instructions. Each instance is a separately
  * labelled group of placements ("fish 1", "fish 2"); "two fish" needs two such groups, each visible on its own.
- * A cell is visible when a ray from it reaches open air towards the opening camera (south-east and above) or straight
- * out of the south or east face. Window parts and transparent bricks do not block the view.
+ * Visibility is measured by projecting every part's camera-facing faces into the opening view (the viewer's default
+ * camera, south-east and above) with a depth buffer: an instance passes when at least 35% of its projected area,
+ * and more than half a stud face, is in front. Window parts and transparent bricks do not block the view.
  */
+/** Projected area (in sample pixels) of each placement drawn alone, and of what stays in front in the full view. */
+export function visibility(placements: Placement[]): { solo: Map<string, number>; shown: Map<string, number> } {
+  const norm = (v: number[]) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+  const V = norm([0.62, 0.55, 0.75]); // towards the opening camera (Viewer3D fit)
+  const R = norm([V[2], 0, -V[0]]); // up x V
+  const U = [V[1] * R[2] - V[2] * R[1], V[2] * R[0] - V[0] * R[2], V[0] * R[1] - V[1] * R[0]];
+  const PX = 0.2, H = 1.2;
+  const depth = new Map<string, number>(), owner = new Map<string, string>(), solo = new Map<string, number>();
+  const at = layerOffsets(placements);
+  for (const p of placements) {
+    const def = PART_BY_ID[p.part];
+    if (COLOR_BY_ID[p.color]?.trans) continue;
+    // windows: the frame blocks, the glass does not (a lattice blocks about half of its pane)
+    const glazed = def?.look === 'window' || def?.look === 'lattice-window';
+    const lattice = def?.look === 'lattice-window';
+    const mine = new Set<string>();
+    const x0 = p.x, x1 = p.x + p.w, y0 = at(p.y) * H, y1 = (at(p.y) + partHeight(p)) * H, z0 = p.z, z1 = p.z + p.d;
+    const splat = (x: number, y: number, z: number) => {
+      if (glazed) {
+        const lat = p.facing === 'E' || p.facing === 'W' ? z - z0 : x - x0, span = p.facing === 'E' || p.facing === 'W' ? z1 - z0 : x1 - x0;
+        const inPane = lat > 0.3 && lat < span - 0.3 && y > y0 + 0.35 && y < y1 - 0.3;
+        if (inPane && (!lattice || (Math.round(lat / PX) + Math.round(y / PX)) % 2 === 0)) return;
+      }
+      const k = `${Math.round((x * R[0] + y * R[1] + z * R[2]) / PX)},${Math.round((x * U[0] + y * U[1] + z * U[2]) / PX)}`;
+      const dd = x * V[0] + y * V[1] + z * V[2];
+      mine.add(k);
+      if ((depth.get(k) ?? -Infinity) < dd) { depth.set(k, dd); owner.set(k, p.uid); }
+    };
+    const n = (a: number, b: number) => Math.max(2, Math.ceil((b - a) / (PX * 0.7)));
+    for (let i = 0; i <= n(x0, x1); i++) for (let j = 0; j <= n(z0, z1); j++) splat(x0 + ((x1 - x0) * i) / n(x0, x1), y1, z0 + ((z1 - z0) * j) / n(z0, z1)); // top
+    for (let i = 0; i <= n(x0, x1); i++) for (let j = 0; j <= n(y0, y1); j++) splat(x0 + ((x1 - x0) * i) / n(x0, x1), y0 + ((y1 - y0) * j) / n(y0, y1), z1); // south face
+    for (let i = 0; i <= n(z0, z1); i++) for (let j = 0; j <= n(y0, y1); j++) splat(x1, y0 + ((y1 - y0) * j) / n(y0, y1), z0 + ((z1 - z0) * i) / n(z0, z1)); // east face
+    solo.set(p.uid, mine.size);
+  }
+  const shown = new Map<string, number>();
+  for (const uid of owner.values()) shown.set(uid, (shown.get(uid) ?? 0) + 1);
+  return { solo, shown };
+}
+
 const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, pair: 2, both: 2, twin: 2 };
 export function hiddenMustSee(r: DesignResult): string[] {
   const want = r.intent.script.plan?.mustSee ?? [];
   if (!want.length) return [];
-  const occ = new Set<string>();
-  let maxX = 0, maxY = 0, maxZ = 0;
-  for (const p of r.placements) {
-    const def = PART_BY_ID[p.part];
-    const seeThrough = def?.look === 'window' || def?.look === 'lattice-window' || !!COLOR_BY_ID[p.color]?.trans;
-    for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) {
-      maxX = Math.max(maxX, p.x + i); maxY = Math.max(maxY, p.y + ly); maxZ = Math.max(maxZ, p.z + j);
-      if (!seeThrough) occ.add(`${p.x + i},${p.y + ly},${p.z + j}`);
-    }
-  }
-  const clear = (x: number, y: number, z: number, dx: number, dy: number, dz: number, own: Set<string>) => {
-    for (let k = 1; k < 80; k++) {
-      const X = x + dx * k, Y = y + dy * k, Z = z + dz * k;
-      if (X > maxX || Y > maxY || Z > maxZ) return true;
-      const key = `${X},${Y},${Z}`;
-      if (occ.has(key) && !own.has(key)) return false;
-    }
-    return true;
-  };
+  const vis = visibility(r.placements);
   const seen = (group: Placement[]) => {
-    const own = new Set<string>();
-    for (const p of group) for (let ly = 0; ly < layersOf(p); ly++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) own.add(`${p.x + i},${p.y + ly},${p.z + j}`);
-    for (const k of own) {
-      const [x, y, z] = k.split(',').map(Number);
-      if (clear(x, y, z, 0, 0, 1, own) || clear(x, y, z, 1, 0, 0, own) || clear(x, y, z, 1, 1, 1, own)) return true;
-    }
-    return false;
+    let solo = 0, shown = 0;
+    for (const p of group) { solo += vis.solo.get(p.uid) ?? 0; shown += vis.shown.get(p.uid) ?? 0; }
+    return { ok: solo === 0 || (shown >= 12 && shown / solo >= 0.35), pct: solo ? Math.round((100 * shown) / solo) : 100 };
   };
   const out: string[] = [];
   for (const f of want) {
@@ -303,10 +323,10 @@ export function hiddenMustSee(r: DesignResult): string[] {
         : `"${f}" asks for ${count}, but only ${groups.size} separately labelled group(s) exist. Build each one with its own label (e.g. "${words[0] ?? 'item'} 1", "${words[0] ?? 'item'} 2").`);
       continue;
     }
-    const hidden = [...groups.entries()].filter(([, g]) => !seen(g)).map(([name]) => name);
+    const hidden = [...groups.entries()].map(([name, g]) => ({ name, ...seen(g) })).filter((h) => !h.ok).map((h) => `${h.name} (${h.pct}% visible)`);
     // one item: some visible part of it is enough; several: at least that many must be visible
     if (groups.size - hidden.length >= count) continue;
-    if (hidden.length) out.push(`"${f}": ${hidden.map((h) => `"${h}"`).join(', ')} cannot be seen from the opening view (south-east, above). Move it to the south or east side or the top, or open or lower what is in front of it. Glass does not block the view.`);
+    if (hidden.length) out.push(`"${f}": ${hidden.join(', ')} cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.`);
   }
   return out;
 }

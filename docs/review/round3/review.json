@@ -1,0 +1,93 @@
+{
+  "overall": "The bakery reads fastest and the cart communicates the most with the fewest pieces. The camera shop exposes the biggest weakness. Both lenses pass the engine’s visibility check, yet the opening render gives the buyer little chance of identifying either camera. All four builds form one connected component, and both capped designs meet their limits. Buildability scores reflect the engine checks and catalogue evidence. Physical assembly and current stock remain unverified.",
+  "scores": [
+    {
+      "prompt": "Tiny camera repair shop",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The green cornice, recessed door and side window establish a shopfront. Rows of clear studs dominate the display. I can’t pick out two camera bodies or tell which is on its side. Connected, good estimated stability, 100/120 pieces."
+    },
+    {
+      "prompt": "Sleepy grey rabbit in a green teacup",
+      "recognisable": 4,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The pink ear linings, forward fold and button nose identify the rabbit. Four dark discs read as dots across its brow. The blocky cup and handle merge at this angle, making the handle opening hard to see. Good estimated stability."
+    },
+    {
+      "prompt": "Low red luggage cart with a strapped blue suitcase",
+      "recognisable": 5,
+      "charm": 3,
+      "detail": 4,
+      "buildable": 3,
+      "notes": "The exposed wheels, empty loading deck, black strap and yellow buckle tell the story in 36/80 pieces. The tall black grip competes with the suitcase. Two complete wheel holders are specified. Stability is fair and rolling clearance is unverified."
+    },
+    {
+      "prompt": "Cozy corner bakery with a striped awning and flower boxes",
+      "recognisable": 4,
+      "charm": 4,
+      "detail": 4,
+      "buildable": 4,
+      "notes": "Both flower boxes are visible around the corner, and the two loaf colours reward a closer look. The striped awning reads as a narrow fascia beneath a broad blue roof. Good estimated stability, with 11 single-stud attachments reported."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx", "app/src/components/brickGeometry.ts"],
+      "change": "Replace hiddenMustSee’s any-clear-ray pass with a projected visibility check using the opening camera and final part geometry. Measure the visible area of each focal face, including obstruction by window frames, lattice and stacked glazing. For a promised opening, require a visible patch of background through it.",
+      "why": "One clear side ray currently passes a whole feature, and a matching cut label can pass an opening without checking the finished model. The camera display and cup handle demonstrate both failures."
+    },
+    {
+      "priority": 2,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/script.ts", "app/src/engine/details.ts"],
+      "change": "Give each requested object a stable instance ID carried from ops to placements. Record its defining face, pose and spatial relation. Interpret “camera 2” as an ID and “two cameras” as a count. Rank revisions by retained customer requirements before using detail-part count as a tiebreaker.",
+      "why": "The current parser treats the 2 in “camera 2 lens” as a quantity and drops it during word matching. Multiple lash labels can likewise earn credit for two eyelids. The cart plan spends a must-see slot on a tow loop while omitting the requested under-deck gap."
+    },
+    {
+      "priority": 3,
+      "area": "engine",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/script.ts", "app/src/engine/details.ts", "app/src/engine/validate.ts", "app/src/components/brickGeometry.ts", "app/src/components/stepImages.ts"],
+      "change": "Add a side-facing detail assembly using a 1×1 side-stud brick (87087) with the existing round tile (98138). Model the horizontal connection, protrusion, collision volume, bill of materials and instruction view. Expose the existing smooth 1×2 tile (3069b) as an explicit script part for thin continuous features.",
+      "why": "The camera script buys two 4870 wheel assemblies to depict lenses. A side-mounted round tile gives each body one readable lens. A single thin tile on each cheek ledge gives the rabbit two continuous eyelids."
+    },
+    {
+      "priority": 4,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add the instruction “Build the focal object at the smallest scale where its pose and outline are distinct. Size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, or the gap around a handle in the opening view.” For display cases, prefer catalogue window 60592 with clear pane 60601 where frame spacing allows.",
+      "why": "The camera shop spends its clearest outlines on trim and studded glazing. The bakery spends much of its visible area on roof and pavement while the awning has little visible depth."
+    },
+    {
+      "priority": 5,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace COMMON and LIMITED assumptions with a dated element-level part/colour table. Validate every final BOM line, including panes, doors, hubs and tyres, after substitutions. Surface any changed colour and mark unresolved combinations before checkout.",
+      "why": "The catalogue identifies real designs and specifies extras such as clear 60601 and black 3139, but its availability table explicitly assumes many combinations. A valid design ID alone cannot establish that the buyer can source the specified colour."
+    },
+    {
+      "priority": 6,
+      "area": "validation",
+      "files": ["app/src/engine/validate.ts", "app/src/engine/catalog.ts", "app/src/engine/designer.ts"],
+      "change": "For requests that specify rolling, check parallel axles, tyre contact on a common ground plane, clearance around each tyre throughout rotation, and chassis clearance above ground. Feed the first failing wheel and obstructing part into revision.",
+      "why": "The cart includes two 4870 holders and fits its cap easily. Connectivity alone cannot confirm that all four tyres carry it or turn freely."
+    },
+    {
+      "priority": 7,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx", "app/src/components/StudioPanels.tsx", "app/src/components/Viewer3D.tsx"],
+      "change": "Keep the kit estimate in the viewer toolbar and the full breakdown under Parts & price. Use the freed Overview space for clickable feature views such as “Shop window” or “Serving hatch” that rotate and zoom to the relevant geometry.",
+      "why": "The bakery screenshot repeats $127.99 in the chat, toolbar and price panel. A buyer could use that space to inspect the loaves, glazing and flowers before ordering."
+    }
+  ],
+  "nextPrompts": [
+    "A tiny watchmaker’s window in 90 pieces or fewer, with two blue clocks behind clear glass. One is tall and one is wide, and both round faces must be visible from the street.",
+    "A sleepy cream fox curled inside a blue watering can, with two thin closed eyelids, one folded ear and a loop handle you can see through from the same view as its face.",
+    "A low green station trolley in 65 pieces or fewer, with four rolling wheels, a yellow trunk over the front axle and enough open space beneath the deck to see across to the far side."
+  ]
+}

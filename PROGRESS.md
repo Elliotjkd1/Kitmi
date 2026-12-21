@@ -63,3 +63,9 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Free Ollama fallback (KW_AI_FALLBACK=ollama, qwen3:8b) when the main AI fails; the review loop never falls back.
 - Not done: projected visible area from the real camera, plate-height accents (3023) on faces, documented part/colour pairs, wheel clearance checks, "Show focal detail" button.
 - review/prompts.json now holds Codex's round-3 prompts (camera shop, rabbit in teacup, luggage cart) plus the bakery as a regression check.
+
+### Session 5c (2026-12-21): review round 3
+- Prompts: camera repair shop (<=120), rabbit in a teacup, rolling luggage cart (<=80), bakery regression. All connected, caps met. Codex scores: camera shop 2/2/3/4, rabbit 4/3/3/4, cart 5/3/4/3, bakery 4/4/4/4 (up from 3/3/3/4 in round 2).
+- Applied: must-see visibility is now a projected depth-buffer measurement from the viewer's opening camera (designer.ts `visibility`): window frames block, glass and transparent parts do not, lattice blocks about half; an instance needs 35% of its area in view. It now flags the camera shop's side lens (29%) and the round-2 aquarium fish, matching Codex's verdicts.
+- New real part: side_eye = 87087 side-stud brick + 98138 round tile (color2) for eyes, lenses and headlights on vertical faces. Composition rule (smallest distinct scale, enclosure around the object, objects right behind the glass).
+- Not done: stable instance IDs separate from labels, 3069b tile op, documented part/colour table, wheel clearance, clickable feature views.

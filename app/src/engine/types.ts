@@ -15,7 +15,7 @@ export interface PartDef {
   h: number; // layers (1 for every non-detail part)
   basePrice: number; // USD, configurable sample estimate (genuine, marketplace average)
   hp?: number; // detail parts: height in plates (a brick is 3 plates)
-  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'wheels' | 'extra';
+  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'wheels' | 'side-stud' | 'extra';
   studMask?: [number, number][]; // detail parts: cells (canonical orientation) that carry top studs, when not all of them
   topStuds?: boolean; // detail parts: carries studs that other parts can connect to
   extras?: { part: PartId; color: 'glass' | 'second' | 'skin' | 'wheel' | 'tyre'; qty: number }[]; // separate elements that complete it (glass, door, head...)

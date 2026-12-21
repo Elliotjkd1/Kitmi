@@ -1,0 +1,256 @@
+[
+ {
+  "prompt": "A tiny camera repair shop in 120 pieces or fewer, with two separate black cameras behind the front glass, one upright and one on its side. Both lenses should be visible.",
+  "slug": "a-tiny-camera-repair-shop-in-120-pieces",
+  "seconds": 81,
+  "revised": true,
+  "title": "Twin Lens Camera Repair",
+  "summary": "A shared tan plate base ties the shop together so it lifts as one model. Behind the front glass, the upright camera’s silver shutter button and the second camera’s raised grip distinguish their poses while both lenses face the street.",
+  "plan": {
+   "definingFeatures": [
+    "Two separate black cameras behind an eight-stud-wide clear display",
+    "A broad upright camera with a raised viewfinder and silver shutter button",
+    "A second camera resting on its side, with its grip above the lens",
+    "A projecting dark-green cornice with a narrow tan stripe"
+   ],
+   "mustSee": [
+    "camera 1 lens",
+    "camera 2 lens",
+    "front glass"
+   ],
+   "scale": "Compact minifigure scale fits two distinct camera silhouettes beside a four-stud-wide glazed door.",
+   "silhouette": "A shallow, open-backed shopfront with short return walls and a cornice projecting one stud over the entrance. A common plate base follows the shop footprint.",
+   "palette": [
+    "Black for camera bodies and lens rims",
+    "Light Bluish Gray for lens hubs and the shutter button",
+    "Dark Green for the door, frames and cornice",
+    "Tan for the base, work surface, walls and cornice stripe",
+    "Trans-Clear for the front glass"
+   ],
+   "focalPoint": "Two round lenses face the street at the same height. The upright camera spreads out to either side of its lens, while the side-resting camera rises above its lens.",
+   "passes": [
+    "Tie the counter, threshold and return walls together on one plate base.",
+    "Fit the front glass and glazed door between the dark-green jambs.",
+    "Build each black camera on the counter with its lens just behind the glass.",
+    "Finish the viewfinder, shutter button, side windows and striped cornice."
+   ]
+  },
+  "metrics": {
+   "pieces": 100,
+   "kit": 58.99,
+   "partsCost": 7.85,
+   "dims": {
+    "w": 14,
+    "d": 6,
+    "h": 11,
+    "hUnits": 9.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Door Frame 1 x 4 x 6",
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Within the 120-piece limit: 100 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A sleepy grey rabbit tucked into a green teacup, with two thin closed eyelids, one upright ear, one bent ear and a cup handle you can see through.",
+  "slug": "a-sleepy-grey-rabbit-tucked-into-a-green",
+  "seconds": 98,
+  "revised": true,
+  "title": "A Nap in the Teacup",
+  "summary": "A sleepy grey rabbit rests its cheeks on a green teacup with an open loop handle. The bowl has a stepped, softly squared profile so its lower walls and flared lip have support underneath, and a ledge beneath the bent ear holds its pink-tipped fold.",
+  "plan": {
+   "definingFeatures": [
+    "Grey cheeks peeking over a green teacup rim",
+    "Two thin closed eyelids above a white muzzle and pink nose",
+    "One tall ear and one shorter ear folded forward",
+    "A green loop handle with daylight through its centre"
+   ],
+   "mustSee": [
+    "two thin closed eyelids",
+    "bent ear",
+    "open cup handle"
+   ],
+   "scale": "A 13-stud-wide rim frames a seven-stud-wide face, leaving space between the eyelids for the little pink nose.",
+   "silhouette": "The cup steps out from a dark green foot to rounded shoulders and a projecting lip. The taller ear rises on the left, and the shorter ear tips forward beside the handle on the right.",
+   "palette": [
+    "Green for the bowl and handle",
+    "Dark Green for the foot",
+    "Light Bluish Gray for rabbit fur",
+    "Dark Bluish Gray for eyelids",
+    "White for the muzzle",
+    "Bright Pink for the nose and ear linings"
+   ],
+   "focalPoint": "Two low grey eyelids rest along the cheek ledges, just above the pink button nose.",
+   "passes": [
+    "Build the foot and bowl bottom in crossing courses that widen one stud at a time.",
+    "Raise the hollow bowl around the rabbit and seat the projecting rim on its shoulders.",
+    "Close the handle around an open centre and shape the cheeks above the lip.",
+    "Seat both folded ear-tip slopes on the forward ledge, then finish the eyelids and nose."
+   ]
+  },
+  "metrics": {
+   "pieces": 168,
+   "kit": 67.99,
+   "partsCost": 12.05,
+   "dims": {
+    "w": 16,
+    "d": 13,
+    "h": 15,
+    "hUnits": 15
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A low red luggage cart that rolls on four wheels, with a blue suitcase strapped over the rear axle and daylight visible beneath the chassis, in 80 pieces or fewer.",
+  "slug": "a-low-red-luggage-cart-that-rolls-on-fou",
+  "seconds": 60,
+  "revised": true,
+  "title": "Last Train Luggage Cart",
+  "summary": "Four wheels carry a low red deck with daylight visible between the axles. The blue suitcase has a black grip and yellow strap buckle, and the upright tow loop anchors directly to the front edge of the deck.",
+  "plan": {
+   "definingFeatures": [
+    "Low red deck on four exposed wheels",
+    "Five studs of daylight between the axles",
+    "Blue suitcase secured over the rear axle with a black strap and yellow buckle",
+    "Upright red tow loop with a two-stud opening"
+   ],
+   "mustSee": [
+    "blue suitcase",
+    "strap buckle",
+    "tow loop"
+   ],
+   "scale": "Minifigure scale. The four-stud-wide deck fits the suitcase across its rear and leaves loading space at the front.",
+   "silhouette": "The suitcase sits high at the rear. The deck runs low over the wheels and ends in a short upright tow loop.",
+   "palette": [
+    "Red for the chassis, deck and tow loop",
+    "Blue for the suitcase shell",
+    "Black for the wheels, luggage strap and suitcase grip",
+    "Yellow for the strap buckle"
+   ],
+   "focalPoint": "A yellow buckle marks the right edge of the black strap where it crosses the blue suitcase.",
+   "passes": [
+    "Join the two wheel holders with a narrow raised spine.",
+    "Lay the red deck across the spine and build the upright tow loop on its front edge.",
+    "Seat the suitcase over the rear axle, wrap the strap around the case and deck, and add the grip and buckle."
+   ]
+  },
+  "metrics": {
+   "pieces": 36,
+   "kit": 41.99,
+   "partsCost": 2.12,
+   "dims": {
+    "w": 4,
+    "d": 9,
+    "h": 7,
+    "hUnits": 7
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "fair",
+   "detailParts": [
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Tile Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Within the 80-piece limit: 36 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A cozy corner bakery with a striped awning and flower boxes",
+  "slug": "a-cozy-corner-bakery-with-a-striped-awni",
+  "seconds": 96,
+  "revised": true,
+  "title": "Crumb & Petal Corner Bakery",
+  "summary": "A striped awning shades two fresh loaves at the serving hatch, and pink and white flower boxes follow the shopfront around the corner. A shared base ties the pavement together, and a tan pier beside the recessed blue door supports the west end of the white cornice.",
+  "plan": {
+   "definingFeatures": [
+    "A dark red and white striped awning shades the projecting shopfront.",
+    "A rye loaf and a wheat loaf sit on the wooden bread hatch sill.",
+    "Two flower boxes carry pink and white blossoms around the corner.",
+    "A recessed blue door and a white-rimmed oven chimney frame the shopfront."
+   ],
+   "mustSee": [
+    "striped awning",
+    "bread hatch",
+    "two flower boxes"
+   ],
+   "scale": "Minifigure scale leaves room for two loaves on a four-stud serving sill beside a full-height door.",
+   "silhouette": "The bread hatch projects south of the recessed entrance. A plaster pier supports the cornice at the outer corner of the doorway, and a narrow chimney rises above the rear roofline.",
+   "palette": [
+    "Tan plaster and wheat loaf",
+    "Dark Red awning bands and chimney",
+    "White awning bands, frames and cornice",
+    "Dark Blue door and roof",
+    "Reddish Brown sills and flower boxes",
+    "Bright Pink blossoms"
+   ],
+   "focalPoint": "Two loaves face the street beneath the striped awning, with a pink-flowered window box beside them.",
+   "passes": [
+    "Tie the pavement together on a shared base and build the hollow shell.",
+    "Extend the shopfront and support the overhanging cornice with a corner pier.",
+    "Cap the roof, finish the chimney and stripe the awning.",
+    "Fit the door and windows, then open the bread hatch.",
+    "Stock the serving sill and plant both flower boxes."
+   ]
+  },
+  "metrics": {
+   "pieces": 372,
+   "kit": 127.99,
+   "partsCost": 38.9,
+   "dims": {
+    "w": 19,
+    "d": 16,
+    "h": 17,
+    "hUnits": 15.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge",
+    "Plate Round 1 x 1 with Flower Edge"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ }
+]

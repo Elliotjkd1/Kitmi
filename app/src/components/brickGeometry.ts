@@ -25,7 +25,7 @@ const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 2
  * their facing. role 'main' is the part itself; the others are the separate elements that complete it.
  */
 const studAt_ = (x: number, z: number, y: number) => studAt(x, z, y).toNonIndexed();
-function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs' | 'wheel' | 'tyre', w: number): THREE.BufferGeometry[] {
+function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs' | 'wheel' | 'tyre' | 'side', w: number): THREE.BufferGeometry[] {
   const def = PART_BY_ID[part];
   const h = ((def.hp ?? 3) / 3) * H - GAP;
   const look = def.look;
@@ -82,6 +82,10 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
     g.push(cylAt(0.5, h, 0.5, 0.14, 0.08, 10));
   } else if (look === 'round-plate') {
     g.push(cylAt(0.5, 0, 0.5, 0.46, h), studAt_(0.5, 0.5, h));
+  } else if (look === 'side-stud') {
+    // 1x1 brick with a side stud on its +z face; the round tile sits on that stud, a plate thickness proud
+    if (role === 'main') { g.push(boxAt(GAP / 2, 0, GAP / 2, 1 - GAP, h, 1 - GAP)); studs(); }
+    if (role === 'side') { const c = new THREE.CylinderGeometry(0.46, 0.46, 0.38, 20); c.rotateX(Math.PI / 2); c.translate(0.5, h / 2, 1 - GAP / 2 + 0.19); g.push(c.toNonIndexed()); }
   } else if (look === 'round-tile') {
     g.push(cylAt(0.5, 0, 0.5, 0.46, h));
   } else if (look === 'wheels') {
@@ -135,7 +139,7 @@ export function renderItems(p: Placement): RenderItem[] {
   const out = [main];
   for (const e of def.extras ?? []) {
     const look = PART_BY_ID[e.part]?.name ?? '';
-    const role = e.color === 'wheel' ? 'wheel' : e.color === 'tyre' ? 'tyre' : e.color === 'glass' ? 'glass' : e.color === 'skin' ? 'head' : def.look === 'door' ? 'panel' : def.look === 'figure' ? 'legs' : /lattice/i.test(look) ? 'lattice' : 'glass';
+    const role = e.color === 'wheel' ? 'wheel' : e.color === 'tyre' ? 'tyre' : e.color === 'glass' ? 'glass' : e.color === 'skin' ? 'head' : def.look === 'side-stud' ? 'side' : def.look === 'door' ? 'panel' : def.look === 'figure' ? 'legs' : /lattice/i.test(look) ? 'lattice' : 'glass';
     out.push({ key: `${p.part}|${role}|${p.facing ?? ''}`, geometry: () => detailGeometry(p, role), color: extraColor(p, e.color, e.part) });
   }
   return out;
