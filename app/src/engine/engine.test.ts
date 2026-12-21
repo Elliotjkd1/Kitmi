@@ -7,6 +7,7 @@ import { decompose } from './decompose';
 import { validate } from './validate';
 import { verifySteps } from './instructions';
 import { VoxelGrid } from './voxel';
+import { PART_BY_ID } from './catalog';
 import { RECIPES, buildSubject } from './templates';
 import type { DesignIntent, Inventory, Placement } from './types';
 
@@ -147,6 +148,40 @@ describe('smooth tiled tops', () => {
     const o = parseNew('a house using only my bricks with a smooth finish');
     const res = generateDesign(o.intent!, invWith('SAMPLE-STARTER'), cfg);
     expect(res.placements.filter((p) => p.feature.endsWith('-tile') && p.source !== 'owned')).toHaveLength(0);
+  });
+});
+
+describe('plate layers', () => {
+  const kind = (p: Placement) => PART_BY_ID[p.part]?.kind;
+  const plateLayersOnlyHoldPlates = (ps: Placement[]) => {
+    const plateYs = new Set(ps.filter((p) => kind(p) === 'plate').map((p) => p.y));
+    return ps.every((p) => !plateYs.has(p.y) || kind(p) === 'plate' || kind(p) === 'tile');
+  };
+  it('display bases become thin plates and lower the model', () => {
+    const r = gen('a small medieval castle with two towers, blue roofs and a drawbridge');
+    expect(r.placements.filter((p) => p.y === 0).every((p) => kind(p) === 'plate')).toBe(true);
+    expect(r.dims.hUnits).toBeCloseTo(r.dims.h - 2 / 3, 1);
+    expect(plateLayersOnlyHoldPlates(r.placements)).toBe(true);
+  });
+  it('the car uses a plate chassis and roof', () => {
+    const r = gen('a red car');
+    const ys = new Set(r.placements.filter((p) => kind(p) === 'plate').map((p) => p.y));
+    expect([...ys].sort()).toEqual([1, 4]);
+    expect(r.validation.connected).toBe(true);
+  });
+  it('mixed scenes keep plate layers consistent and connected', () => {
+    for (const t of ['a red car next to a small house', 'a green turtle with a tiny red house on its back', 'a castle with a tree on the right and a car in front']) {
+      const r = gen(t);
+      expect(plateLayersOnlyHoldPlates(r.placements)).toBe(true);
+      expect(r.validation.floatingCount).toBe(0);
+      assertConsistent(r.placements, r);
+    }
+  });
+  it('owned mode falls back to bricks when the collection has no plates', () => {
+    const o = parseNew('a small house using only my bricks');
+    const r = generateDesign(o.intent!, invWith('SAMPLE-STARTER'), cfg);
+    expect(r.shortfalls.reduce((a, s) => a + s.cells, 0)).toBe(0);
+    expect(r.placements.every((p) => p.source === 'owned')).toBe(true);
   });
 });
 

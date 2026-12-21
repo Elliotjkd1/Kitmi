@@ -16,13 +16,14 @@
 
 ## Session 2 (2026-12-21)
 - Optional AI interpreter (D13): local proxy `app/server/aiProxy.ts`, Claude or open-source Ollama model, plan validated by `src/engine/aiPlan.ts`, UI label + toggle, fallback to the parser. Verified with a mock model only.
+- Plate layers (part of B2): 11 plate parts; display-base layers and the car chassis/roof are plates; plate layers only hold plates (tested); height shown in cm from real plate/brick heights; owned/hybrid fall back to bricks.
 - Smooth tiled tops (part of B2): 6 tile parts, `src/engine/tiles.ts`, opt-in via chat ("smooth tiled finish"), Customize toggle, or the AI plan.
 
 ## Current application state
 Runs locally with `start.bat`, or `cd app; npm run dev` → http://127.0.0.1:5173/. All acceptance scenarios A–H pass.
 
 ## Last successful commands (in `app/`)
-`npm test` (61/61) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (19/19) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
+`npm test` (65/65) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (19/19) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
 
 ## Tests completed
 See `docs/testing/test-report.md` (unit, build, lint, headless browser, dashboard; 7 bugs found and fixed).
@@ -44,4 +45,4 @@ BACKLOG.md P1: plates and baseplate (B2), physical build tests (B3), trademark s
 Installed; not used (the founder asked to minimize delegation).
 
 ## Exact next action
-Founder: connect a model (README, "Connect an AI model") and try real requests. Next engineering candidate: plates (1/3-height layers) for finer detail, the rest of B2.
+Founder: connect a model (README, "Connect an AI model") and try real requests. Next engineering candidate: plate layers in more recipes (spaceship wings, boat/bridge decks), then B3 physical build tests by the founder.

@@ -3,6 +3,8 @@ import type { Cell, CellKind, ColorId, Facing } from './types';
 /** Sparse occupancy grid: key "x,y,z" (x/z studs, y brick layers). */
 export class VoxelGrid {
   cells = new Map<string, Cell>();
+  /** Layers built from plates (1/3 brick tall) instead of bricks. A whole layer is one or the other. */
+  plates = new Set<number>();
 
   static key(x: number, y: number, z: number) { return `${x},${y},${z}`; }
 
@@ -35,6 +37,7 @@ export class VoxelGrid {
   /** Copy another grid into this one with an offset (later writes win). */
   merge(other: VoxelGrid, dx = 0, dy = 0, dz = 0) {
     for (const [x, y, z, c] of other.entries()) this.set(x + dx, y + dy, z + dz, c.color, c.feature, c.kind, c.facing);
+    for (const y of other.plates) if (y + dy >= 0) this.plates.add(y + dy);
   }
 
   /** Shift so min x/z = 0 and min y = 0. */
@@ -43,6 +46,7 @@ export class VoxelGrid {
     const next = new Map<string, Cell>();
     for (const [x, y, z, c] of this.entries()) next.set(VoxelGrid.key(x - b.minX, y - b.minY, z - b.minZ), c);
     this.cells = next;
+    this.plates = new Set([...this.plates].map((y) => y - b.minY).filter((y) => y >= 0));
   }
 
   /** Highest occupied layer in a column, or -1. */

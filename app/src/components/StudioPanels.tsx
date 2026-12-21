@@ -88,7 +88,7 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
 
       <div className="kv small">
         <span className="k">Footprint</span><span className="v">{r.dims.w} × {r.dims.d} studs ({cm(r.dims.w)} × {cm(r.dims.d)} cm)</span>
-        <span className="k">Height</span><span className="v">{r.dims.h} layers ({cmH(r.dims.h)} cm)</span>
+        <span className="k">Height</span><span className="v">{cmH(r.dims.hUnits)} cm ({r.dims.hUnits.toFixed(1).replace(/\.0$/, '')} brick heights)</span>
         <span className="k">Unique part/colour lots</span><span className="v">{r.bom.length}</span>
       </div>
 

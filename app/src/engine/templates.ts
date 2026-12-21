@@ -1,4 +1,4 @@
-﻿import type { ColorId, Subject, SubjectType } from './types';
+import type { ColorId, Subject, SubjectType } from './types';
 import { VoxelGrid } from './voxel';
 import { battlements, box, carve, cylinder, disc, dome, paint, plinth, rect, roof } from './primitives';
 
@@ -134,10 +134,12 @@ const car: Recipe = {
     const L = sc(P(s, 'length', r), s, 6), W = sc(P(s, 'width', r), s, 4);
     for (const x of [1, L - 3]) for (const z of [0, W - 2]) box(g, x, 0, z, 2, 1, 2, C(s, 'wheels', r), 'wheels');
     box(g, 0, 1, 0, L, 1, W, C(s, 'body', r), 'chassis');
+    g.plates.add(1); // thin chassis plate: lower, sleeker car
     box(g, 0, 2, 0, L, 1, W, C(s, 'body', r), 'body');
     const cw = Math.max(3, Math.round(L * 0.4)); const cx = Math.floor(L * 0.3);
     box(g, cx, 3, 1, cw, 1, W - 2, C(s, 'window', r), 'cabin-glass');
     if (F(s, 'roof', r)) box(g, cx, 4, 1, cw, 1, W - 2, C(s, 'body', r), 'cabin-roof');
+    g.plates.add(4); // roof (and spoiler wing) as plates
     if (F(s, 'lights', r)) { paint(g, L - 1, 2, 0, 1, 1, 1, C(s, 'lights', r), 'lights'); paint(g, L - 1, 2, W - 1, 1, 1, 1, C(s, 'lights', r), 'lights'); }
     if (F(s, 'spoiler', r)) {
       g.set(0, 3, 1, C(s, 'wheels', r), 'spoiler'); g.set(0, 3, W - 2, C(s, 'wheels', r), 'spoiler');

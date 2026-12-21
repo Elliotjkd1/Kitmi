@@ -1,5 +1,5 @@
-﻿import type { Cell, ColorId, InventoryMode, PartDef, PartId, Placement } from './types';
-import { PART_BY_ID, RECT_BRICKS, colorDistance, isAvailable } from './catalog';
+import type { Cell, ColorId, InventoryMode, PartDef, PartId, Placement } from './types';
+import { PART_BY_ID, RECT_BRICKS, RECT_PLATES, colorDistance, isAvailable } from './catalog';
 import { FACING_VEC } from './primitives';
 import { VoxelGrid } from './voxel';
 
@@ -81,11 +81,13 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
   for (const y of sortedYs) {
     const cells = layers.get(y)!;
     const parity = (y + opts.variant) % 2;
+    const plateLayer = grid.plates.has(y);
+    const RECTS = plateLayer ? RECT_PLATES : RECT_BRICKS; // a plate layer uses plates only (slope cells become plates too)
     const cellAt = (x: number, z: number) => grid.get(x, y, z);
     const free = (x: number, z: number) => !assigned.has(VoxelGrid.key(x, y, z)) && grid.has(x, y, z);
 
     // ---- 1. slopes
-    const slopes = cells.filter(([, , c]) => c.kind === 'slope' && c.facing).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    const slopes = plateLayer ? [] : cells.filter(([, , c]) => c.kind === 'slope' && c.facing).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
     for (const [x, z, c] of slopes) {
       if (!free(x, z)) continue;
       const [fx, fz] = FACING_VEC[c.facing!];
@@ -130,7 +132,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
         // find the largest brick containing the anchor and at least one supported cell
         // score = area - 1.5 × anchored cells used: reach support, but leave anchored cells for other overhangs
         let best: { x0: number; z0: number; score: number; cand: Candidate } | null = null;
-        for (const part of RECT_BRICKS) for (const [w, d, rot] of [[part.w, part.d, 0], [part.d, part.w, 90]] as const) {
+        for (const part of RECTS) for (const [w, d, rot] of [[part.w, part.d, 0], [part.d, part.w, 90]] as const) {
           const allowed = opts.mode === 'owned' ? owned(part.id, c.color) : usable(part.id, c.color);
           if (!allowed) continue;
           for (let ox = 0; ox < w; ox++) for (let oz = 0; oz < d; oz++) {
@@ -145,7 +147,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
         if (best) { place(best.cand.part.id, c.color, best.x0, y, best.z0, best.cand.w, best.cand.d, best.cand.rot, c.feature, c.color); continue; }
       }
       const cands: Candidate[] = [];
-      for (const part of RECT_BRICKS) {
+      for (const part of RECTS) {
         const a: Candidate = { part, w: part.w, d: part.d, rot: 0 };
         const b: Candidate = { part, w: part.d, d: part.w, rot: 90 };
         if (part.w === part.d) cands.push(a);

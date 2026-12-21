@@ -5,7 +5,7 @@ Run date: 2026-12-20; re-run 2026-12-21 after the AI interpreter and smooth-tile
 ## Summary
 | Suite | Command (in `app/`) | Result |
 |---|---|---|
-| Engine unit tests | `npm test` | **61 / 61 pass** (~6 s): 38 original + 5 AI-plan contract + 18 smooth-tiles |
+| Engine unit tests | `npm test` | **65 / 65 pass** (~6 s): 38 original + 5 AI-plan contract + 18 smooth-tiles + 4 plate layers |
 | Type-check + production build | `npm run build` | **Pass** (bundle ~945 kB, mostly three.js) |
 | Lint | `npm run lint` | **0 errors**, 25 advisory warnings (16 stylistic `no-this-alias` in recipes; React hook hints) |
 | Browser walkthrough | `npm run dev` + `npm run qa:browser` | **19 / 19 pass**, no console errors (adds tiles on/off) |

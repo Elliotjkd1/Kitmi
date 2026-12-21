@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Placement } from '../engine/types';
 import { COLOR_BY_ID, PART_BY_ID } from '../engine/catalog';
 import { studCells } from '../engine/validate';
+import { layerOffsets } from '../engine/heights';
 
 const H = 1.2; // layer height in stud units
 const GAP = 0.03;
@@ -45,7 +46,7 @@ function geometryFor(p: Placement): THREE.BufferGeometry {
     return merged;
   }
   const round = def?.kind === 'round';
-  const bh = def?.kind === 'tile' ? H / 3 - GAP : H - GAP; // tiles are a third of a brick tall
+  const bh = def?.kind === 'tile' || def?.kind === 'plate' ? H / 3 - GAP : H - GAP; // plates and tiles are a third of a brick tall
   const body = round ? new THREE.CylinderGeometry(0.48, 0.48, bh, 20) : new THREE.BoxGeometry(p.w - GAP, bh, p.d - GAP);
   body.translate(p.w / 2, bh / 2, p.d / 2);
   parts.push(body.toNonIndexed());
@@ -198,6 +199,7 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (const p of placements) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x + p.w); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z + p.d); }
     const ox = -(minX + maxX) / 2, oz = -(minZ + maxZ) / 2;
+    const yAt = layerOffsets(placements); // plate layers are 1/3 tall
 
     const groups = new Map<string, Placement[]>();
     for (const p of visible) {
@@ -215,7 +217,7 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
       const mesh = new THREE.InstancedMesh(geometryFor(list[0]), mat, list.length);
       mesh.castShadow = !trans; mesh.receiveShadow = true;
       list.forEach((p, i) => {
-        m.makeTranslation(p.x + ox, p.y * H, p.z + oz);
+        m.makeTranslation(p.x + ox, yAt(p.y) * H, p.z + oz);
         mesh.setMatrixAt(i, m);
         col.set(COLOR_BY_ID[p.color]?.hex ?? '#999999').convertSRGBToLinear();
         if (step != null && p.step < step) col.lerp(white, 0.35);
@@ -229,7 +231,7 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
     // outlines: current step + selection
     const outline = (p: Placement, color: string) => {
       const ls = new THREE.LineSegments(edgesFor(p), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }));
-      ls.position.set(p.x + ox, p.y * H, p.z + oz);
+      ls.position.set(p.x + ox, yAt(p.y) * H, p.z + oz);
       c.group.add(ls);
     };
     if (step != null) for (const p of visible) if (p.step === step) outline(p, '#111111');

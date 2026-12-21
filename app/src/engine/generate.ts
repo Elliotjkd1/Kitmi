@@ -3,6 +3,7 @@ import { COLOR_BY_ID, colorDistance, colorName } from './catalog';
 import { VoxelGrid } from './voxel';
 import { plinth } from './primitives';
 import { tileCaps } from './tiles';
+import { heightUnits } from './heights';
 import { RECIPE_BY_TYPE, buildSubject } from './templates';
 import { decompose, repairSeams, type Shortfall, type Stock } from './decompose';
 import { components, connectionGraph, validate } from './validate';
@@ -26,7 +27,7 @@ export interface DesignResult {
   shortfalls: Shortfall[];
   substitutions: { from: number; to: number; count: number }[];
   alternatives: Alternative[];
-  dims: { w: number; d: number; h: number };
+  dims: { w: number; d: number; h: number; hUnits: number }; // h = layers; hUnits = height in brick heights (plates count 1/3)
 }
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -37,6 +38,12 @@ export function composeScene(intent: DesignIntent): VoxelGrid {
   const world = new VoxelGrid();
   const placed = new Map<string, { x: number; y: number; z: number; w: number; d: number }>();
   let groundCount = 0;
+  // a world layer is a plate layer only if every subject with cells in it wants plates there
+  const plateVote = new Map<number, boolean>();
+  const vote = (g: VoxelGrid, oy: number) => {
+    const ys = new Set<number>(); for (const [, y] of g.entries()) ys.add(y);
+    for (const y of ys) plateVote.set(y + oy, (plateVote.get(y + oy) ?? true) && g.plates.has(y));
+  };
   intent.subjects.forEach((s, i) => {
     let g = buildSubject(s);
     if (i > 0 && s.relation === 'on') {
@@ -47,7 +54,7 @@ export function composeScene(intent: DesignIntent): VoxelGrid {
     }
     const b = g.bounds();
     const w = b.maxX + 1, d = b.maxZ + 1;
-    if (i === 0) { world.merge(g); placed.set(s.id, { x: 0, y: 0, z: 0, w, d }); groundCount++; return; }
+    if (i === 0) { world.merge(g); vote(g, 0); placed.set(s.id, { x: 0, y: 0, z: 0, w, d }); groundCount++; return; }
     const parent = placed.get(s.attachTo ?? intent.subjects[0].id) ?? placed.get(intent.subjects[0].id)!;
     const wb = world.bounds();
     let ox = 0, oz = 0, oy = 0;
@@ -75,8 +82,10 @@ export function composeScene(intent: DesignIntent): VoxelGrid {
       default: ox = wb.maxX + 1; oz = Math.round(pcz - d / 2); groundCount++;
     }
     for (const [x, y, z, c] of g.entries()) world.set(x + ox, y + oy, z + oz, c.color, `${s.type}${i}:${c.feature}`, c.kind, c.facing);
+    vote(g, oy);
     placed.set(s.id, { x: ox, y: oy, z: oz, w, d });
   });
+  world.plates = new Set([...plateVote].filter(([, v]) => v).map(([y]) => y));
   if (groundCount > 1) {
     // shared display base so side-by-side subjects form one connected build
     const shifted = new VoxelGrid();
@@ -86,10 +95,18 @@ export function composeScene(intent: DesignIntent): VoxelGrid {
     plinth(shifted, baseColor, 'scene-base', 1, 1);
     plinth(shifted, baseColor, 'scene-base', 0, 0);
     shifted.normalize();
-    return shifted;
+    return markBasePlates(shifted);
   }
   world.normalize();
-  return world;
+  return markBasePlates(world);
+}
+
+/** Layers that hold nothing but a display base become plate layers: a thin base, as real display builds use. */
+function markBasePlates(g: VoxelGrid): VoxelGrid {
+  const mixed = new Set<number>(), seen = new Set<number>();
+  for (const [, y, , c] of g.entries()) { seen.add(y); if (!/(^|:)(base|scene-base|stand)$/.test(c.feature)) mixed.add(y); }
+  for (const y of seen) if (!mixed.has(y)) g.plates.add(y);
+  return g;
 }
 
 /** Replace premium colours with the nearest standard colour ("make it cheaper" / "replace expensive pieces"). */
@@ -115,7 +132,11 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
   const economized = intent.notes.includes('economy') ? economize(grid) : 0;
   let best: ReturnType<typeof decompose> | null = null;
   let bestScore = Infinity;
-  for (const variant of fast ? [0, 1] : [0, 1, 2, 3, 4, 5, 6, 7]) {
+  // owned/hybrid: also try without plate layers (bricks instead), since collections often lack plates
+  const plateLayers = new Set(grid.plates);
+  const plateOpts = intent.mode === 'market' || !plateLayers.size ? [true] : [true, false];
+  for (const usePlates of plateOpts) for (const variant of fast ? [0, 1] : [0, 1, 2, 3, 4, 5, 6, 7]) {
+    grid.plates = usePlates ? new Set(plateLayers) : new Set();
     const r = decompose(grid, { mode: intent.mode, stock: intent.mode === 'market' ? null : stock, allowColorSubstitution: intent.allowColorSubstitution, variant });
     const v = validate(r.placements.map((p) => ({ ...p, step: 1 })), intent.mode === 'market' ? null : stock);
     const sf = r.shortfalls.reduce((a, s) => a + s.cells, 0);
@@ -141,7 +162,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
   const bom = buildBom(placements, cfg);
   const quotes = { kit: quote('kit', bom, placements, cfg), missing: quote('missing', bom, placements, cfg), digital: quote('digital', bom, placements, cfg) };
   const b = grid.bounds();
-  return { placements, shortfalls: best!.shortfalls, substitutions: best!.substitutions, steps, validation, bom, quotes, dims: { w: b.maxX + 1, d: b.maxZ + 1, h: b.maxY + 1 }, economized };
+  return { placements, shortfalls: best!.shortfalls, substitutions: best!.substitutions, steps, validation, bom, quotes, dims: { w: b.maxX + 1, d: b.maxZ + 1, h: b.maxY + 1, hUnits: heightUnits(placements) }, economized };
 }
 
 const shortCells = (p: Pass) => p.shortfalls.reduce((a, s) => a + s.cells, 0);

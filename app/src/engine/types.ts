@@ -9,7 +9,7 @@ export type Facing = 'N' | 'S' | 'E' | 'W'; // N = -z, S = +z, E = +x, W = -x
 export interface PartDef {
   id: PartId;
   name: string;
-  kind: 'brick' | 'slope' | 'round' | 'tile';
+  kind: 'brick' | 'slope' | 'round' | 'tile' | 'plate';
   w: number; // studs along x (default orientation)
   d: number; // studs along z
   h: number; // layers (always 1 in this prototype)

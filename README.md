@@ -57,6 +57,10 @@ npm run qa:dashboard     # 7 headless checks of the dashboard over file://
 
 The browser QA scripts drive your installed Microsoft Edge or Google Chrome through `playwright-core`; no browser download is needed.
 
+## Plates
+
+Display bases are built from thin plates (1/3 of a brick tall) instead of bricks, and the car uses a plate chassis and roof. Heights are shown in centimetres from real brick and plate heights. In "only my bricks" and "my bricks + missing" modes the engine falls back to bricks when your collection has no plates.
+
 ## Smooth tiled tops (optional finish)
 
 Say "give it a smooth tiled finish" (or tick *Smooth tiled tops* under Customize) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.

@@ -21,6 +21,18 @@ export const PARTS: PartDef[] = [
   { id: '3040', name: 'Slope 45° 2 x 1', kind: 'slope', w: 1, d: 2, h: 1, basePrice: 0.08 },
   { id: '3039', name: 'Slope 45° 2 x 2', kind: 'slope', w: 2, d: 2, h: 1, basePrice: 0.11 },
   { id: '3062b', name: 'Brick Round 1 x 1', kind: 'round', w: 1, d: 1, h: 1, basePrice: 0.07 },
+  // plates: 1/3 brick height, studs on top (plate layers: thin bases, chassis, roofs)
+  { id: '3024', name: 'Plate 1 x 1', kind: 'plate', w: 1, d: 1, h: 1, basePrice: 0.04 },
+  { id: '3023', name: 'Plate 1 x 2', kind: 'plate', w: 2, d: 1, h: 1, basePrice: 0.05 },
+  { id: '3623', name: 'Plate 1 x 3', kind: 'plate', w: 3, d: 1, h: 1, basePrice: 0.07 },
+  { id: '3710', name: 'Plate 1 x 4', kind: 'plate', w: 4, d: 1, h: 1, basePrice: 0.08 },
+  { id: '3666', name: 'Plate 1 x 6', kind: 'plate', w: 6, d: 1, h: 1, basePrice: 0.12 },
+  { id: '3460', name: 'Plate 1 x 8', kind: 'plate', w: 8, d: 1, h: 1, basePrice: 0.15 },
+  { id: '3022', name: 'Plate 2 x 2', kind: 'plate', w: 2, d: 2, h: 1, basePrice: 0.07 },
+  { id: '3021', name: 'Plate 2 x 3', kind: 'plate', w: 3, d: 2, h: 1, basePrice: 0.09 },
+  { id: '3020', name: 'Plate 2 x 4', kind: 'plate', w: 4, d: 2, h: 1, basePrice: 0.11 },
+  { id: '3795', name: 'Plate 2 x 6', kind: 'plate', w: 6, d: 2, h: 1, basePrice: 0.18 },
+  { id: '3034', name: 'Plate 2 x 8', kind: 'plate', w: 8, d: 2, h: 1, basePrice: 0.25 },
   // tiles: 1/3 brick height, smooth top (used by the optional "smooth tops" finish)
   { id: '3070b', name: 'Tile 1 x 1', kind: 'tile', w: 1, d: 1, h: 1, basePrice: 0.06 },
   { id: '3069b', name: 'Tile 1 x 2', kind: 'tile', w: 2, d: 1, h: 1, basePrice: 0.07 },
@@ -34,6 +46,8 @@ export const PART_BY_ID: Record<PartId, PartDef> = Object.fromEntries(PARTS.map(
 
 /** Rectangular bricks, largest area first (greedy decomposition order). */
 export const RECT_BRICKS = PARTS.filter((p) => p.kind === 'brick').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
+/** Plates, largest area first (used for plate layers). */
+export const RECT_PLATES = PARTS.filter((p) => p.kind === 'plate').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
 
 /**
  * Colors: LDraw codes with BrickLink ids for wanted-list export.
@@ -88,6 +102,8 @@ const AVAILABILITY: Record<PartId, number[]> = {
   '3005': [...COMMON, 47], '3004': [...COMMON, 47], '3622': COMMON, '3010': COMMON, '3009': LIMITED, '3008': LIMITED,
   '3003': COMMON, '3002': COMMON, '3001': COMMON, '2456': LIMITED, '3007': LIMITED,
   '3040': COMMON, '3039': COMMON, '3062b': [...COMMON, 47],
+  '3024': [...COMMON, 47], '3023': COMMON, '3623': COMMON, '3710': COMMON, '3666': COMMON, '3460': LIMITED,
+  '3022': COMMON, '3021': COMMON, '3020': COMMON, '3795': COMMON, '3034': LIMITED,
   '3070b': [...COMMON, 47], '3069b': COMMON, '63864': LIMITED, '2431': COMMON, '3068b': COMMON, '87079': LIMITED,
 };
 

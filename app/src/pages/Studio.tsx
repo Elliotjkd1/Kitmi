@@ -10,7 +10,7 @@ import type { DesignIntent } from '../engine/types';
 import { colorName, partName } from '../engine/catalog';
 import { effectiveStock, totalPieces } from '../engine/inventory';
 import { colorHex } from '../engine/pricing';
-import { EXAMPLES, PENDING_PROMPT_KEY, money } from '../lib/util';
+import { EXAMPLES, PENDING_PROMPT_KEY, cmH, money } from '../lib/util';
 import { go } from '../App';
 
 type Tab = 'overview' | 'parts' | 'instructions' | 'customize';
@@ -223,7 +223,7 @@ export default function Studio() {
             <div className="stage-stats grow">
               <span className="stat-pill"><b>{result.placements.length}</b> pieces</span>
               <span className="stat-pill"><b>{result.bom.length}</b> part/colour lots</span>
-              <span className="stat-pill">{result.dims.w}×{result.dims.d}×{result.dims.h} (studs×studs×layers)</span>
+              <span className="stat-pill">{result.dims.w}×{result.dims.d} studs · {cmH(result.dims.hUnits)} cm tall</span>
               {result.intent.mode !== 'market' && <span className="stat-pill"><b>{result.quotes.missing.pieces}</b> missing</span>}
               <span className="stat-pill">{result.intent.mode === 'market' ? <>Kit <b>{money(result.quotes.kit.price)}</b></> : <>Missing parts <b>{result.quotes.missing.pieces ? money(result.quotes.missing.price) : '$0'}</b></>}</span>
             </div>
