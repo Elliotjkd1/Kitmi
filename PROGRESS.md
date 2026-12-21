@@ -23,7 +23,7 @@
 Runs locally with `start.bat`, or `cd app; npm run dev` → http://127.0.0.1:5173/. All acceptance scenarios A–H pass.
 
 ## Last successful commands (in `app/`)
-`npm test` (65/65) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (19/19) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
+`npm test` (65/65) · `npm run build` (pass) · `npm run lint` (0 errors, 25 advisory warnings) · `npm run qa:browser` with the dev server running (20/20) · `npm run qa:ai` against the mock model (6/6) · `npm run qa:dashboard` (7/7).
 
 ## Tests completed
 See `docs/testing/test-report.md` (unit, build, lint, headless browser, dashboard; 7 bugs found and fixed).

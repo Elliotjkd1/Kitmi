@@ -70,6 +70,18 @@ try {
   await page.waitForTimeout(500);
   await shot('05-instructions-step3');
   check('Instructions step navigation', /3/.test(await page.locator('.tab-body .price-big').first().innerText()));
+  // printable manual with one rendered picture per step
+  {
+    const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('button:has-text("Printable instructions")')]);
+    await popup.waitForSelector('.step img', { timeout: 60000 }).catch(() => {});
+    const imgs = await popup.locator('.step img').count();
+    const stepsN = await popup.locator('.step').count();
+    await popup.setViewportSize({ width: 1200, height: 900 });
+    await popup.locator('.step >> nth=4').scrollIntoViewIfNeeded();
+    await popup.screenshot({ path: new URL('05b-printable-instructions.png', OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    check('Printable instructions have a picture per step', stepsN > 0 && imgs === stepsN, `${imgs} pictures / ${stepsN} steps`);
+    await popup.close();
+  }
 
   // Customize
   await page.click('.tab:has-text("Customize")');
