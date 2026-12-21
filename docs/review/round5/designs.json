@@ -1,0 +1,71 @@
+[
+ {
+  "prompt": "A tiny optician’s window in 75 pieces or fewer, with two pairs of spectacles behind clear glass. One pair is red and round, one is blue and square, and I want to see daylight through all four lenses from the street.",
+  "slug": "a-tiny-optician-s-window-in-75-pieces-or",
+  "seconds": 110,
+  "revised": true,
+  "title": "The Four-Lens Window",
+  "summary": "Two pairs share a slim green sill. Shorter bridges and a plate base save pieces while keeping a clear pane and an open sightline through each of the four lenses.",
+  "plan": {
+   "definingFeatures": [
+    "Two pairs of upright spectacles",
+    "Stepped red rims with narrow crowns",
+    "Blue rims with square corners",
+    "Four clear panes aligned with four open lens centres",
+    "An open back for daylight"
+   ],
+   "mustSee": [
+    "pair 1 red round spectacles",
+    "pair 2 blue square spectacles",
+    "clear glass"
+   ],
+   "scale": "A 22-stud shop window gives each lens a two-stud-wide daylight opening.",
+   "silhouette": "The red cheeks step outward beneath narrow crowns. The straight blue brows sit level with the red crowns, with a one-stud gap between the pairs.",
+   "palette": [
+    "Red for the rounded pair",
+    "Blue for the square pair",
+    "Trans-Clear for the street glazing",
+    "Dark Green for the sill"
+   ],
+   "focalPoint": "From the street, each coloured rim outlines its own patch of daylight.",
+   "passes": [
+    "Shape both pairs on the rear row and join their rims at bridge height.",
+    "Glaze the front row, centring one clear pane on each lens.",
+    "Tie both rows together with a thin green display base."
+   ]
+  },
+  "metrics": {
+   "pieces": 87,
+   "kit": 50.99,
+   "partsCost": 5.68,
+   "dims": {
+    "w": 22,
+    "d": 2,
+    "h": 6,
+    "hUnits": 4.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "fair",
+   "detailParts": [
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front"
+   ],
+   "looseRemoved": [],
+   "problems": [
+    "The customer set a hard limit of 75 pieces; this produced 87. Shrink hidden courses and filler first and keep the must-see features."
+   ],
+   "messages": [
+    "Colour substitutions (parts not made in the requested colour): 4× Trans-Clear → White.",
+    "Over the 75-piece limit: 87 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A sleepy badger peeking from a red postbox, with two thin closed eyelids, one ear folded sideways, and one paw hanging over the lip. Show its face and the open mail slot together.",
+  "slug": "a-sleepy-badger-peeking-from-a-red-postb",
+  "error": "Error: Codex returned no answer (exit 1). ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue. ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue."
+ }
+]
