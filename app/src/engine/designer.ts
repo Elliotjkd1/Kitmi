@@ -157,6 +157,7 @@ export function critique(r: DesignResult): string[] {
   const n = r.placements.length;
   if (r.script.floatingRemoved) out.push(`${r.script.floatingRemoved} cells floated with no support and were deleted: ${r.script.floatingNear.join(', ')}. Connect them to the structure below.`);
   if (r.validation.floatingCount) out.push(`${r.validation.floatingCount} parts are not connected by studs to the main model. Add overlapping layers so every part interlocks.`);
+  if (r.validation.componentCount > 1) out.push(`The model is ${r.validation.componentCount} separate assemblies that only stand side by side. Add a base op, or overlap and interlock the parts so it lifts as one build.`);
   for (const i of r.script.issues.slice(0, 6)) out.push(`Op ${i.op + 1} (${i.label}): ${i.message}.`);
   const t = r.intent.targetPieces;
   if (t && (n < t * 0.75 || n > t * 1.25)) out.push(`The customer asked for about ${t} pieces; this script produced ${n}. ${n < t ? 'Make it larger or more detailed' : 'Make it smaller or simplify'} to land within 15% of ${t}.`);

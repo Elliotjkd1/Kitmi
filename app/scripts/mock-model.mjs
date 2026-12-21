@@ -2,6 +2,9 @@
 // It is NOT a model: it returns fixed scripts chosen by keywords, so the browser checks can run without
 // using any account. Used by scripts/smoke.mjs (which starts it automatically).
 import http from 'node:http';
+import { readFileSync } from 'node:fs';
+// MOCK_DESIGN_FILE=path replays a saved designer answer (e.g. a real model's output) for every new request.
+const REPLAY = process.env.MOCK_DESIGN_FILE ? JSON.parse(readFileSync(process.env.MOCK_DESIGN_FILE, 'utf8')) : null;
 
 const O = (op, label, color, x, y, z, w = 1, h = 1, d = 1, extra = {}) => ({ op, x, y, z, w, h, d, x2: 0, z2: 0, r: 0, color, style: '', hollow: false, label, ...extra });
 const house = (roof = 'Dark Bluish Gray') => [
@@ -19,6 +22,7 @@ function answer(user) {
   const req = (user.match(/Customer request: (.*)/) ?? [])[1]?.toLowerCase() ?? '';
   const curM = user.match(/Current design \(edit this\): (\{.*\})/);
   const cur = curM ? JSON.parse(curM[1]) : null;
+  if (REPLAY && !cur) return REPLAY;
   if (/what is love|asdf/.test(req)) return design({ reply: 'What would you like me to build?', ops: [] });
   if (/only the (pieces|bricks) i (already )?own|only my bricks/.test(req)) return design({ title: 'Mock owned build', mode: 'owned', ops: [O('box', 'small wall', 'Red', 0, 0, 0, 4, 2, 2)] });
   if (/buy the rest|plus missing/.test(req)) return design({ mode: 'hybrid' });
