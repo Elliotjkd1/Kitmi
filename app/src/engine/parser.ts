@@ -25,7 +25,7 @@ const UNSUPPORTED = ['dragon', 'horse', 'unicorn', 'person', 'people', 'man', 'w
   'flowers', 'train', 'helicopter', 'dinosaur', 't-rex', 'shark', 'fish', 'moat', 'flag', 'river', 'statue', 'logo', 'portrait', 'photo', 'face',
   'mountain', 'volcano', 'motorcycle', 'bike', 'bicycle', 'skyscraper', 'eiffel', 'airport', 'garden', 'pool', 'lake', 'waterfall', 'cloud', 'moon', 'planet'];
 
-const TRADEMARK_HINTS = ['star wars', 'millennium falcon', 'hogwarts', 'harry potter', 'marvel', 'batman', 'spider-man', 'spiderman', 'mario', 'pokemon',
+export const TRADEMARK_HINTS = ['star wars', 'millennium falcon', 'hogwarts', 'harry potter', 'marvel', 'batman', 'spider-man', 'spiderman', 'mario', 'pokemon',
   'pikachu', 'disney', 'mickey', 'minecraft', 'ferrari', 'lamborghini', 'porsche', 'nike', 'coca-cola', 'tardis', 'enterprise'];
 
 const ROLE_WORDS: Record<string, string[]> = {

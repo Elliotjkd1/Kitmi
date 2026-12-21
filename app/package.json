@@ -10,9 +10,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "qa:browser": "node scripts/smoke.mjs",
-    "qa:dashboard": "node scripts/dashboard-qa.mjs"
+    "qa:dashboard": "node scripts/dashboard-qa.mjs",
+    "qa:ai": "node scripts/ai-smoke.mjs",
+    "mock:model": "node scripts/mock-model.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

@@ -17,7 +17,7 @@ There is also a standalone **business dashboard** (`business-dashboard/index.htm
 
 ## Honest limits (read first)
 
-- **The interpreter is a local rule-based parser, not an AI model.** The UI says so. It understands 16 subject types (castle, tower, house, car, spaceship, turtle, tree, boat, bridge, stadium, robot, wall, pyramid, dog, heart, sign) and their colours, sizes, features, counts, relations ("on its back", "to the left of") and budgets. Anything else gets a clarifying question or a nearest supported alternative.
+- **By default the interpreter is a local rule-based parser, not an AI model.** The UI says so. An optional AI interpreter (Claude or a free local open-source model) can be connected; see "Connect an AI model" below. It understands 16 subject types (castle, tower, house, car, spaceship, turtle, tree, boat, bridge, stadium, robot, wall, pyramid, dog, heart, sign) and their colours, sizes, features, counts, relations ("on its back", "to the left of") and budgets. Anything else gets a clarifying question or a nearest supported alternative.
 - Models are blocky, voxel-style designs from 14 standard parts. They are checked for geometry, stud connectivity, floating parts, weak joints and estimated stability. **No design has been physically built and tested.**
 - Prices come from a configurable cost model with sample part prices. They are not live supplier quotes.
 - Sample brick collections are clearly labeled illustrative data, not official LEGO set inventories. Real inventories can be imported as CSV or BrickLink XML.
@@ -56,6 +56,18 @@ npm run qa:dashboard     # 7 headless checks of the dashboard over file://
 ```
 
 The browser QA scripts drive your installed Microsoft Edge or Google Chrome through `playwright-core`; no browser download is needed.
+
+## Connect an AI model (optional)
+
+Off by default. When connected, the model only turns your sentence into a structured plan; the same deterministic engine still builds, validates and prices the bricks, and anything outside the catalogue is dropped or clamped (`app/src/engine/aiPlan.ts`). The chat says which interpreter handled each request, and a checkbox under the message box switches back to the rule-based parser. If the AI call fails, the app falls back to the parser and tells you.
+
+1. Copy `app\.env.example` to `app\.env.local` (git-ignored; keys never leave the local Node process and are never sent to the browser).
+2. Pick one:
+   - **Free, open-source, on your machine:** install Ollama (https://ollama.com), run `ollama pull qwen3:8b`, and set `KW_AI_PROVIDER=ollama`. Any Ollama model works via `OLLAMA_MODEL`; larger models follow the schema more reliably.
+   - **Claude (billed to your Anthropic Console account):** run `ant auth login` (no key to paste), or put a key in `ANTHROPIC_API_KEY`, and set `KW_AI_PROVIDER=anthropic`. Default model `claude-opus-5-5` at low effort; roughly 2–3k input and a few hundred output tokens per request (about one to two cents at list price). A local cap (`KW_AI_MAX_CALLS_PER_HOUR`, default 60) limits runaway use. Set a spend limit in the Console as well.
+3. Restart `npm run dev`. The label under the message box shows the connected model.
+
+No-cost test of the wiring: `npm run mock:model` in one window, then `$env:KW_AI_PROVIDER='ollama'; $env:OLLAMA_URL='http://127.0.0.1:11999'; npx vite` in another, then `npm run qa:ai`.
 
 ## Try these
 

@@ -3,7 +3,7 @@
 Priority: P1 = before showing real users · P2 = during validation · P3 = after go decision.
 
 ## Product / engine
-- **B1 (P2) Optional LLM interpreter.** Prompt → `DesignIntent` JSON only (geometry stays deterministic and validated). Off by default; clearly labeled; requires an explicit decision to use a paid API. The fallback is the current parser.
+- **B1 (DONE, D13; needs a real-model eval) Optional LLM interpreter.** Prompt → `DesignIntent` JSON only (geometry stays deterministic and validated). Off by default; clearly labeled; requires an explicit decision to use a paid API. The fallback is the current parser.
 - **B2 (P1) Plates, tiles and a baseplate part.** Join side-by-side subjects into one assembly (today: "separate assemblies" warning); finer detail; flat roofs.
 - **B3 (P1) Physically build all 16 recipes** at default size and record failures. Turn the results into validator rules or recipe fixes. Only then may the UI show "tested build" for a specific design.
 - **B4 (P2) More recipes:** cat, bird, rocket, plane, lighthouse, windmill, train, flower, lowercase and more punctuation for signs (currently A–Z, 0–9, & + ♥), plus a generic "object" from basic shapes.

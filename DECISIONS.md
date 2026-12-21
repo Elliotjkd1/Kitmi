@@ -50,3 +50,8 @@ Each entry: decision · alternatives considered · why · consequence / revisit 
 
 ## D12. Business recommendation: GO as a 4-week, ≤$150 validation sprint, digital-first
 - See FINAL_REPORT.md §18 and the dashboard's Recommendation section.
+
+## D13. Optional AI interpreter behind a local proxy, plan-only
+- **Why:** the founder asked for a real AI connection they control. A model is better at free-form language; the deterministic engine is better at geometry, stability and price.
+- **How:** Vite middleware (`app/server/aiProxy.ts`) at `/api/ai/*`, off unless `.env.local` sets `KW_AI_PROVIDER`. Providers: `ollama` (open-source, local, free) or `anthropic` (official SDK, structured JSON output, server-side refusal fallback). The model returns an `AiPlan` (closed JSON schema); `planToOutcome` validates it against the recipe catalogue. Same-origin check and an hourly call cap protect a key from other websites and loops. Keys never reach the browser.
+- **Consequence:** works only under `npm run dev`/`preview` (a static build has no proxy and silently uses the parser). Real-model quality is untested here: no account or Ollama install was available during the build; the wiring was verified with a mock model.
