@@ -3,7 +3,7 @@ import type { Placement } from '../engine/types';
 import { COLOR_BY_ID } from '../engine/catalog';
 import { layerOffsets } from '../engine/heights';
 import { PART_BY_ID } from '../engine/catalog';
-import { H, geometryFor } from './brickGeometry';
+import { H, renderItems } from './brickGeometry';
 
 /** Plain box outline (no stud circles, which would swamp the colour at print size). */
 const boxEdges = new Map<string, THREE.EdgesGeometry>();
@@ -59,23 +59,25 @@ export async function renderStepImages(placements: Placement[], stepCount: numbe
   const out: string[] = [];
   for (let n = 1; n <= stepCount; n++) {
     const group = new THREE.Group();
-    const groups = new Map<string, Placement[]>();
+    const groups = new Map<string, { p: Placement; color: number; geometry: () => THREE.BufferGeometry }[]>();
     for (const p of placements) {
       if (p.step > n) continue;
-      const k = `${p.part}|${p.w}x${p.d}|${p.facing ?? ''}|${COLOR_BY_ID[p.color]?.trans ? 'T' : 'O'}`;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k)!.push(p);
+      for (const it of renderItems(p)) {
+        const k = `${it.key}|${COLOR_BY_ID[it.color]?.trans ? 'T' : 'O'}`;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k)!.push({ p, color: it.color, geometry: it.geometry });
+      }
     }
     const disposables: { dispose(): void }[] = [];
     for (const [k, list] of groups) {
       const trans = k.endsWith('|T');
       const mat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0, transparent: trans, opacity: trans ? 0.55 : 1 });
       disposables.push(mat);
-      const mesh = new THREE.InstancedMesh(geometryFor(list[0]), mat, list.length);
-      list.forEach((p, i) => {
+      const mesh = new THREE.InstancedMesh(list[0].geometry(), mat, list.length);
+      list.forEach(({ p, color }, i) => {
         m.makeTranslation(p.x + ox, yAt(p.y) * H, p.z + oz);
         mesh.setMatrixAt(i, m);
-        col.set(COLOR_BY_ID[p.color]?.hex ?? '#999999');
+        col.set(COLOR_BY_ID[color]?.hex ?? '#999999');
         if (p.step < n) col.lerp(white, 0.55);
         mesh.setColorAt(i, col);
       });

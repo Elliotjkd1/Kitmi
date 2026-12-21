@@ -1,6 +1,6 @@
 # PROGRESS: authoritative recovery checkpoint
 
-**Last updated:** 2026-12-21 (session 3)
+**Last updated:** 2026-12-21 (session 4)
 
 ## Current phase
 Session 3: the AI designer replaced the 16 templates and the rule-based parser (D14). Product renamed to Kitmi with a new logo (D15). The repo moved to `C:\Users\ellio\desktop\workspace\Kitmi` (remote github.com/Elliotjkd1/Kitmi; local commits only, nothing pushed unless the founder asks).
@@ -18,6 +18,13 @@ Session 3: the AI designer replaced the 16 templates and the rule-based parser (
 - Optional AI interpreter (D13): local proxy `app/server/aiProxy.ts`, Claude or open-source Ollama model, plan validated by `src/engine/aiPlan.ts`, UI label + toggle, fallback to the parser. Verified with a mock model only.
 - Plate layers (part of B2): 11 plate parts; display-base layers and the car chassis/roof are plates; plate layers only hold plates (tested); height shown in cm from real plate/brick heights; owned/hybrid fall back to bricks.
 - Smooth tiled tops (part of B2): 6 tile parts, `src/engine/tiles.ts`, opt-in via chat ("smooth tiled finish"), Customize toggle, or the AI plan.
+
+## Session 4 (2026-12-21): design first, real special parts (D16)
+- Designer prompt rewritten per the founder's design-first brief (`examples/willowbank/Kitmi-Prompt.md`): plan before ops, passes, Willowbank as benchmark, no size push; schema has `plan`, `part`, `color2`.
+- Real special parts (windows, lattice window, door, picket fence, flowers, round plates/tiles, minifigure), masonry bricks, two-colour mixes; viewer and step pictures draw them; parts list counts their extra elements; `DesignResult.pieces` is the real box count.
+- Critique and revision rule changed (weighted score; tie no longer wins). Overview shows the design plan and the detail parts.
+- Willowbank reference kit copied to `examples/willowbank/` (36 MB, with licences); the zip in the repo root is git-ignored.
+- `qa:browser` now passes `--bypass-lock` so it can run while the founder's own dev server is open.
 
 ## Current application state
 Runs locally with `start.bat` → http://127.0.0.1:5173/. `app/.env.local` sets `KW_AI_PROVIDER=codex` (ChatGPT sign-in via the Codex CLI; works).

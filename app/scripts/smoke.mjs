@@ -9,7 +9,7 @@ const BASE = 'http://127.0.0.1:5199/';
 const kids = [];
 const run = (cmd, args, env = {}) => { const c = spawn(cmd, args, { cwd: new URL('..', import.meta.url), env: { ...process.env, ...env }, shell: process.platform === 'win32', stdio: 'ignore' }); kids.push(c); return c; };
 run('node', ['scripts/mock-model.mjs']);
-run('npx', ['vite', '--port', '5199', '--strictPort', '--host', '127.0.0.1'], { KW_AI_PROVIDER: 'ollama', OLLAMA_URL: 'http://127.0.0.1:11999', OLLAMA_MODEL: 'mock-designer' });
+run('npx', ['vite', '--port', '5199', '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { KW_AI_PROVIDER: 'ollama', OLLAMA_URL: 'http://127.0.0.1:11999', OLLAMA_MODEL: 'mock-designer' });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }
 const status = await (await fetch(BASE + 'api/ai/status')).json();
 if (status.provider !== 'ollama') { console.log('Refusing to run: the test server is not wired to the mock designer', status); kids.forEach((k) => k.kill()); process.exit(1); }

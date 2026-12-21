@@ -1,0 +1,274 @@
+WILLOWBANK   /   3D COMPONENT CREDITS
+
+The digital parts in the 3D model come from the official LDraw.org library.
+The source for each component is https://library.ldraw.org/library/official/ followed by its path below.
+The component geometry has been expanded, triangulated, rescaled, positioned and colored for this model.
+A slight seam is used on standard parts for clarity. File headers and histories identify licenses and individual contributions.
+
+CC BY 4.0    https://creativecommons.org/licenses/by/4.0/
+CC BY 2.0    https://creativecommons.org/licenses/by/2.0/
+Dual entries use the contributors' respective terms as specified by LDraw.org.
+https://library.ldraw.org/library/official/CAreadme.txt
+
+p/1-16chrd.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/1-16edge.dat   |   Marc Klein [marckl]   |   CC BY 4.0
+p/1-4chrd.dat   |   Max Martin Richter [MMR1988]   |   CC BY 4.0
+p/1-4con10.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/1-4con4.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+p/1-4cylc.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/1-4cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/1-4cylo.dat   |   Max Martin Richter [MMR1988]   |   CC BY 4.0
+p/1-4cyls.dat   |   James Jessiman   |   CC BY 4.0
+p/1-4disc.dat   |   James Jessiman   |   CC BY 4.0
+p/1-4edge.dat   |   James Jessiman   |   CC BY 4.0
+p/1-4ndis.dat   |   James Jessiman   |   CC BY 4.0
+p/1-4ring1.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+p/1-4tang.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/1-8chrd.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+p/1-8cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/1-8cylo.dat   |   Tim Gould [timgould]   |   CC BY 4.0
+p/1-8edge.dat   |   James Jessiman   |   CC BY 4.0
+p/1-8ndis.dat   |   James Jessiman   |   CC BY 4.0
+p/1-8sphe.dat   |   James Jessiman   |   CC BY 4.0
+p/2-4chrd.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/2-4con10.dat   |   Michael Heidemann [mikeheide]   |   CC BY 4.0
+p/2-4con4.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/2-4cylc.dat   |   Alex Taylor [anathema]   |   CC BY 4.0
+p/2-4cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/2-4cylo.dat   |   Max Martin Richter [MMR1988]   |   CC BY 4.0
+p/2-4disc.dat   |   James Jessiman   |   CC BY 4.0
+p/2-4edge.dat   |   James Jessiman   |   CC BY 4.0
+p/2-4ndis.dat   |   James Jessiman   |   CC BY 4.0
+p/2-4ring2.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+p/3-16cyli.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/3-4cylc.dat   |   J.C. Tchang [tchang]   |   CC BY 4.0
+p/3-4cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/3-4cylo.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/3-4disc.dat   |   James Jessiman   |   CC BY 4.0
+p/3-4edge.dat   |   James Jessiman   |   CC BY 4.0
+p/3-4ndis.dat   |   James Jessiman   |   CC BY 4.0
+p/3-4ring1.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/3-4ring3.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/3-8cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/3-8edge.dat   |   James Jessiman   |   CC BY 4.0
+p/3-8ring12.dat   |   Niels Karsdorp [nielsk]   |   CC BY 4.0
+p/3-8ring2.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/4-4con9.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/4-4cylc.dat   |   Alex Taylor [anathema]   |   CC BY 4.0
+p/4-4cyli.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4cylo.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/4-4cyls.dat   |   Donald Sutter [technog]   |   CC BY 4.0
+p/4-4disc.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4edge.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ndis.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ring1.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ring2.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ring3.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ring4.dat   |   James Jessiman   |   CC BY 4.0
+p/4-4ring8.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/4-4ring9.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/4-8sphe.dat   |   James Jessiman   |   CC BY 4.0
+p/5-16cyli.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/5-8edge.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/7-16cyli.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/7-16edge.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+p/axl5ho10.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/axl5hol8.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/axl5hol9.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/axlehol2.dat   |   James Jessiman   |   CC BY 4.0
+p/axlehol3.dat   |   James Jessiman   |   CC BY 4.0
+p/axlehole.dat   |   James Jessiman   |   CC BY 4.0
+p/box2-11.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/box2-5.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/box3u2p.dat   |   Niels Karsdorp [nielsk]   |   CC BY 4.0
+p/box3u4a.dat   |   Niels Karsdorp [nielsk]   |   CC BY 4.0
+p/box3u5p.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/box3u8p.dat   |   James Jessiman   |   CC BY 4.0
+p/box4-4a.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+p/box4.dat   |   James Jessiman   |   CC BY 4.0
+p/box4o4a.dat   |   Donald Sutter [technog]   |   CC BY 4.0
+p/box4o8a.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/box4t.dat   |   Tore Eriksson [Tore_Eriksson]   |   CC BY 4.0
+p/box5.dat   |   James Jessiman   |   CC BY 4.0
+p/boxjcyl4.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/connect2.dat   |   James Jessiman   |   CC BY 4.0
+p/empty.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/hipstud.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/knob1.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/rect.dat   |   James Jessiman   |   CC BY 4.0
+p/rect1.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+p/rect2a.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+p/rect2p.dat   |   Donald Sutter [technog]   |   CC BY 4.0
+p/rect3.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+p/stud.dat   |   James Jessiman   |   CC BY 4.0
+p/stud10.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+p/stud2.dat   |   James Jessiman   |   CC BY 4.0
+p/stud2a.dat   |   James Jessiman   |   CC BY 4.0
+p/stud3.dat   |   James Jessiman   |   CC BY 4.0
+p/stud3a.dat   |   James Jessiman   |   CC BY 4.0
+p/stud4.dat   |   James Jessiman   |   CC BY 4.0
+p/stud4a.dat   |   James Jessiman   |   CC BY 4.0
+p/stud4o.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/stud4od.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+p/stug-1x2.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-1x3.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-1x4.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-1x6.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-1x8.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-2x2.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug-4x4.dat   |   Tore Eriksson [Tore_Eriksson]   |   CC BY 4.0
+p/stug-8x8.dat   |   Tore Eriksson [Tore_Eriksson]   |   CC BY 4.0
+p/stug10-2x2.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+p/stug3-1x2.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug3-1x3.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug3-1x5.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug3-1x7.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug4-1x6.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug4-1x7.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug4-3x3.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug4-6x6.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug4-7x7.dat   |   Steffen [Steffen]   |   CC BY 4.0
+p/stug8.dat   |   [PTadmin]   |   CC BY 4.0
+p/t02i1111.dat   |   Santeri Piippo [arezey]   |   CC BY 4.0
+p/t04o6250.dat   |   Paul Easter [pneaster]   |   CC BY 4.0
+p/tri3a4.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/11211.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/14716.dat   |   Owen Burgoyne [C3POwen]   |   CC BY 4.0
+parts/2412b.dat   |   Guy Vivan [guyvivan]   |   CC BY 2.0 + 4.0
+parts/2431.dat   |   Santeri Piippo [arezey]   |   CC BY 4.0
+parts/2456.dat   |   James Jessiman   |   CC BY 4.0
+parts/24866.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/3001.dat   |   James Jessiman   |   CC BY 4.0
+parts/3002.dat   |   James Jessiman   |   CC BY 4.0
+parts/3003.dat   |   James Jessiman   |   CC BY 4.0
+parts/3004.dat   |   James Jessiman   |   CC BY 4.0
+parts/3005.dat   |   James Jessiman   |   CC BY 4.0
+parts/3007.dat   |   James Jessiman   |   CC BY 4.0
+parts/3008.dat   |   James Jessiman   |   CC BY 4.0
+parts/3009.dat   |   James Jessiman   |   CC BY 4.0
+parts/3010.dat   |   James Jessiman   |   CC BY 4.0
+parts/3020.dat   |   James Jessiman   |   CC BY 4.0
+parts/3023.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+parts/3023b.dat   |   James Jessiman   |   CC BY 4.0
+parts/3024.dat   |   James Jessiman   |   CC BY 4.0
+parts/3028.dat   |   James Jessiman   |   CC BY 4.0
+parts/3029.dat   |   James Jessiman   |   CC BY 4.0
+parts/3032.dat   |   James Jessiman   |   CC BY 4.0
+parts/3035.dat   |   James Jessiman   |   CC BY 4.0
+parts/3039.dat   |   James Jessiman   |   CC BY 4.0
+parts/3040b.dat   |   James Jessiman   |   CC BY 4.0
+parts/3062b.dat   |   James Jessiman   |   CC BY 4.0
+parts/3068b.dat   |   Takeshi Takahashi [RainbowDolphin]   |   CC BY 4.0
+parts/3069b.dat   |   Santeri Piippo [arezey]   |   CC BY 4.0
+parts/33303.dat   |   Niels Bugge [SirBugge]   |   CC BY 2.0 + 4.0
+parts/3460.dat   |   James Jessiman   |   CC BY 4.0
+parts/3622.dat   |   James Jessiman   |   CC BY 4.0
+parts/3623.dat   |   James Jessiman   |   CC BY 4.0
+parts/3626cp01.dat   |   J.C. Tchang [tchang]   |   CC BY 4.0
+parts/3666.dat   |   James Jessiman   |   CC BY 4.0
+parts/3710.dat   |   James Jessiman   |   CC BY 4.0
+parts/3795.dat   |   James Jessiman   |   CC BY 4.0
+parts/3811.dat   |   James Jessiman   |   CC BY 4.0
+parts/3815.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/3815c01.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/3816.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/3817.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/3818.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+parts/3819.dat   |   Chris Dee [cwdee]   |   CC BY 4.0
+parts/3820.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+parts/3830.dat   |   James Jessiman   |   CC BY 4.0
+parts/3831.dat   |   James Jessiman   |   CC BY 4.0
+parts/3941.dat   |   James Jessiman   |   CC BY 4.0
+parts/4032.dat   |   [PTadmin]   |   CC BY 4.0
+parts/4032a.dat   |   James Jessiman   |   CC BY 4.0
+parts/41539.dat   |   Martin G Cormier   |   CC BY 2.0 + 4.0
+parts/4162.dat   |   James Jessiman   |   CC BY 4.0
+parts/4282.dat   |   James Jessiman   |   CC BY 4.0
+parts/60594.dat   |   J.C. Tchang [tchang]   |   CC BY 4.0
+parts/60596.dat   |   J.C. Tchang [tchang]   |   CC BY 4.0
+parts/60607.dat   |   Ulrich Röder [UR]   |   CC BY 4.0
+parts/60623.dat   |   Alex Taylor [anathema]   |   CC BY 4.0
+parts/6141.dat   |   James Jessiman   |   CC BY 4.0
+parts/6636.dat   |   James Jessiman   |   CC BY 4.0
+parts/76382p00.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/87087.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/90386.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/92438.dat   |   Rolf Osterthun [Rolf]   |   CC BY 4.0
+parts/93552p04.dat   |   Vincent Messenet [Cheenzo]   |   CC BY 4.0
+parts/93552p06.dat   |   Vincent Messenet [Cheenzo]   |   CC BY 4.0
+parts/970c00.dat   |   [PTadmin]   |   CC BY 4.0
+parts/973.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/973c01.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+parts/98138.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/98283.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/s/2431s01.dat   |   Santeri Piippo [arezey]   |   CC BY 4.0
+parts/s/24866s01.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/s/3001s01.dat   |   James Jessiman   |   CC BY 4.0
+parts/s/3002s01.dat   |   James Jessiman   |   CC BY 4.0
+parts/s/3003s01.dat   |   Steffen [Steffen]   |   CC BY 4.0
+parts/s/3003s02.dat   |   Owen Burgoyne [C3POwen]   |   CC BY 4.0
+parts/s/3004s01.dat   |   James Jessiman   |   CC BY 4.0
+parts/s/3005s01.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+parts/s/3007s01.dat   |   Michael Heidemann [mikeheide]   |   CC BY 4.0
+parts/s/3008s01.dat   |   Takeshi Takahashi [RainbowDolphin]   |   CC BY 4.0
+parts/s/3009s01.dat   |   James Jessiman   |   CC BY 4.0
+parts/s/3010s01.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+parts/s/3023bs01.dat   |   Massimo Maso [Sirio]   |   CC BY 4.0
+parts/s/3024s01.dat   |   Tore Eriksson [Tore_Eriksson]   |   CC BY 4.0
+parts/s/3039s01.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+parts/s/3040s01.dat   |   Orion Pobursky [OrionP]   |   CC BY 4.0
+parts/s/3062bs01.dat   |   Takeshi Takahashi [RainbowDolphin]   |   CC BY 4.0
+parts/s/3068bs01.dat   |   Willy Tschager [Holly-Wood]   |   CC BY 4.0
+parts/s/3069bs01.dat   |   Santeri Piippo [arezey]   |   CC BY 4.0
+parts/s/33303s01.dat   |   Niels Bugge [SirBugge]   |   CC BY 2.0 + 4.0
+parts/s/3460s01.dat   |   Massimo Maso [Sirio]   |   CC BY 4.0
+parts/s/3622s01.dat   |   Takeshi Takahashi [RainbowDolphin]   |   CC BY 4.0
+parts/s/3623s01.dat   |   Massimo Maso [Sirio]   |   CC BY 4.0
+parts/s/3626ap01s01.dat   |   Max Martin Richter [MMR1988]   |   CC BY 4.0
+parts/s/3626cs01.dat   |   J.C. Tchang [tchang]   |   CC BY 4.0
+parts/s/3626cs02.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3666s01.dat   |   Massimo Maso [Sirio]   |   CC BY 4.0
+parts/s/3710s01.dat   |   Massimo Maso [Sirio]   |   CC BY 4.0
+parts/s/3811s01.dat   |   Mark Kennedy [mkennedy]   |   CC BY 4.0
+parts/s/3815s01.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/s/3816s01.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/s/3816s02.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3817s01.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/s/3818s01.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3818s02.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3818s03.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3818s04.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/3941s01.dat   |   Gerald Lasser [GeraldLasser]   |   CC BY 4.0
+parts/s/4032s01.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/4162s01.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/s/6636s01.dat   |   Takeshi Takahashi [RainbowDolphin]   |   CC BY 4.0
+parts/s/93552s01.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/s/93552s02.dat   |   Philippe Hurbain [Philo]   |   CC BY 4.0
+parts/s/93552s03.dat   |   Vincent Messenet [Cheenzo]   |   CC BY 4.0
+parts/s/973s01.dat   |   Steve Bliss [sbliss]   |   CC BY 4.0
+parts/s/98138s01.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+parts/s/98138s02.dat   |   Magnus Forsberg [MagFors]   |   CC BY 4.0
+
+OFFLINE VIEWER   /   THREE.JS
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

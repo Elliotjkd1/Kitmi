@@ -64,3 +64,20 @@ Each entry: decision · alternatives considered · why · consequence / revisit 
 ## D15. Renamed to Kitmi, with a new logo (2026-12-21)
 - **Decision:** product name Kitmi (was the placeholder "Kitwright"); repository github.com/Elliotjkd1/Kitmi. New original mark: an isometric 2×2 brick with a spark (`app/public/logo.svg`), orange rather than LEGO red, no lettering inside the mark.
 - **Open:** "Kitmi" has not been trademark-searched (BACKLOG B20).
+
+## D16. Design first, with real special parts (2026-12-21)
+- **Decision:** the designer prompt now puts design quality before size. The model fills a `plan` (defining features, scale, silhouette, palette, focal point, passes) before writing ops. It builds in passes: structure → depth → materials → functional details → finishing. The hand-authored Willowbank cottage (`examples/willowbank/`) is the quality benchmark, labelled as a reference, never as Kitmi output.
+- **Real parts:** a new `part` op places genuine special parts whole:
+  - window 60592 and window 60594 with lattice 60607;
+  - door frame 60596 with door 60623;
+  - picket fence 33303;
+  - flower 24866, round plate 6141, round tile 98138 and round brick 3062b;
+  - minifigure 973c01 with 3626c and 970c00.
+
+  Extra elements (glass, door, lattice, head, legs) are counted in the parts list and price. `color2` mixes a second colour into whole bricks after decomposition, so the structure is unchanged. `style: "masonry"` swaps visible 1×2 and 2×2 bricks for masonry-profile 98283.
+- **Checks:**
+  - The validator honours multi-layer parts: occupancy, and studs on top at y + height.
+  - Parts only come in colours where they exist in the availability table.
+  - The count critique fires only when the customer gave a number and the result is more than 40% off. There is no "make it bigger" push.
+  - A revision replaces the first result only when its weighted problem score is lower, or equal while adding detail parts. A tie in issue count no longer wins.
+- **Prices** for the new parts use the example's dated US Pick a Brick snapshot (2026-12-21) where known, otherwise estimates.

@@ -6,6 +6,12 @@ import { stockKey } from './decompose';
 
 const cellKey = (x: number, y: number, z: number) => `${x},${y},${z}`;
 
+/** Brick layers a part occupies (special parts can be several bricks tall; plate-height ones use one layer). */
+export function layersOf(p: Placement): number {
+  const def = PART_BY_ID[p.part];
+  return def?.kind === 'detail' ? Math.max(1, Math.ceil((def.hp ?? 3) / 3)) : 1;
+}
+
 export function footprint(p: Placement): [number, number][] {
   const out: [number, number][] = [];
   for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) out.push([p.x + i, p.z + j]);
@@ -15,7 +21,9 @@ export function footprint(p: Placement): [number, number][] {
 /** Cells on top of a brick that carry studs (a slope's sloped half has none). */
 export function studCells(p: Placement): [number, number][] {
   const fp = footprint(p);
-  if (PART_BY_ID[p.part]?.kind === 'tile') return []; // tiles are smooth on top
+  const def = PART_BY_ID[p.part];
+  if (def?.kind === 'tile') return []; // tiles are smooth on top
+  if (def?.kind === 'detail') return def.topStuds && (def.hp ?? 0) % 3 === 0 ? fp : []; // plate-height details: nothing stacks on them
   if (PART_BY_ID[p.part]?.kind !== 'slope' || !p.facing) return fp;
   const [fx, fz] = FACING_VEC[p.facing];
   const set = new Set(fp.map(([x, z]) => `${x},${z}`));
@@ -32,7 +40,7 @@ export function connectionGraph(placements: Placement[]): Graph {
   const adj = new Map<string, Map<string, number>>(placements.map((p) => [p.uid, new Map()]));
   for (const p of placements) {
     for (const [x, z] of studCells(p)) {
-      const above = bottomAt.get(cellKey(x, p.y + 1, z));
+      const above = bottomAt.get(cellKey(x, p.y + layersOf(p), z));
       if (above && above !== p.uid) {
         adj.get(p.uid)!.set(above, (adj.get(p.uid)!.get(above) ?? 0) + 1);
         adj.get(above)!.set(p.uid, (adj.get(above)!.get(p.uid) ?? 0) + 1);
@@ -75,13 +83,13 @@ export function validate(placements: Placement[], ownedStock: Stock | null): Val
     const def = PART_BY_ID[p.part];
     if (!def) { issues.push({ level: 'error', code: 'unknown-part', message: `Unknown part ${p.part}`, uids: [p.uid] }); geometryOk = false; continue; }
     if (![p.x, p.y, p.z].every(Number.isInteger) || p.y < 0) { issues.push({ level: 'error', code: 'invalid-coordinates', message: `Invalid coordinates on ${p.uid}`, uids: [p.uid] }); geometryOk = false; }
-    const okDims = (p.w === def.w && p.d === def.d) || (p.w === def.d && p.d === def.w);
+    const okDims = ((p.w === def.w && p.d === def.d) || (p.w === def.d && p.d === def.w)) && def.look !== 'extra';
     if (!okDims) { issues.push({ level: 'error', code: 'invalid-dimensions', message: `${p.uid} footprint ${p.w}x${p.d} does not match ${def.name}`, uids: [p.uid] }); geometryOk = false; }
   }
   // overlaps
   const occ = new Map<string, string>();
-  for (const p of placements) for (const [x, z] of footprint(p)) {
-    const k = cellKey(x, p.y, z);
+  for (const p of placements) for (let ly = 0; ly < layersOf(p); ly++) for (const [x, z] of footprint(p)) {
+    const k = cellKey(x, p.y + ly, z);
     if (occ.has(k)) { issues.push({ level: 'error', code: 'overlap', message: `${p.uid} overlaps ${occ.get(k)} at ${k}`, uids: [p.uid, occ.get(k)!] }); geometryOk = false; }
     else occ.set(k, p.uid);
   }

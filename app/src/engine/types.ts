@@ -9,11 +9,16 @@ export type Facing = 'N' | 'S' | 'E' | 'W'; // N = -z, S = +z, E = +x, W = -x
 export interface PartDef {
   id: PartId;
   name: string;
-  kind: 'brick' | 'slope' | 'round' | 'tile' | 'plate';
-  w: number; // studs along x (default orientation)
+  kind: 'brick' | 'slope' | 'round' | 'tile' | 'plate' | 'detail';
+  w: number; // studs along x (default orientation; details face +z / south)
   d: number; // studs along z
-  h: number; // layers (always 1 in this prototype)
+  h: number; // layers (1 for every non-detail part)
   basePrice: number; // USD, configurable sample estimate (genuine, marketplace average)
+  hp?: number; // detail parts: height in plates (a brick is 3 plates)
+  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'extra';
+  topStuds?: boolean; // detail parts: carries studs that other parts can connect to
+  extras?: { part: PartId; color: 'glass' | 'second' | 'skin'; qty: number }[]; // separate elements that complete it (glass, door, head...)
+  bl?: string; // BrickLink item number when it differs from the id
 }
 
 export interface ColorDef {
@@ -25,13 +30,16 @@ export interface ColorDef {
 }
 
 /** Voxel cell kinds produced by geometry primitives. */
-export type CellKind = 'solid' | 'slope';
+export type CellKind = 'solid' | 'slope' | 'detail' | 'reserved'; // detail = anchor cell of a special part; reserved = its other cells
 
 export interface Cell {
   color: ColorId;
   kind: CellKind;
   facing?: Facing; // for slope cells: direction the slope descends towards
   feature: string; // feature tag (e.g. "tower-1", "roof", "hull") used for diagnostics
+  detail?: number; // index of the special part occupying this cell (detail/reserved cells)
+  texture?: 'masonry'; // build visible 1x2 bricks here as masonry-profile bricks
+  mix?: ColorId; // second colour: about a third of the whole bricks built here take it (shingles, weathered stone)
 }
 
 /** One placed brick: the single source of truth for every customer output. */
@@ -46,6 +54,7 @@ export interface Placement {
   d: number; // footprint after rotation (studs along z)
   rot: 0 | 90 | 180 | 270;
   facing?: Facing;
+  color2?: ColorId; // detail parts: second colour (door, lattice, minifigure legs)
   feature: string;
   step: number; // assembly step (1-based)
   source: 'owned' | 'purchase';
@@ -59,18 +68,24 @@ export interface Placement {
  * 1 stud = 8 mm). Every field is always present (strict-schema friendly); fields an op does not use are 0 / "".
  */
 export interface BuildOp {
-  op: 'box' | 'wall' | 'cylinder' | 'roof' | 'dome' | 'cut' | 'paint' | 'base';
+  op: 'box' | 'wall' | 'cylinder' | 'roof' | 'dome' | 'cut' | 'paint' | 'part' | 'base';
   x: number; y: number; z: number; // min corner (box/roof/cut/paint), centre (cylinder/dome), start point (wall)
   w: number; h: number; d: number; // size in studs (w along x, d along z) and layers (h)
   x2: number; z2: number;          // wall end point
   r: number;                       // radius in studs (cylinder, dome)
   color: string;                   // colour name from the catalogue
+  color2: string;                  // optional second colour: mixed in (shingles, stone) or a part's second colour
+  part: string;                    // op "part": which real special part (see DETAIL_PARTS)
   style: string;                   // roof: gable_x | gable_z | hip | pyramid | flat ; others: ""
   hollow: boolean;                 // box/cylinder: 1-stud shell
   label: string;                   // what this part is ("north wall", "chimney"): used in instructions and feedback
 }
 
-export interface BuildScript { title: string; summary: string; ops: BuildOp[] }
+export interface BuildScript {
+  title: string; summary: string; ops: BuildOp[];
+  /** The designer's plan, kept so edits preserve the design decisions. */
+  plan?: { definingFeatures: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
+}
 
 export type InventoryMode = 'market' | 'owned' | 'hybrid';
 

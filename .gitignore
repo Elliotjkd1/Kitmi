@@ -2,3 +2,7 @@
 dist/
 *.log
 .vite/
+
+# reference kit as delivered (its contents live in examples/willowbank/)
+Kitmi-Willowbank-Example.zip
+app/live/

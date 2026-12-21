@@ -1,0 +1,1085 @@
+Step,Title,Tray label,Piece no.,LEGO element ID,Part,Color,Left column,Front row,Base in plates,Width,Depth,Height in plates,Connection,Mount on piece no.,Wall group,LDraw part,LDraw color,X,Y,Z,a,b,c,d,e,f,g,h,i
+1,A bend in the path,A,1,6097276,Baseplate 32 × 32,Bright green,1,1,0,32,32,0,normal,,Fixed,3811,10,0.0,0.0,0.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,B,2,4211413,Tile 2 × 2,Light bluish gray,18,1,0,2,2,1,normal,,Fixed,3068b,71,40.0,-8.0,-300.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,C,3,4507045,Tile 2 × 2,Dark tan,20,1,0,2,2,1,normal,,Fixed,3068b,28,80.0,-8.0,-300.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,B,4,4211413,Tile 2 × 2,Light bluish gray,18,3,0,2,2,1,normal,,Fixed,3068b,71,40.0,-8.0,-260.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,D,5,4211055,Tile 2 × 2,Dark bluish gray,20,3,0,2,2,1,normal,,Fixed,3068b,72,80.0,-8.0,-260.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,B,6,4211413,Tile 2 × 2,Light bluish gray,17,5,0,2,2,1,normal,,Fixed,3068b,71,20.0,-8.0,-220.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,C,7,4507045,Tile 2 × 2,Dark tan,19,5,0,2,2,1,normal,,Fixed,3068b,28,60.0,-8.0,-220.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,B,8,4211413,Tile 2 × 2,Light bluish gray,17,7,0,2,2,1,normal,,Fixed,3068b,71,20.0,-8.0,-180.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,D,9,4211055,Tile 2 × 2,Dark bluish gray,19,7,0,2,2,1,normal,,Fixed,3068b,72,60.0,-8.0,-180.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,B,10,4211413,Tile 2 × 2,Light bluish gray,17,9,0,2,2,1,normal,,Fixed,3068b,71,20.0,-8.0,-140.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,C,11,4507045,Tile 2 × 2,Dark tan,19,9,0,2,2,1,normal,,Fixed,3068b,28,60.0,-8.0,-140.0,1,0,0,0,1,0,0,0,1
+1,A bend in the path,E,12,4211356,Tile 1 × 4,Light bluish gray,17,11,0,4,1,1,normal,,Fixed,2431,71,40.0,-8.0,-110.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,A,13,306823,Tile 2 × 2,Blue,23,4,0,2,2,1,normal,,Fixed,3068b,1,140.0,-8.0,-240.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,B,14,6060857,Tile 2 × 2,Medium azure,25,4,0,2,2,1,normal,,Fixed,3068b,322,180.0,-8.0,-240.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,A,15,306823,Tile 2 × 2,Blue,27,4,0,2,2,1,normal,,Fixed,3068b,1,220.0,-8.0,-240.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,B,16,6060857,Tile 2 × 2,Medium azure,24,6,0,2,2,1,normal,,Fixed,3068b,322,160.0,-8.0,-200.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,A,17,306823,Tile 2 × 2,Blue,26,6,0,2,2,1,normal,,Fixed,3068b,1,200.0,-8.0,-200.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,C,18,6284071,Round tile 1 × 1,Light bluish gray,22,5,0,1,1,1,normal,,Fixed,98138,71,110.0,-8.0,-230.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,D,19,6284596,Round tile 1 × 1,Dark bluish gray,23,6,0,1,1,1,normal,,Fixed,98138,72,130.0,-8.0,-210.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,C,20,6284071,Round tile 1 × 1,Light bluish gray,23,7,0,1,1,1,normal,,Fixed,98138,71,130.0,-8.0,-190.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,D,21,6284596,Round tile 1 × 1,Dark bluish gray,26,3,0,1,1,1,normal,,Fixed,98138,72,190.0,-8.0,-270.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,C,22,6284071,Round tile 1 × 1,Light bluish gray,28,6,0,1,1,1,normal,,Fixed,98138,71,230.0,-8.0,-210.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,D,23,6284596,Round tile 1 × 1,Dark bluish gray,29,5,0,1,1,1,normal,,Fixed,98138,72,250.0,-8.0,-230.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,C,24,6284071,Round tile 1 × 1,Light bluish gray,25,8,0,1,1,1,normal,,Fixed,98138,71,170.0,-8.0,-170.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,E,25,4569058,Round plate 1 × 1,Green,28,7,0,1,1,1,normal,,Fixed,6141,2,230.0,-8.0,-190.0,1,0,0,0,1,0,0,0,1
+2,The lily pool,F,26,6206149,Flower 1 × 1,White,28,7,1,1,1,1,normal,,Fixed,24866,15,230.0,-16.0,-190.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,27,4141607,Pickets 1 × 4 × 2,White,1,1,0,4,1,6,normal,,Fixed,33303,15,-280.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,28,4141607,Pickets 1 × 4 × 2,White,5,1,0,4,1,6,normal,,Fixed,33303,15,-200.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,29,4141607,Pickets 1 × 4 × 2,White,9,1,0,4,1,6,normal,,Fixed,33303,15,-120.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,30,4141607,Pickets 1 × 4 × 2,White,13,1,0,4,1,6,normal,,Fixed,33303,15,-40.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,31,4141607,Pickets 1 × 4 × 2,White,22,1,0,4,1,6,normal,,Fixed,33303,15,140.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,32,4141607,Pickets 1 × 4 × 2,White,26,1,0,4,1,6,normal,,Fixed,33303,15,220.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+3,White garden rails,A,33,4141607,Pickets 1 × 4 × 2,White,1,2,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,-260.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,34,4141607,Pickets 1 × 4 × 2,White,1,6,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,-180.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,35,4141607,Pickets 1 × 4 × 2,White,1,10,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,-100.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,36,4141607,Pickets 1 × 4 × 2,White,1,14,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,-20.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,37,4141607,Pickets 1 × 4 × 2,White,1,18,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,60.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,38,4141607,Pickets 1 × 4 × 2,White,1,22,0,1,4,6,normal,,Fixed,33303,15,-310.0,-48.0,140.0,0,0,1,0,1,0,-1,0,0
+3,White garden rails,A,39,4141607,Pickets 1 × 4 × 2,White,30,2,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,-260.0,0,0,-1,0,1,0,1,0,0
+3,White garden rails,A,40,4141607,Pickets 1 × 4 × 2,White,30,6,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,-180.0,0,0,-1,0,1,0,1,0,0
+3,White garden rails,A,41,4141607,Pickets 1 × 4 × 2,White,30,10,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,-100.0,0,0,-1,0,1,0,1,0,0
+3,White garden rails,A,42,4141607,Pickets 1 × 4 × 2,White,30,14,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,-20.0,0,0,-1,0,1,0,1,0,0
+3,White garden rails,A,43,4141607,Pickets 1 × 4 × 2,White,30,18,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,60.0,0,0,-1,0,1,0,1,0,0
+3,White garden rails,A,44,4141607,Pickets 1 × 4 × 2,White,30,22,0,1,4,6,normal,,Fixed,33303,15,270.0,-48.0,140.0,0,0,-1,0,1,0,1,0,0
+4,Pickets and gateposts,A,45,300501,Brick 1 × 1,White,30,1,0,1,1,3,normal,,Fixed,3005,15,270.0,-24.0,-310.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,46,300501,Brick 1 × 1,White,30,1,3,1,1,3,normal,,Fixed,3005,15,270.0,-48.0,-310.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,B,47,614101,Round plate 1 × 1,White,30,1,6,1,1,1,normal,,Fixed,6141,15,270.0,-56.0,-310.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,48,300501,Brick 1 × 1,White,1,26,0,1,1,3,normal,,Fixed,3005,15,-310.0,-24.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,49,300501,Brick 1 × 1,White,1,26,3,1,1,3,normal,,Fixed,3005,15,-310.0,-48.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,B,50,614101,Round plate 1 × 1,White,1,26,6,1,1,1,normal,,Fixed,6141,15,-310.0,-56.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,51,300501,Brick 1 × 1,White,30,26,0,1,1,3,normal,,Fixed,3005,15,270.0,-24.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,52,300501,Brick 1 × 1,White,30,26,3,1,1,3,normal,,Fixed,3005,15,270.0,-48.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,B,53,614101,Round plate 1 × 1,White,30,26,6,1,1,1,normal,,Fixed,6141,15,270.0,-56.0,190.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,54,300501,Brick 1 × 1,White,16,2,0,1,1,3,normal,,Fixed,3005,15,-10.0,-24.0,-290.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,55,300501,Brick 1 × 1,White,16,2,3,1,1,3,normal,,Fixed,3005,15,-10.0,-48.0,-290.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,B,56,614101,Round plate 1 × 1,White,16,2,6,1,1,1,normal,,Fixed,6141,15,-10.0,-56.0,-290.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,57,300501,Brick 1 × 1,White,22,2,0,1,1,3,normal,,Fixed,3005,15,110.0,-24.0,-290.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,A,58,300501,Brick 1 × 1,White,22,2,3,1,1,3,normal,,Fixed,3005,15,110.0,-48.0,-290.0,1,0,0,0,1,0,0,0,1
+4,Pickets and gateposts,B,59,614101,Round plate 1 × 1,White,22,2,6,1,1,1,normal,,Fixed,6141,15,110.0,-56.0,-290.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,A,60,4211149,Brick 1 × 2,Reddish brown,14,4,0,2,1,3,normal,,Fixed,3004,70,-40.0,-24.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,A,61,4211149,Brick 1 × 2,Reddish brown,14,4,3,2,1,3,normal,,Fixed,3004,70,-40.0,-48.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,B,62,4211190,Plate 1 × 4,Reddish brown,13,4,6,4,1,1,normal,,Fixed,3710,70,-40.0,-56.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,C,63,4579260,Side stud 1 × 1,Tan,13,4,7,1,1,3,normal,,Fixed,87087,19,-70.0,-80.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,D,64,6284575,Round tile 1 × 1,Blue,13,4,7,,,,face,63,Fixed,98138,1,-70.0,-70.0,-268.0,1,0,0,0,0,-1,0,1,0
+5,The painter’s sign,C,65,4579260,Side stud 1 × 1,Tan,14,4,7,1,1,3,normal,,Fixed,87087,19,-50.0,-80.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,E,66,6284577,Round tile 1 × 1,Yellow,14,4,7,,,,face,65,Fixed,98138,14,-50.0,-70.0,-268.0,1,0,0,0,0,-1,0,1,0
+5,The painter’s sign,C,67,4579260,Side stud 1 × 1,Tan,15,4,7,1,1,3,normal,,Fixed,87087,19,-30.0,-80.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,F,68,6284574,Round tile 1 × 1,Red,15,4,7,,,,face,67,Fixed,98138,4,-30.0,-70.0,-268.0,1,0,0,0,0,-1,0,1,0
+5,The painter’s sign,C,69,4579260,Side stud 1 × 1,Tan,16,4,7,1,1,3,normal,,Fixed,87087,19,-10.0,-80.0,-250.0,1,0,0,0,1,0,0,0,1
+5,The painter’s sign,G,70,6206149,Flower 1 × 1,White,16,4,7,,,,face,69,Fixed,24866,15,-10.0,-70.0,-268.0,1,0,0,0,0,-1,0,1,0
+5,The painter’s sign,H,71,4211194,Tile 1 × 4,Reddish brown,13,4,10,4,1,1,normal,,Fixed,2431,70,-40.0,-88.0,-250.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,72,4569058,Round plate 1 × 1,Green,3,3,0,1,1,1,normal,,Fixed,6141,2,-270.0,-8.0,-270.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,B,73,6299813,Flower 1 × 1,Yellow,3,3,1,1,1,1,normal,,Fixed,24866,14,-270.0,-16.0,-270.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,74,4569058,Round plate 1 × 1,Green,4,5,0,1,1,1,normal,,Fixed,6141,2,-250.0,-8.0,-230.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,C,75,6206148,Flower 1 × 1,Red,4,5,1,1,1,1,normal,,Fixed,24866,4,-250.0,-16.0,-230.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,76,4569058,Round plate 1 × 1,Green,6,4,0,1,1,1,normal,,Fixed,6141,2,-210.0,-8.0,-250.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,B,77,6299813,Flower 1 × 1,Yellow,6,4,1,1,1,1,normal,,Fixed,24866,14,-210.0,-16.0,-250.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,78,4569058,Round plate 1 × 1,Green,10,5,0,1,1,1,normal,,Fixed,6141,2,-130.0,-8.0,-230.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,C,79,6206148,Flower 1 × 1,Red,10,5,1,1,1,1,normal,,Fixed,24866,4,-130.0,-16.0,-230.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,80,4569058,Round plate 1 × 1,Green,12,4,0,1,1,1,normal,,Fixed,6141,2,-90.0,-8.0,-250.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,B,81,6299813,Flower 1 × 1,Yellow,12,4,1,1,1,1,normal,,Fixed,24866,14,-90.0,-16.0,-250.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,82,4569058,Round plate 1 × 1,Green,16,7,0,1,1,1,normal,,Fixed,6141,2,-10.0,-8.0,-190.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,C,83,6206148,Flower 1 × 1,Red,16,7,1,1,1,1,normal,,Fixed,24866,4,-10.0,-16.0,-190.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,84,4569058,Round plate 1 × 1,Green,22,9,0,1,1,1,normal,,Fixed,6141,2,110.0,-8.0,-150.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,B,85,6299813,Flower 1 × 1,Yellow,22,9,1,1,1,1,normal,,Fixed,24866,14,110.0,-16.0,-150.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,A,86,4569058,Round plate 1 × 1,Green,28,9,0,1,1,1,normal,,Fixed,6141,2,230.0,-8.0,-150.0,1,0,0,0,1,0,0,0,1
+6,Meadow flowers,C,87,6206148,Flower 1 × 1,Red,28,9,1,1,1,1,normal,,Fixed,24866,4,230.0,-16.0,-150.0,1,0,0,0,1,0,0,0,1
+7,Oak floorboards,A,88,6185313,Plate 6 × 12,Tan,4,12,0,12,6,1,normal,,Fixed,3028,19,-140.0,-8.0,-40.0,1,0,0,0,1,0,0,0,1
+7,Oak floorboards,A,89,6185313,Plate 6 × 12,Tan,4,18,0,12,6,1,normal,,Fixed,3028,19,-140.0,-8.0,80.0,1,0,0,0,1,0,0,0,1
+7,Oak floorboards,A,90,6185313,Plate 6 × 12,Tan,16,12,0,12,6,1,normal,,Fixed,3028,19,100.0,-8.0,-40.0,1,0,0,0,1,0,0,0,1
+7,Oak floorboards,A,91,6185313,Plate 6 × 12,Tan,16,18,0,12,6,1,normal,,Fixed,3028,19,100.0,-8.0,80.0,1,0,0,0,1,0,0,0,1
+7,Oak floorboards,B,92,6114515,Plate 4 × 12,Dark tan,4,8,0,12,4,1,normal,,Fixed,3029,28,-140.0,-8.0,-140.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,A,93,4114324,Plate 1 × 8,Tan,4,24,0,8,1,1,normal,,Fixed,3460,19,-180.0,-8.0,150.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,A,94,4114324,Plate 1 × 8,Tan,12,24,0,8,1,1,normal,,Fixed,3460,19,-20.0,-8.0,150.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,A,95,4114324,Plate 1 × 8,Tan,20,24,0,8,1,1,normal,,Fixed,3460,19,140.0,-8.0,150.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,B,96,4124067,Plate 1 × 6,Tan,4,25,0,6,1,1,normal,,Fixed,3666,19,-200.0,-8.0,170.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,C,97,6395744,Tile 1 × 8,Dark tan,10,25,0,8,1,1,normal,,Fixed,4162,28,-60.0,-8.0,170.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,D,98,4507047,Tile 1 × 6,Dark tan,18,25,0,6,1,1,normal,,Fixed,6636,28,80.0,-8.0,170.0,1,0,0,0,1,0,0,0,1
+8,The sliding surface,E,99,4113233,Plate 1 × 4,Tan,24,25,0,4,1,1,normal,,Fixed,3710,19,180.0,-8.0,170.0,1,0,0,0,1,0,0,0,1
+9,Two easels,A,100,4211149,Brick 1 × 2,Reddish brown,10,16,1,1,2,3,normal,,Fixed,3004,70,-130.0,-32.0,0.0,0,0,-1,0,1,0,1,0,0
+9,Two easels,A,101,4211149,Brick 1 × 2,Reddish brown,15,16,1,1,2,3,normal,,Fixed,3004,70,-30.0,-32.0,0.0,0,0,-1,0,1,0,1,0,0
+9,Two easels,B,102,4221590,Plate 1 × 6,Reddish brown,10,17,4,6,1,1,normal,,Fixed,3666,70,-80.0,-40.0,10.0,1,0,0,0,1,0,0,0,1
+9,Two easels,A,103,4211149,Brick 1 × 2,Reddish brown,19,17,1,1,2,3,normal,,Fixed,3004,70,50.0,-32.0,20.0,0,0,-1,0,1,0,1,0,0
+9,Two easels,A,104,4211149,Brick 1 × 2,Reddish brown,22,17,1,1,2,3,normal,,Fixed,3004,70,110.0,-32.0,20.0,0,0,-1,0,1,0,1,0,0
+9,Two easels,C,105,4211190,Plate 1 × 4,Reddish brown,19,18,4,4,1,1,normal,,Fixed,3710,70,80.0,-40.0,30.0,1,0,0,0,1,0,0,0,1
+10,River study,A,106,4245566,Plate 1 × 6,Dark green,10,17,5,6,1,1,normal,,Fixed,3666,288,-80.0,-48.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,B,107,302328,Plate 1 × 2,Green,10,17,6,2,1,1,normal,,Fixed,3023,2,-120.0,-56.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,C,108,362323,Plate 1 × 3,Blue,12,17,6,3,1,1,normal,,Fixed,3623,1,-70.0,-56.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,D,109,6055169,Plate 1 × 1,Dark green,15,17,6,1,1,1,normal,,Fixed,3024,288,-30.0,-56.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,E,110,302428,Plate 1 × 1,Green,10,17,7,1,1,1,normal,,Fixed,3024,2,-130.0,-64.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,F,111,6119107,Plate 1 × 3,Medium azure,11,17,7,3,1,1,normal,,Fixed,3623,322,-90.0,-64.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,B,112,302328,Plate 1 × 2,Green,14,17,7,2,1,1,normal,,Fixed,3023,2,-40.0,-64.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,B,113,302328,Plate 1 × 2,Green,10,17,8,2,1,1,normal,,Fixed,3023,2,-120.0,-72.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,G,114,6097419,Plate 1 × 2,Medium azure,12,17,8,2,1,1,normal,,Fixed,3023,322,-80.0,-72.0,10.0,1,0,0,0,1,0,0,0,1
+10,River study,H,115,6013102,Plate 1 × 2,Dark green,14,17,8,2,1,1,normal,,Fixed,3023,288,-40.0,-72.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,A,116,6013975,Plate 1 × 3,Dark green,10,17,9,3,1,1,normal,,Fixed,3623,288,-110.0,-80.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,B,117,4107758,Plate 1 × 3,Green,13,17,9,3,1,1,normal,,Fixed,3623,2,-50.0,-80.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,C,118,4177932,Plate 1 × 2,Orange,10,17,10,2,1,1,normal,,Fixed,3023,25,-120.0,-88.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,D,119,302324,Plate 1 × 2,Yellow,12,17,10,2,1,1,normal,,Fixed,3023,14,-80.0,-88.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,C,120,4177932,Plate 1 × 2,Orange,14,17,10,2,1,1,normal,,Fixed,3023,25,-40.0,-88.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,C,121,4177932,Plate 1 × 2,Orange,10,17,11,2,1,1,normal,,Fixed,3023,25,-120.0,-96.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,D,122,302324,Plate 1 × 2,Yellow,12,17,11,2,1,1,normal,,Fixed,3023,14,-80.0,-96.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,C,123,4177932,Plate 1 × 2,Orange,14,17,11,2,1,1,normal,,Fixed,3023,25,-40.0,-96.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,E,124,366601,Plate 1 × 6,White,10,17,12,6,1,1,normal,,Fixed,3666,15,-80.0,-104.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,F,125,4625036,Plate 1 × 6,Medium azure,10,17,13,6,1,1,normal,,Fixed,3666,322,-80.0,-112.0,10.0,1,0,0,0,1,0,0,0,1
+11,The setting sun,G,126,4221590,Plate 1 × 6,Reddish brown,10,17,14,6,1,1,normal,,Fixed,3666,70,-80.0,-120.0,10.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,A,127,371001,Plate 1 × 4,White,19,18,5,4,1,1,normal,,Fixed,3710,15,80.0,-48.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,B,128,302423,Plate 1 × 1,Blue,19,18,6,1,1,1,normal,,Fixed,3024,1,50.0,-56.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,C,129,362321,Plate 1 × 3,Red,20,18,6,3,1,1,normal,,Fixed,3623,4,90.0,-56.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,B,130,302423,Plate 1 × 1,Blue,19,18,7,1,1,1,normal,,Fixed,3024,1,50.0,-64.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,C,131,362321,Plate 1 × 3,Red,20,18,7,3,1,1,normal,,Fixed,3623,4,90.0,-64.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,A,132,371001,Plate 1 × 4,White,19,18,8,4,1,1,normal,,Fixed,3710,15,80.0,-72.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,D,133,302324,Plate 1 × 2,Yellow,19,18,9,2,1,1,normal,,Fixed,3023,14,60.0,-80.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,E,134,302323,Plate 1 × 2,Blue,21,18,9,2,1,1,normal,,Fixed,3023,1,100.0,-80.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,D,135,302324,Plate 1 × 2,Yellow,19,18,10,2,1,1,normal,,Fixed,3023,14,60.0,-88.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,E,136,302323,Plate 1 × 2,Blue,21,18,10,2,1,1,normal,,Fixed,3023,1,100.0,-88.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,A,137,371001,Plate 1 × 4,White,19,18,11,4,1,1,normal,,Fixed,3710,15,80.0,-96.0,30.0,1,0,0,0,1,0,0,0,1
+12,A second canvas,F,138,4211190,Plate 1 × 4,Reddish brown,19,18,12,4,1,1,normal,,Fixed,3710,70,80.0,-104.0,30.0,1,0,0,0,1,0,0,0,1
+13,Mixing bench,A,139,4211149,Brick 1 × 2,Reddish brown,17,20,1,1,2,3,normal,,Fixed,3004,70,10.0,-32.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,A,140,4211149,Brick 1 × 2,Reddish brown,22,20,1,1,2,3,normal,,Fixed,3004,70,110.0,-32.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,B,141,4550329,Plate 2 × 6,Dark tan,17,20,4,6,2,1,normal,,Fixed,3795,28,60.0,-40.0,80.0,1,0,0,0,1,0,0,0,1
+13,Mixing bench,C,142,4211210,Brick 2 × 2,Reddish brown,16,17,1,2,2,3,normal,,Fixed,3003,70,0.0,-32.0,20.0,1,0,0,0,1,0,0,0,1
+13,Mixing bench,D,143,306821,Tile 2 × 2,Red,16,17,4,2,2,1,normal,,Fixed,3068b,4,0.0,-40.0,20.0,1,0,0,0,1,0,0,0,1
+13,Mixing bench,A,144,4211149,Brick 1 × 2,Reddish brown,7,20,1,1,2,3,normal,,Fixed,3004,70,-190.0,-32.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,A,145,4211149,Brick 1 × 2,Reddish brown,10,20,1,1,2,3,normal,,Fixed,3004,70,-130.0,-32.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,E,146,4267874,Plate 2 × 4,Dark tan,7,20,4,4,2,1,normal,,Fixed,3020,28,-160.0,-40.0,80.0,1,0,0,0,1,0,0,0,1
+13,Mixing bench,A,147,4211149,Brick 1 × 2,Reddish brown,7,20,5,1,2,3,normal,,Fixed,3004,70,-190.0,-64.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,A,148,4211149,Brick 1 × 2,Reddish brown,10,20,5,1,2,3,normal,,Fixed,3004,70,-130.0,-64.0,80.0,0,0,-1,0,1,0,1,0,0
+13,Mixing bench,E,149,4267874,Plate 2 × 4,Dark tan,7,20,8,4,2,1,normal,,Fixed,3020,28,-160.0,-72.0,80.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,A,150,306201,Round brick 1 × 1,White,17,20,5,1,1,3,normal,,Fixed,3062b,15,10.0,-64.0,70.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,B,151,6396678,Brush • blue tip,Reddish brown,17,20,5,,,,brush,150,Fixed,93552p06,70,10.0,-54.0,70.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,A,152,306201,Round brick 1 × 1,White,18,20,5,1,1,3,normal,,Fixed,3062b,15,30.0,-64.0,70.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,C,153,6359662,Brush • green tip,Reddish brown,18,20,5,,,,brush,152,Fixed,93552p04,70,30.0,-54.0,70.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,D,154,614121,Round plate 1 × 1,Red,17,21,5,1,1,1,normal,,Fixed,6141,4,10.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,E,155,614124,Round plate 1 × 1,Yellow,18,21,5,1,1,1,normal,,Fixed,6141,14,30.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,F,156,614123,Round plate 1 × 1,Blue,19,21,5,1,1,1,normal,,Fixed,6141,1,50.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,G,157,614101,Round plate 1 × 1,White,20,21,5,1,1,1,normal,,Fixed,6141,15,70.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,H,158,4569058,Round plate 1 × 1,Green,21,21,5,1,1,1,normal,,Fixed,6141,2,90.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,I,159,4157103,Round plate 1 × 1,Orange,22,21,5,1,1,1,normal,,Fixed,6141,25,110.0,-48.0,90.0,1,0,0,0,1,0,0,0,1
+14,Brushes and pigment,J,160,243101,Tile 1 × 4,White,19,20,5,4,1,1,normal,,Fixed,2431,15,80.0,-48.0,70.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,A,161,306224,Round brick 1 × 1,Yellow,7,21,9,1,1,3,normal,,Fixed,3062b,14,-190.0,-96.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,B,162,6284572,Round tile 1 × 1,White,7,21,12,1,1,1,normal,,Fixed,98138,15,-190.0,-104.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,C,163,306228,Round brick 1 × 1,Green,8,21,9,1,1,3,normal,,Fixed,3062b,2,-170.0,-96.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,B,164,6284572,Round tile 1 × 1,White,8,21,12,1,1,1,normal,,Fixed,98138,15,-170.0,-104.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,D,165,306221,Round brick 1 × 1,Red,9,21,9,1,1,3,normal,,Fixed,3062b,4,-150.0,-96.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,B,166,6284572,Round tile 1 × 1,White,9,21,12,1,1,1,normal,,Fixed,98138,15,-150.0,-104.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,E,167,306223,Round brick 1 × 1,Blue,10,21,9,1,1,3,normal,,Fixed,3062b,1,-130.0,-96.0,90.0,1,0,0,0,1,0,0,0,1
+15,A shelf of supplies,B,168,6284572,Round tile 1 × 1,White,10,21,12,1,1,1,normal,,Fixed,98138,15,-130.0,-104.0,90.0,1,0,0,0,1,0,0,0,1
+16,Meet the artist,A,169,9339,Black legs,Black,12,21,1,2,1,5,normal,,Fixed,970c00,0,-80.0,-48.0,90.0,-1,0,0,0,1,0,0,0,-1
+16,Meet the artist,B,170,4275815,Blue torso • yellow hands,Blue,12,21,1,,,,figure,169,Fixed,973c01,1,-80.0,-80.0,90.0,-1,0,0,0,1,0,0,0,-1
+16,Meet the artist,C,171,9336,Smiling head,Yellow,12,21,1,,,,figure,169,Fixed,3626cp01,14,-80.0,-104.0,90.0,-1,0,0,0,1,0,0,0,-1
+16,Meet the artist,D,172,6408118,Beret,Black,12,21,1,,,,figure,169,Fixed,90386,0,-80.0,-104.0,90.0,-1,0,0,0,1,0,0,0,-1
+17,Foot of the chimney,A,173,4211065,Plate 2 × 4,Dark bluish gray,28,17,0,2,4,1,normal,,Fixed,3020,72,240.0,-8.0,40.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,B,174,6361793,Masonry 1 × 2,Reddish brown,28,17,1,1,2,3,normal,,Fixed,98283,70,230.0,-32.0,20.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,C,175,6093908,Masonry 1 × 2,Dark red,28,19,1,1,2,3,normal,,Fixed,98283,320,230.0,-32.0,60.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,C,176,6093908,Masonry 1 × 2,Dark red,29,17,1,1,2,3,normal,,Fixed,98283,320,250.0,-32.0,20.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,B,177,6361793,Masonry 1 × 2,Reddish brown,29,19,1,1,2,3,normal,,Fixed,98283,70,250.0,-32.0,60.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,D,178,6117418,Brick 2 × 4,Dark red,28,17,4,2,4,3,normal,,Fixed,3001,320,240.0,-56.0,40.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,E,179,4211210,Brick 2 × 2,Reddish brown,28,17,7,2,2,3,normal,,Fixed,3003,70,240.0,-80.0,20.0,1,0,0,0,1,0,0,0,1
+17,Foot of the chimney,F,180,4539104,Brick 2 × 2,Dark red,28,19,7,2,2,3,normal,,Fixed,3003,320,240.0,-80.0,60.0,1,0,0,0,1,0,0,0,1
+17,Foot of the chimney,B,181,6361793,Masonry 1 × 2,Reddish brown,28,17,10,1,2,3,normal,,Fixed,98283,70,230.0,-104.0,20.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,C,182,6093908,Masonry 1 × 2,Dark red,28,19,10,1,2,3,normal,,Fixed,98283,320,230.0,-104.0,60.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,C,183,6093908,Masonry 1 × 2,Dark red,29,17,10,1,2,3,normal,,Fixed,98283,320,250.0,-104.0,20.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,B,184,6361793,Masonry 1 × 2,Reddish brown,29,19,10,1,2,3,normal,,Fixed,98283,70,250.0,-104.0,60.0,0,0,-1,0,1,0,1,0,0
+17,Foot of the chimney,D,185,6117418,Brick 2 × 4,Dark red,28,17,13,2,4,3,normal,,Fixed,3001,320,240.0,-128.0,40.0,0,0,-1,0,1,0,1,0,0
+18,Stone foundation,A,186,6000066,Masonry 1 × 2,Light bluish gray,4,8,1,2,1,3,normal,,Fixed,98283,71,-240.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,B,187,6000311,Masonry 1 × 2,Dark bluish gray,6,8,1,2,1,3,normal,,Fixed,98283,72,-200.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,A,188,6000066,Masonry 1 × 2,Light bluish gray,8,8,1,2,1,3,normal,,Fixed,98283,71,-160.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,A,189,6000066,Masonry 1 × 2,Light bluish gray,10,8,1,2,1,3,normal,,Fixed,98283,71,-120.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,B,190,6000311,Masonry 1 × 2,Dark bluish gray,12,8,1,2,1,3,normal,,Fixed,98283,72,-80.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,A,191,6000066,Masonry 1 × 2,Light bluish gray,14,8,1,2,1,3,normal,,Fixed,98283,71,-40.0,-32.0,-170.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,C,192,4211428,Brick 1 × 3,Light bluish gray,15,9,1,1,3,3,normal,,Fixed,3622,71,-30.0,-32.0,-130.0,0,0,-1,0,1,0,1,0,0
+18,Stone foundation,D,193,4211088,Brick 1 × 2,Dark bluish gray,15,12,1,2,1,3,normal,,Fixed,3004,72,-20.0,-32.0,-90.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,A,194,6000066,Masonry 1 × 2,Light bluish gray,21,12,1,2,1,3,normal,,Fixed,98283,71,100.0,-32.0,-90.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,B,195,6000311,Masonry 1 × 2,Dark bluish gray,23,12,1,2,1,3,normal,,Fixed,98283,72,140.0,-32.0,-90.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,A,196,6000066,Masonry 1 × 2,Light bluish gray,25,12,1,2,1,3,normal,,Fixed,98283,71,180.0,-32.0,-90.0,1,0,0,0,1,0,0,0,1
+18,Stone foundation,E,197,4211389,Brick 1 × 1,Light bluish gray,27,12,1,1,1,3,normal,,Fixed,3005,71,210.0,-32.0,-90.0,1,0,0,0,1,0,0,0,1
+19,The side foundations,A,198,4211394,Brick 1 × 4,Light bluish gray,4,9,1,1,4,3,normal,,Fixed,3010,71,-250.0,-32.0,-120.0,0,0,-1,0,1,0,1,0,0
+19,The side foundations,B,199,6000066,Masonry 1 × 2,Light bluish gray,4,13,1,1,2,3,normal,,Fixed,98283,71,-250.0,-32.0,-60.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,C,200,6000311,Masonry 1 × 2,Dark bluish gray,4,15,1,1,2,3,normal,,Fixed,98283,72,-250.0,-32.0,-20.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,B,201,6000066,Masonry 1 × 2,Light bluish gray,4,17,1,1,2,3,normal,,Fixed,98283,71,-250.0,-32.0,20.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,B,202,6000066,Masonry 1 × 2,Light bluish gray,4,19,1,1,2,3,normal,,Fixed,98283,71,-250.0,-32.0,60.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,C,203,6000311,Masonry 1 × 2,Dark bluish gray,4,21,1,1,2,3,normal,,Fixed,98283,72,-250.0,-32.0,100.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,B,204,6000066,Masonry 1 × 2,Light bluish gray,4,23,1,1,2,3,normal,,Fixed,98283,71,-250.0,-32.0,140.0,0,0,1,0,1,0,-1,0,0
+19,The side foundations,A,205,4211394,Brick 1 × 4,Light bluish gray,27,13,1,1,4,3,normal,,Fixed,3010,71,210.0,-32.0,-40.0,0,0,-1,0,1,0,1,0,0
+19,The side foundations,B,206,6000066,Masonry 1 × 2,Light bluish gray,27,17,1,1,2,3,normal,,Fixed,98283,71,210.0,-32.0,20.0,0,0,-1,0,1,0,1,0,0
+19,The side foundations,B,207,6000066,Masonry 1 × 2,Light bluish gray,27,19,1,1,2,3,normal,,Fixed,98283,71,210.0,-32.0,60.0,0,0,-1,0,1,0,1,0,0
+19,The side foundations,C,208,6000311,Masonry 1 × 2,Dark bluish gray,27,21,1,1,2,3,normal,,Fixed,98283,72,210.0,-32.0,100.0,0,0,-1,0,1,0,1,0,0
+19,The side foundations,B,209,6000066,Masonry 1 × 2,Light bluish gray,27,23,1,1,2,3,normal,,Fixed,98283,71,210.0,-32.0,140.0,0,0,-1,0,1,0,1,0,0
+20,Hinge posts,A,210,4211394,Brick 1 × 4,Light bluish gray,4,25,1,4,1,3,normal,,Fixed,3010,71,-220.0,-32.0,170.0,1,0,0,0,1,0,0,0,1
+20,Hinge posts,B,211,6327412,Hinge top 1 × 2,Light bluish gray,8,25,1,2,1,3,normal,,Fixed,3830,71,-140.0,-32.0,180.0,-1,0,0,0,1,0,0,0,-1
+20,Hinge posts,C,212,4211461,Hinge base 1 × 2,Light bluish gray,10,25,1,2,1,3,normal,,Moving,3831,71,-140.0,-32.0,180.0,-1,0,0,0,1,0,0,0,-1
+20,Hinge posts,D,213,4211392,Brick 1 × 8,Light bluish gray,12,25,1,8,1,3,normal,,Moving,3008,71,-20.0,-32.0,170.0,1,0,0,0,1,0,0,0,1
+20,Hinge posts,A,214,4211394,Brick 1 × 4,Light bluish gray,20,25,1,4,1,3,normal,,Moving,3010,71,100.0,-32.0,170.0,1,0,0,0,1,0,0,0,1
+20,Hinge posts,E,215,4211388,Brick 1 × 2,Light bluish gray,23,24,1,2,1,3,normal,,Fixed,3004,71,140.0,-32.0,150.0,1,0,0,0,1,0,0,0,1
+20,Hinge posts,F,216,4211428,Brick 1 × 3,Light bluish gray,25,25,1,3,1,3,normal,,Fixed,3622,71,190.0,-32.0,170.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,A,217,4247151,Brick 1 × 6,Dark tan,4,25,4,6,1,3,normal,,Fixed,3009,28,-200.0,-56.0,170.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,B,218,4159774,Brick 1 × 8,Tan,10,25,4,8,1,3,normal,,Moving,3008,19,-60.0,-56.0,170.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,A,219,4247151,Brick 1 × 6,Dark tan,18,25,4,6,1,3,normal,,Moving,3009,28,80.0,-56.0,170.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,C,220,4211388,Brick 1 × 2,Light bluish gray,23,24,4,2,1,3,normal,,Fixed,3004,71,140.0,-56.0,150.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,D,221,4162465,Brick 1 × 3,Tan,25,25,4,3,1,3,normal,,Fixed,3622,19,190.0,-56.0,170.0,1,0,0,0,1,0,0,0,1
+21,Lock the lower rail,E,222,4211393,Brick 1 × 6,Light bluish gray,4,19,4,1,6,3,normal,,Fixed,3009,71,-250.0,-56.0,100.0,0,0,-1,0,1,0,1,0,0
+21,Lock the lower rail,E,223,4211393,Brick 1 × 6,Light bluish gray,27,19,4,1,6,3,normal,,Fixed,3009,71,210.0,-56.0,100.0,0,0,-1,0,1,0,1,0,0
+22,The flower ledge,A,224,6037398,Brick 2 × 8,Tan,6,7,4,8,2,3,normal,,Fixed,3007,19,-140.0,-56.0,-180.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,B,225,6000066,Masonry 1 × 2,Light bluish gray,4,8,4,2,1,3,normal,,Fixed,98283,71,-240.0,-56.0,-170.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,B,226,6000066,Masonry 1 × 2,Light bluish gray,14,8,4,2,1,3,normal,,Fixed,98283,71,-40.0,-56.0,-170.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,C,227,4211394,Brick 1 × 4,Light bluish gray,15,9,4,1,4,3,normal,,Fixed,3010,71,-30.0,-56.0,-120.0,0,0,-1,0,1,0,1,0,0
+22,The flower ledge,D,228,4113915,Brick 1 × 1,Tan,16,12,4,1,1,3,normal,,Fixed,3005,19,-10.0,-56.0,-90.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,B,229,6000066,Masonry 1 × 2,Light bluish gray,21,12,4,2,1,3,normal,,Fixed,98283,71,100.0,-56.0,-90.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,B,230,6000066,Masonry 1 × 2,Light bluish gray,23,12,4,2,1,3,normal,,Fixed,98283,71,140.0,-56.0,-90.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,B,231,6000066,Masonry 1 × 2,Light bluish gray,25,12,4,2,1,3,normal,,Fixed,98283,71,180.0,-56.0,-90.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,E,232,4211389,Brick 1 × 1,Light bluish gray,27,12,4,1,1,3,normal,,Fixed,3005,71,210.0,-56.0,-90.0,1,0,0,0,1,0,0,0,1
+22,The flower ledge,C,233,4211394,Brick 1 × 4,Light bluish gray,4,9,4,1,4,3,normal,,Fixed,3010,71,-250.0,-56.0,-120.0,0,0,-1,0,1,0,1,0,0
+22,The flower ledge,F,234,4211393,Brick 1 × 6,Light bluish gray,4,13,4,1,6,3,normal,,Fixed,3009,71,-250.0,-56.0,-20.0,0,0,-1,0,1,0,1,0,0
+22,The flower ledge,F,235,4211393,Brick 1 × 6,Light bluish gray,27,13,4,1,6,3,normal,,Fixed,3009,71,210.0,-56.0,-20.0,0,0,-1,0,1,0,1,0,0
+23,Fit the front door,A,236,6262949,Door frame 1 × 4 × 6,Tan,17,12,1,4,1,18,normal,,Fixed,60596,19,40.0,-152.0,-90.0,-1,0,0,0,1,0,0,0,-1
+23,Fit the front door,B,237,6103769,Four-pane door,Reddish brown,17,12,1,,,,insert,236,Fixed,60623,70,72.0,-150.0,-95.0,-1,0,0,0,1,0,0,0,-1
+23,Fit the front door,C,238,6284577,Round tile 1 × 1,Yellow,17,12,1,,,,knob,237,Fixed,98138,14,14.0,-82.0,-106.0,-1,0,0,0,0,1,0,1,0
+23,Fit the front door,D,239,4569058,Round plate 1 × 1,Green,6,7,7,1,1,1,normal,,Fixed,6141,2,-210.0,-64.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,E,240,6206148,Flower 1 × 1,Red,6,7,8,1,1,1,normal,,Fixed,24866,4,-210.0,-72.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,D,241,4569058,Round plate 1 × 1,Green,8,7,7,1,1,1,normal,,Fixed,6141,2,-170.0,-64.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,F,242,6299813,Flower 1 × 1,Yellow,8,7,8,1,1,1,normal,,Fixed,24866,14,-170.0,-72.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,D,243,4569058,Round plate 1 × 1,Green,9,7,7,1,1,1,normal,,Fixed,6141,2,-150.0,-64.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,G,244,6206149,Flower 1 × 1,White,9,7,8,1,1,1,normal,,Fixed,24866,15,-150.0,-72.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,D,245,4569058,Round plate 1 × 1,Green,11,7,7,1,1,1,normal,,Fixed,6141,2,-110.0,-64.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,E,246,6206148,Flower 1 × 1,Red,11,7,8,1,1,1,normal,,Fixed,24866,4,-110.0,-72.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,D,247,4569058,Round plate 1 × 1,Green,13,7,7,1,1,1,normal,,Fixed,6141,2,-70.0,-64.0,-190.0,1,0,0,0,1,0,0,0,1
+23,Fit the front door,F,248,6299813,Flower 1 × 1,Yellow,13,7,8,1,1,1,normal,,Fixed,24866,14,-70.0,-72.0,-190.0,1,0,0,0,1,0,0,0,1
+24,Leaded glass,A,249,4595889,Window 1 × 4 × 3,Reddish brown,6,8,7,4,1,9,normal,,Fixed,60594,70,-180.0,-128.0,-170.0,-1,0,0,0,1,0,0,0,-1
+24,Leaded glass,B,250,6478177,Lattice 1 × 2 × 3,Black,6,8,7,,,,insert,249,Fixed,60607,0,-147.0,-122.0,-173.5,0,0,1,0,1,0,-1,0,0
+24,Leaded glass,B,251,6478177,Lattice 1 × 2 × 3,Black,6,8,7,,,,insert,249,Fixed,60607,0,-213.0,-122.0,-173.5,0,0,-1,0,1,0,1,0,0
+24,Leaded glass,A,252,4595889,Window 1 × 4 × 3,Reddish brown,10,8,7,4,1,9,normal,,Fixed,60594,70,-100.0,-128.0,-170.0,-1,0,0,0,1,0,0,0,-1
+24,Leaded glass,B,253,6478177,Lattice 1 × 2 × 3,Black,10,8,7,,,,insert,252,Fixed,60607,0,-67.0,-122.0,-173.5,0,0,1,0,1,0,-1,0,0
+24,Leaded glass,B,254,6478177,Lattice 1 × 2 × 3,Black,10,8,7,,,,insert,252,Fixed,60607,0,-133.0,-122.0,-173.5,0,0,-1,0,1,0,1,0,0
+24,Leaded glass,A,255,4595889,Window 1 × 4 × 3,Reddish brown,22,12,7,4,1,9,normal,,Fixed,60594,70,140.0,-128.0,-90.0,-1,0,0,0,1,0,0,0,-1
+24,Leaded glass,B,256,6478177,Lattice 1 × 2 × 3,Black,22,12,7,,,,insert,255,Fixed,60607,0,173.0,-122.0,-93.5,0,0,1,0,1,0,-1,0,0
+24,Leaded glass,B,257,6478177,Lattice 1 × 2 × 3,Black,22,12,7,,,,insert,255,Fixed,60607,0,107.0,-122.0,-93.5,0,0,-1,0,1,0,1,0,0
+25,Oak jambs,A,258,6057517,Brick 1 × 1 × 3,Tan,4,8,7,1,1,9,normal,,Fixed,14716,19,-250.0,-128.0,-170.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,B,259,6055541,Brick 1 × 1 × 3,White,5,8,7,1,1,9,normal,,Fixed,14716,15,-230.0,-128.0,-170.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,B,260,6055541,Brick 1 × 1 × 3,White,14,8,7,1,1,9,normal,,Fixed,14716,15,-50.0,-128.0,-170.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,A,261,6057517,Brick 1 × 1 × 3,Tan,15,8,7,1,1,9,normal,,Fixed,14716,19,-30.0,-128.0,-170.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,B,262,6055541,Brick 1 × 1 × 3,White,26,12,7,1,1,9,normal,,Fixed,14716,15,190.0,-128.0,-90.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,A,263,6057517,Brick 1 × 1 × 3,Tan,27,12,7,1,1,9,normal,,Fixed,14716,19,210.0,-128.0,-90.0,1,0,0,0,1,0,0,0,1
+25,Oak jambs,C,264,301001,Brick 1 × 4,White,15,9,7,1,4,3,normal,,Fixed,3010,15,-30.0,-80.0,-120.0,0,0,-1,0,1,0,1,0,0
+25,Oak jambs,C,265,301001,Brick 1 × 4,White,15,9,10,1,4,3,normal,,Fixed,3010,15,-30.0,-104.0,-120.0,0,0,-1,0,1,0,1,0,0
+25,Oak jambs,C,266,301001,Brick 1 × 4,White,15,9,13,1,4,3,normal,,Fixed,3010,15,-30.0,-128.0,-120.0,0,0,-1,0,1,0,1,0,0
+26,Porch lights,A,267,4113915,Brick 1 × 1,Tan,16,12,7,1,1,3,normal,,Fixed,3005,19,-10.0,-80.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,A,268,4113915,Brick 1 × 1,Tan,16,12,10,1,1,3,normal,,Fixed,3005,19,-10.0,-104.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,B,269,4579260,Side stud 1 × 1,Tan,16,12,13,1,1,3,normal,,Fixed,87087,19,-10.0,-128.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,C,270,614126,Round plate 1 × 1,Black,16,12,13,,,,face,269,Fixed,6141,0,-10.0,-118.0,-108.0,1,0,0,0,0,-1,0,1,0
+26,Porch lights,D,271,6514056,Round plate 1 × 1,Trans-yellow,16,12,13,,,,face,269,Fixed,6141,46,-10.0,-118.0,-116.0,1,0,0,0,0,-1,0,1,0
+26,Porch lights,E,272,6284577,Round tile 1 × 1,Yellow,16,12,13,,,,face,269,Fixed,98138,14,-10.0,-118.0,-124.0,1,0,0,0,0,-1,0,1,0
+26,Porch lights,A,273,4113915,Brick 1 × 1,Tan,21,12,7,1,1,3,normal,,Fixed,3005,19,90.0,-80.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,A,274,4113915,Brick 1 × 1,Tan,21,12,10,1,1,3,normal,,Fixed,3005,19,90.0,-104.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,B,275,4579260,Side stud 1 × 1,Tan,21,12,13,1,1,3,normal,,Fixed,87087,19,90.0,-128.0,-90.0,1,0,0,0,1,0,0,0,1
+26,Porch lights,C,276,614126,Round plate 1 × 1,Black,21,12,13,,,,face,275,Fixed,6141,0,90.0,-118.0,-108.0,1,0,0,0,0,-1,0,1,0
+26,Porch lights,D,277,6514056,Round plate 1 × 1,Trans-yellow,21,12,13,,,,face,275,Fixed,6141,46,90.0,-118.0,-116.0,1,0,0,0,0,-1,0,1,0
+26,Porch lights,E,278,6284577,Round tile 1 × 1,Yellow,21,12,13,,,,face,275,Fixed,98138,14,90.0,-118.0,-124.0,1,0,0,0,0,-1,0,1,0
+27,West wall,A,279,4595889,Window 1 × 4 × 3,Reddish brown,4,11,7,1,4,9,normal,,Fixed,60594,70,-250.0,-128.0,-80.0,0,0,-1,0,1,0,1,0,0
+27,West wall,B,280,6478177,Lattice 1 × 2 × 3,Black,4,11,7,,,,insert,279,Fixed,60607,0,-253.5,-122.0,-113.0,-1,0,0,0,1,0,0,0,-1
+27,West wall,B,281,6478177,Lattice 1 × 2 × 3,Black,4,11,7,,,,insert,279,Fixed,60607,0,-253.5,-122.0,-47.0,1,0,0,0,1,0,0,0,1
+27,West wall,A,282,4595889,Window 1 × 4 × 3,Reddish brown,4,19,7,1,4,9,normal,,Fixed,60594,70,-250.0,-128.0,80.0,0,0,-1,0,1,0,1,0,0
+27,West wall,B,283,6478177,Lattice 1 × 2 × 3,Black,4,19,7,,,,insert,282,Fixed,60607,0,-253.5,-122.0,47.0,-1,0,0,0,1,0,0,0,-1
+27,West wall,B,284,6478177,Lattice 1 × 2 × 3,Black,4,19,7,,,,insert,282,Fixed,60607,0,-253.5,-122.0,113.0,1,0,0,0,1,0,0,0,1
+27,West wall,C,285,300401,Brick 1 × 2,White,4,9,7,1,2,3,normal,,Fixed,3004,15,-250.0,-80.0,-140.0,0,0,-1,0,1,0,1,0,0
+27,West wall,D,286,301001,Brick 1 × 4,White,4,15,7,1,4,3,normal,,Fixed,3010,15,-250.0,-80.0,0.0,0,0,-1,0,1,0,1,0,0
+27,West wall,C,287,300401,Brick 1 × 2,White,4,23,7,1,2,3,normal,,Fixed,3004,15,-250.0,-80.0,140.0,0,0,-1,0,1,0,1,0,0
+27,West wall,C,288,300401,Brick 1 × 2,White,4,9,10,1,2,3,normal,,Fixed,3004,15,-250.0,-104.0,-140.0,0,0,-1,0,1,0,1,0,0
+27,West wall,D,289,301001,Brick 1 × 4,White,4,15,10,1,4,3,normal,,Fixed,3010,15,-250.0,-104.0,0.0,0,0,-1,0,1,0,1,0,0
+27,West wall,C,290,300401,Brick 1 × 2,White,4,23,10,1,2,3,normal,,Fixed,3004,15,-250.0,-104.0,140.0,0,0,-1,0,1,0,1,0,0
+27,West wall,C,291,300401,Brick 1 × 2,White,4,9,13,1,2,3,normal,,Fixed,3004,15,-250.0,-128.0,-140.0,0,0,-1,0,1,0,1,0,0
+27,West wall,D,292,301001,Brick 1 × 4,White,4,15,13,1,4,3,normal,,Fixed,3010,15,-250.0,-128.0,0.0,0,0,-1,0,1,0,1,0,0
+27,West wall,C,293,300401,Brick 1 × 2,White,4,23,13,1,2,3,normal,,Fixed,3004,15,-250.0,-128.0,140.0,0,0,-1,0,1,0,1,0,0
+28,Hearth wall,A,294,4595889,Window 1 × 4 × 3,Reddish brown,27,13,7,1,4,9,normal,,Fixed,60594,70,210.0,-128.0,-40.0,0,0,1,0,1,0,-1,0,0
+28,Hearth wall,B,295,6478177,Lattice 1 × 2 × 3,Black,27,13,7,,,,insert,294,Fixed,60607,0,213.5,-122.0,-7.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,B,296,6478177,Lattice 1 × 2 × 3,Black,27,13,7,,,,insert,294,Fixed,60607,0,213.5,-122.0,-73.0,-1,0,0,0,1,0,0,0,-1
+28,Hearth wall,A,297,4595889,Window 1 × 4 × 3,Reddish brown,27,21,7,1,4,9,normal,,Fixed,60594,70,210.0,-128.0,120.0,0,0,1,0,1,0,-1,0,0
+28,Hearth wall,B,298,6478177,Lattice 1 × 2 × 3,Black,27,21,7,,,,insert,297,Fixed,60607,0,213.5,-122.0,153.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,B,299,6478177,Lattice 1 × 2 × 3,Black,27,21,7,,,,insert,297,Fixed,60607,0,213.5,-122.0,87.0,-1,0,0,0,1,0,0,0,-1
+28,Hearth wall,C,300,301001,Brick 1 × 4,White,27,17,7,1,4,3,normal,,Fixed,3010,15,210.0,-80.0,40.0,0,0,-1,0,1,0,1,0,0
+28,Hearth wall,D,301,362201,Brick 1 × 3,White,25,25,7,3,1,3,normal,,Fixed,3622,15,190.0,-80.0,170.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,E,302,4211388,Brick 1 × 2,Light bluish gray,23,24,7,2,1,3,normal,,Fixed,3004,71,140.0,-80.0,150.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,C,303,301001,Brick 1 × 4,White,27,17,10,1,4,3,normal,,Fixed,3010,15,210.0,-104.0,40.0,0,0,-1,0,1,0,1,0,0
+28,Hearth wall,D,304,362201,Brick 1 × 3,White,25,25,10,3,1,3,normal,,Fixed,3622,15,190.0,-104.0,170.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,E,305,4211388,Brick 1 × 2,Light bluish gray,23,24,10,2,1,3,normal,,Fixed,3004,71,140.0,-104.0,150.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,C,306,301001,Brick 1 × 4,White,27,17,13,1,4,3,normal,,Fixed,3010,15,210.0,-128.0,40.0,0,0,-1,0,1,0,1,0,0
+28,Hearth wall,D,307,362201,Brick 1 × 3,White,25,25,13,3,1,3,normal,,Fixed,3622,15,190.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+28,Hearth wall,E,308,4211388,Brick 1 × 2,Light bluish gray,23,24,13,2,1,3,normal,,Fixed,3004,71,140.0,-128.0,150.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,A,309,300901,Brick 1 × 6,White,4,25,7,6,1,3,normal,,Fixed,3009,15,-200.0,-80.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,A,310,300901,Brick 1 × 6,White,4,25,10,6,1,3,normal,,Fixed,3009,15,-200.0,-104.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,A,311,300901,Brick 1 × 6,White,4,25,13,6,1,3,normal,,Fixed,3009,15,-200.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,B,312,4595889,Window 1 × 4 × 3,Reddish brown,12,25,7,4,1,9,normal,,Moving,60594,70,-60.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,C,313,6478177,Lattice 1 × 2 × 3,Black,12,25,7,,,,insert,312,Moving,60607,0,-93.0,-122.0,173.5,0,0,-1,0,1,0,1,0,0
+29,The studio windows,C,314,6478177,Lattice 1 × 2 × 3,Black,12,25,7,,,,insert,312,Moving,60607,0,-27.0,-122.0,173.5,0,0,1,0,1,0,-1,0,0
+29,The studio windows,B,315,4595889,Window 1 × 4 × 3,Reddish brown,18,25,7,4,1,9,normal,,Moving,60594,70,60.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,C,316,6478177,Lattice 1 × 2 × 3,Black,18,25,7,,,,insert,315,Moving,60607,0,27.0,-122.0,173.5,0,0,-1,0,1,0,1,0,0
+29,The studio windows,C,317,6478177,Lattice 1 × 2 × 3,Black,18,25,7,,,,insert,315,Moving,60607,0,93.0,-122.0,173.5,0,0,1,0,1,0,-1,0,0
+29,The studio windows,D,318,6057517,Brick 1 × 1 × 3,Tan,10,25,7,1,1,9,normal,,Moving,14716,19,-130.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,E,319,6055541,Brick 1 × 1 × 3,White,11,25,7,1,1,9,normal,,Moving,14716,15,-110.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,E,320,6055541,Brick 1 × 1 × 3,White,16,25,7,1,1,9,normal,,Moving,14716,15,-10.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+29,The studio windows,D,321,6057517,Brick 1 × 1 × 3,Tan,17,25,7,1,1,9,normal,,Moving,14716,19,10.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,A,322,300401,Brick 1 × 2,White,22,25,7,2,1,3,normal,,Moving,3004,15,120.0,-80.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,B,323,6024495,Side studs 1 × 2,Tan,22,25,10,2,1,3,normal,,Moving,11211,19,120.0,-104.0,170.0,-1,0,0,0,1,0,0,0,-1
+30,The opening edge,C,324,6284577,Round tile 1 × 1,Yellow,22,25,10,,,,face,323,Moving,98138,14,110.0,-94.0,188.0,-1,0,0,0,0,-1,0,-1,0
+30,The opening edge,C,325,6284577,Round tile 1 × 1,Yellow,22,25,10,,,,face,323,Moving,98138,14,130.0,-94.0,188.0,-1,0,0,0,0,-1,0,-1,0
+30,The opening edge,A,326,300401,Brick 1 × 2,White,22,25,13,2,1,3,normal,,Moving,3004,15,120.0,-128.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,D,327,6327412,Hinge top 1 × 2,Light bluish gray,8,25,16,2,1,3,normal,,Fixed,3830,71,-140.0,-152.0,180.0,-1,0,0,0,1,0,0,0,-1
+30,The opening edge,E,328,4211461,Hinge base 1 × 2,Light bluish gray,10,25,16,2,1,3,normal,,Moving,3831,71,-140.0,-152.0,180.0,-1,0,0,0,1,0,0,0,-1
+30,The opening edge,F,329,4112982,Brick 1 × 6,Tan,12,25,16,6,1,3,normal,,Moving,3009,19,-40.0,-152.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,F,330,4112982,Brick 1 × 6,Tan,18,25,16,6,1,3,normal,,Moving,3009,19,80.0,-152.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,G,331,4157277,Tile 1 × 6,Tan,10,25,19,6,1,1,normal,,Moving,6636,19,-80.0,-160.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,H,332,4544139,Tile 1 × 8,Tan,16,25,19,8,1,1,normal,,Moving,4162,19,60.0,-160.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,I,333,4113916,Brick 1 × 4,Tan,4,25,16,4,1,3,normal,,Fixed,3010,19,-220.0,-152.0,170.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,J,334,4211388,Brick 1 × 2,Light bluish gray,23,24,16,2,1,3,normal,,Fixed,3004,71,140.0,-152.0,150.0,1,0,0,0,1,0,0,0,1
+30,The opening edge,K,335,4162465,Brick 1 × 3,Tan,25,25,16,3,1,3,normal,,Fixed,3622,19,190.0,-152.0,170.0,1,0,0,0,1,0,0,0,1
+31,Window headers,A,336,4159774,Brick 1 × 8,Tan,4,17,16,1,8,3,normal,,Fixed,3008,19,-250.0,-152.0,80.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,A,337,4159774,Brick 1 × 8,Tan,27,17,16,1,8,3,normal,,Fixed,3008,19,210.0,-152.0,80.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,A,338,4159774,Brick 1 × 8,Tan,4,9,16,1,8,3,normal,,Fixed,3008,19,-250.0,-152.0,-80.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,B,339,4113916,Brick 1 × 4,Tan,27,13,16,1,4,3,normal,,Fixed,3010,19,210.0,-152.0,-40.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,C,340,4112982,Brick 1 × 6,Tan,4,8,16,6,1,3,normal,,Fixed,3009,19,-200.0,-152.0,-170.0,1,0,0,0,1,0,0,0,1
+31,Window headers,C,341,4112982,Brick 1 × 6,Tan,10,8,16,6,1,3,normal,,Fixed,3009,19,-80.0,-152.0,-170.0,1,0,0,0,1,0,0,0,1
+31,Window headers,D,342,4162465,Brick 1 × 3,Tan,15,9,16,1,3,3,normal,,Fixed,3622,19,-30.0,-152.0,-130.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,E,343,4109995,Brick 1 × 2,Tan,15,12,16,2,1,3,normal,,Fixed,3004,19,-20.0,-152.0,-90.0,1,0,0,0,1,0,0,0,1
+31,Window headers,C,344,4112982,Brick 1 × 6,Tan,21,12,16,6,1,3,normal,,Fixed,3009,19,140.0,-152.0,-90.0,1,0,0,0,1,0,0,0,1
+31,Window headers,F,345,4113915,Brick 1 × 1,Tan,27,12,16,1,1,3,normal,,Fixed,3005,19,210.0,-152.0,-90.0,1,0,0,0,1,0,0,0,1
+31,Window headers,G,346,4211210,Brick 2 × 2,Reddish brown,28,17,16,2,2,3,normal,,Fixed,3003,70,240.0,-152.0,20.0,1,0,0,0,1,0,0,0,1
+31,Window headers,H,347,4539104,Brick 2 × 2,Dark red,28,19,16,2,2,3,normal,,Fixed,3003,320,240.0,-152.0,60.0,1,0,0,0,1,0,0,0,1
+31,Window headers,I,348,6361793,Masonry 1 × 2,Reddish brown,28,17,19,1,2,3,normal,,Fixed,98283,70,230.0,-176.0,20.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,J,349,6093908,Masonry 1 × 2,Dark red,28,19,19,1,2,3,normal,,Fixed,98283,320,230.0,-176.0,60.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,J,350,6093908,Masonry 1 × 2,Dark red,29,17,19,1,2,3,normal,,Fixed,98283,320,250.0,-176.0,20.0,0,0,-1,0,1,0,1,0,0
+31,Window headers,I,351,6361793,Masonry 1 × 2,Reddish brown,29,19,19,1,2,3,normal,,Fixed,98283,70,250.0,-176.0,60.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,A,352,4221590,Plate 1 × 6,Reddish brown,4,25,19,6,1,1,normal,,Fixed,3666,70,-200.0,-160.0,170.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,B,353,4211152,Plate 1 × 3,Reddish brown,25,25,19,3,1,1,normal,,Fixed,3623,70,190.0,-160.0,170.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,C,354,4211150,Plate 1 × 2,Reddish brown,23,24,19,2,1,1,normal,,Fixed,3023,70,140.0,-160.0,150.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,D,355,4216945,Plate 1 × 8,Reddish brown,4,9,19,1,8,1,normal,,Fixed,3460,70,-250.0,-160.0,-80.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,D,356,4216945,Plate 1 × 8,Reddish brown,4,17,19,1,8,1,normal,,Fixed,3460,70,-250.0,-160.0,80.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,A,357,4221590,Plate 1 × 6,Reddish brown,27,13,19,1,6,1,normal,,Fixed,3666,70,210.0,-160.0,-20.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,A,358,4221590,Plate 1 × 6,Reddish brown,27,19,19,1,6,1,normal,,Fixed,3666,70,210.0,-160.0,100.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,E,359,4211190,Plate 1 × 4,Reddish brown,15,9,19,1,4,1,normal,,Fixed,3710,70,-30.0,-160.0,-120.0,0,0,-1,0,1,0,1,0,0
+32,Smooth sliding joint,A,360,4221590,Plate 1 × 6,Reddish brown,4,8,19,6,1,1,normal,,Fixed,3666,70,-200.0,-160.0,-170.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,A,361,4221590,Plate 1 × 6,Reddish brown,10,8,19,6,1,1,normal,,Fixed,3666,70,-80.0,-160.0,-170.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,A,362,4221590,Plate 1 × 6,Reddish brown,16,12,19,6,1,1,normal,,Fixed,3666,70,40.0,-160.0,-90.0,1,0,0,0,1,0,0,0,1
+32,Smooth sliding joint,A,363,4221590,Plate 1 × 6,Reddish brown,22,12,19,6,1,1,normal,,Fixed,3666,70,160.0,-160.0,-90.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,A,364,6030980,Plate 2 × 16,Tan,9,24,20,16,2,1,normal,,Fixed,4282,19,0.0,-168.0,160.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,A,365,6030980,Plate 2 × 16,Tan,9,24,21,16,2,1,normal,,Fixed,4282,19,0.0,-176.0,160.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,A,366,6030980,Plate 2 × 16,Tan,9,24,22,16,2,1,normal,,Fixed,4282,19,0.0,-184.0,160.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,B,367,4162465,Brick 1 × 3,Tan,4,25,20,3,1,3,normal,,Fixed,3622,19,-230.0,-184.0,170.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,C,368,4109995,Brick 1 × 2,Tan,7,25,20,2,1,3,normal,,Fixed,3004,19,-180.0,-184.0,170.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,B,369,4162465,Brick 1 × 3,Tan,25,25,20,3,1,3,normal,,Fixed,3622,19,190.0,-184.0,170.0,1,0,0,0,1,0,0,0,1
+33,Bridge the opening,D,370,4159774,Brick 1 × 8,Tan,4,17,20,1,8,3,normal,,Fixed,3008,19,-250.0,-184.0,80.0,0,0,-1,0,1,0,1,0,0
+33,Bridge the opening,D,371,4159774,Brick 1 × 8,Tan,27,17,20,1,8,3,normal,,Fixed,3008,19,210.0,-184.0,80.0,0,0,-1,0,1,0,1,0,0
+33,Bridge the opening,D,372,4159774,Brick 1 × 8,Tan,4,9,20,1,8,3,normal,,Fixed,3008,19,-250.0,-184.0,-80.0,0,0,-1,0,1,0,1,0,0
+33,Bridge the opening,E,373,4113916,Brick 1 × 4,Tan,27,13,20,1,4,3,normal,,Fixed,3010,19,210.0,-184.0,-40.0,0,0,-1,0,1,0,1,0,0
+34,Tie the front corners,A,374,300801,Brick 1 × 8,White,4,8,20,8,1,3,normal,,Fixed,3008,15,-180.0,-184.0,-170.0,1,0,0,0,1,0,0,0,1
+34,Tie the front corners,B,375,301001,Brick 1 × 4,White,12,8,20,4,1,3,normal,,Fixed,3010,15,-60.0,-184.0,-170.0,1,0,0,0,1,0,0,0,1
+34,Tie the front corners,B,376,301001,Brick 1 × 4,White,15,9,20,1,4,3,normal,,Fixed,3010,15,-30.0,-184.0,-120.0,0,0,-1,0,1,0,1,0,0
+34,Tie the front corners,A,377,300801,Brick 1 × 8,White,16,12,20,8,1,3,normal,,Fixed,3008,15,60.0,-184.0,-90.0,1,0,0,0,1,0,0,0,1
+34,Tie the front corners,B,378,301001,Brick 1 × 4,White,24,12,20,4,1,3,normal,,Fixed,3010,15,180.0,-184.0,-90.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,A,379,4570111,Plate 8 × 8,Dark tan,4,18,23,8,8,1,normal,,Fixed,41539,28,-180.0,-192.0,100.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,A,380,4570111,Plate 8 × 8,Dark tan,12,18,23,8,8,1,normal,,Fixed,41539,28,-20.0,-192.0,100.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,A,381,4570111,Plate 8 × 8,Dark tan,20,18,23,8,8,1,normal,,Fixed,41539,28,140.0,-192.0,100.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,B,382,6185313,Plate 6 × 12,Tan,4,12,23,12,6,1,normal,,Fixed,3028,19,-140.0,-192.0,-40.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,B,383,6185313,Plate 6 × 12,Tan,16,12,23,12,6,1,normal,,Fixed,3028,19,100.0,-192.0,-40.0,1,0,0,0,1,0,0,0,1
+35,Ceiling over the studio,C,384,6114515,Plate 4 × 12,Dark tan,4,8,23,12,4,1,normal,,Fixed,3029,28,-140.0,-192.0,-140.0,1,0,0,0,1,0,0,0,1
+36,Bond the floor,A,385,4609726,Plate 8 × 16,Tan,4,11,24,8,16,1,normal,,Fixed,92438,19,-180.0,-200.0,40.0,0,0,-1,0,1,0,1,0,0
+36,Bond the floor,A,386,4609726,Plate 8 × 16,Tan,12,11,24,8,16,1,normal,,Fixed,92438,19,-20.0,-200.0,40.0,0,0,-1,0,1,0,1,0,0
+36,Bond the floor,A,387,4609726,Plate 8 × 16,Tan,20,11,24,8,16,1,normal,,Fixed,92438,19,140.0,-200.0,40.0,0,0,-1,0,1,0,1,0,0
+36,Bond the floor,B,388,4114001,Plate 4 × 6,Tan,4,7,24,6,4,1,normal,,Fixed,3032,19,-200.0,-200.0,-160.0,1,0,0,0,1,0,0,0,1
+36,Bond the floor,B,389,4114001,Plate 4 × 6,Tan,10,7,24,6,4,1,normal,,Fixed,3032,19,-80.0,-200.0,-160.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,A,390,6015424,Plate 1 × 6,Dark tan,7,7,25,6,1,1,normal,,Fixed,3666,28,-140.0,-208.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,391,4569058,Round plate 1 × 1,Green,7,7,26,1,1,1,normal,,Fixed,6141,2,-190.0,-216.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,C,392,6206148,Flower 1 × 1,Red,7,7,27,1,1,1,normal,,Fixed,24866,4,-190.0,-224.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,393,4569058,Round plate 1 × 1,Green,9,7,26,1,1,1,normal,,Fixed,6141,2,-150.0,-216.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,D,394,6206149,Flower 1 × 1,White,9,7,27,1,1,1,normal,,Fixed,24866,15,-150.0,-224.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,395,4569058,Round plate 1 × 1,Green,10,7,26,1,1,1,normal,,Fixed,6141,2,-130.0,-216.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,E,396,6299813,Flower 1 × 1,Yellow,10,7,27,1,1,1,normal,,Fixed,24866,14,-130.0,-224.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,397,4569058,Round plate 1 × 1,Green,12,7,26,1,1,1,normal,,Fixed,6141,2,-90.0,-216.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,C,398,6206148,Flower 1 × 1,Red,12,7,27,1,1,1,normal,,Fixed,24866,4,-90.0,-224.0,-190.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,A,399,6015424,Plate 1 × 6,Dark tan,19,11,25,6,1,1,normal,,Fixed,3666,28,100.0,-208.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,400,4569058,Round plate 1 × 1,Green,19,11,26,1,1,1,normal,,Fixed,6141,2,50.0,-216.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,C,401,6206148,Flower 1 × 1,Red,19,11,27,1,1,1,normal,,Fixed,24866,4,50.0,-224.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,402,4569058,Round plate 1 × 1,Green,21,11,26,1,1,1,normal,,Fixed,6141,2,90.0,-216.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,D,403,6206149,Flower 1 × 1,White,21,11,27,1,1,1,normal,,Fixed,24866,15,90.0,-224.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,404,4569058,Round plate 1 × 1,Green,22,11,26,1,1,1,normal,,Fixed,6141,2,110.0,-216.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,E,405,6299813,Flower 1 × 1,Yellow,22,11,27,1,1,1,normal,,Fixed,24866,14,110.0,-224.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,B,406,4569058,Round plate 1 × 1,Green,24,11,26,1,1,1,normal,,Fixed,6141,2,150.0,-216.0,-110.0,1,0,0,0,1,0,0,0,1
+37,High window boxes,C,407,6206148,Flower 1 × 1,Red,24,11,27,1,1,1,normal,,Fixed,24866,4,150.0,-224.0,-110.0,1,0,0,0,1,0,0,0,1
+38,The jetty,A,408,4113915,Brick 1 × 1,Tan,4,8,25,1,1,3,normal,,Fixed,3005,19,-250.0,-224.0,-170.0,1,0,0,0,1,0,0,0,1
+38,The jetty,B,409,301001,Brick 1 × 4,White,5,8,25,4,1,3,normal,,Fixed,3010,15,-200.0,-224.0,-170.0,1,0,0,0,1,0,0,0,1
+38,The jetty,C,410,4109995,Brick 1 × 2,Tan,9,8,25,2,1,3,normal,,Fixed,3004,19,-140.0,-224.0,-170.0,1,0,0,0,1,0,0,0,1
+38,The jetty,B,411,301001,Brick 1 × 4,White,11,8,25,4,1,3,normal,,Fixed,3010,15,-80.0,-224.0,-170.0,1,0,0,0,1,0,0,0,1
+38,The jetty,A,412,4113915,Brick 1 × 1,Tan,15,8,25,1,1,3,normal,,Fixed,3005,19,-30.0,-224.0,-170.0,1,0,0,0,1,0,0,0,1
+38,The jetty,A,413,4113915,Brick 1 × 1,Tan,16,12,25,1,1,3,normal,,Fixed,3005,19,-10.0,-224.0,-90.0,1,0,0,0,1,0,0,0,1
+38,The jetty,B,414,301001,Brick 1 × 4,White,17,12,25,4,1,3,normal,,Fixed,3010,15,40.0,-224.0,-90.0,1,0,0,0,1,0,0,0,1
+38,The jetty,C,415,4109995,Brick 1 × 2,Tan,21,12,25,2,1,3,normal,,Fixed,3004,19,100.0,-224.0,-90.0,1,0,0,0,1,0,0,0,1
+38,The jetty,B,416,301001,Brick 1 × 4,White,23,12,25,4,1,3,normal,,Fixed,3010,15,160.0,-224.0,-90.0,1,0,0,0,1,0,0,0,1
+38,The jetty,A,417,4113915,Brick 1 × 1,Tan,27,12,25,1,1,3,normal,,Fixed,3005,19,210.0,-224.0,-90.0,1,0,0,0,1,0,0,0,1
+38,The jetty,B,418,301001,Brick 1 × 4,White,15,9,25,1,4,3,normal,,Fixed,3010,15,-30.0,-224.0,-120.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,A,419,301001,Brick 1 × 4,White,4,9,25,1,4,3,normal,,Fixed,3010,15,-250.0,-224.0,-120.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,B,420,362201,Brick 1 × 3,White,4,13,25,1,3,3,normal,,Fixed,3622,15,-250.0,-224.0,-50.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,C,421,4113915,Brick 1 × 1,Tan,4,16,25,1,1,3,normal,,Fixed,3005,19,-250.0,-224.0,-10.0,1,0,0,0,1,0,0,0,1
+39,Side panels,A,422,301001,Brick 1 × 4,White,4,17,25,1,4,3,normal,,Fixed,3010,15,-250.0,-224.0,40.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,C,423,4113915,Brick 1 × 1,Tan,4,21,25,1,1,3,normal,,Fixed,3005,19,-250.0,-224.0,90.0,1,0,0,0,1,0,0,0,1
+39,Side panels,B,424,362201,Brick 1 × 3,White,4,22,25,1,3,3,normal,,Fixed,3622,15,-250.0,-224.0,130.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,B,425,362201,Brick 1 × 3,White,27,13,25,1,3,3,normal,,Fixed,3622,15,210.0,-224.0,-50.0,0,0,-1,0,1,0,1,0,0
+39,Side panels,C,426,4113915,Brick 1 × 1,Tan,27,16,25,1,1,3,normal,,Fixed,3005,19,210.0,-224.0,-10.0,1,0,0,0,1,0,0,0,1
+39,Side panels,C,427,4113915,Brick 1 × 1,Tan,27,21,25,1,1,3,normal,,Fixed,3005,19,210.0,-224.0,90.0,1,0,0,0,1,0,0,0,1
+39,Side panels,B,428,362201,Brick 1 × 3,White,27,22,25,1,3,3,normal,,Fixed,3622,15,210.0,-224.0,130.0,0,0,-1,0,1,0,1,0,0
+40,Rear panels,A,429,4113915,Brick 1 × 1,Tan,4,25,25,1,1,3,normal,,Fixed,3005,19,-250.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,B,430,301001,Brick 1 × 4,White,5,25,25,4,1,3,normal,,Fixed,3010,15,-200.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,C,431,4109995,Brick 1 × 2,Tan,9,25,25,2,1,3,normal,,Fixed,3004,19,-140.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,B,432,301001,Brick 1 × 4,White,11,25,25,4,1,3,normal,,Fixed,3010,15,-80.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,A,433,4113915,Brick 1 × 1,Tan,15,25,25,1,1,3,normal,,Fixed,3005,19,-30.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,A,434,4113915,Brick 1 × 1,Tan,16,25,25,1,1,3,normal,,Fixed,3005,19,-10.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,B,435,301001,Brick 1 × 4,White,17,25,25,4,1,3,normal,,Fixed,3010,15,40.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,C,436,4109995,Brick 1 × 2,Tan,21,25,25,2,1,3,normal,,Fixed,3004,19,100.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,B,437,301001,Brick 1 × 4,White,23,25,25,4,1,3,normal,,Fixed,3010,15,160.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,A,438,4113915,Brick 1 × 1,Tan,27,25,25,1,1,3,normal,,Fixed,3005,19,210.0,-224.0,170.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,D,439,6117418,Brick 2 × 4,Dark red,28,17,22,2,4,3,normal,,Fixed,3001,320,240.0,-200.0,40.0,0,0,-1,0,1,0,1,0,0
+40,Rear panels,E,440,4159739,Brick 2 × 3,Tan,27,17,25,3,2,3,normal,,Fixed,3002,19,230.0,-224.0,20.0,1,0,0,0,1,0,0,0,1
+40,Rear panels,E,441,4159739,Brick 2 × 3,Tan,27,19,25,3,2,3,normal,,Fixed,3002,19,230.0,-224.0,60.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,A,442,4112982,Brick 1 × 6,Tan,4,8,28,6,1,3,normal,,Fixed,3009,19,-200.0,-248.0,-170.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,A,443,4112982,Brick 1 × 6,Tan,10,8,28,6,1,3,normal,,Fixed,3009,19,-80.0,-248.0,-170.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,A,444,4112982,Brick 1 × 6,Tan,16,12,28,6,1,3,normal,,Fixed,3009,19,40.0,-248.0,-90.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,A,445,4112982,Brick 1 × 6,Tan,22,12,28,6,1,3,normal,,Fixed,3009,19,160.0,-248.0,-90.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,B,446,4159774,Brick 1 × 8,Tan,5,25,28,8,1,3,normal,,Fixed,3008,19,-160.0,-248.0,170.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,B,447,4159774,Brick 1 × 8,Tan,13,25,28,8,1,3,normal,,Fixed,3008,19,0.0,-248.0,170.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,A,448,4112982,Brick 1 × 6,Tan,21,25,28,6,1,3,normal,,Fixed,3009,19,140.0,-248.0,170.0,1,0,0,0,1,0,0,0,1
+41,A continuous sill,B,449,4159774,Brick 1 × 8,Tan,4,9,28,1,8,3,normal,,Fixed,3008,19,-250.0,-248.0,-80.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,A,450,4112982,Brick 1 × 6,Tan,4,17,28,1,6,3,normal,,Fixed,3009,19,-250.0,-248.0,60.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,C,451,4162465,Brick 1 × 3,Tan,4,23,28,1,3,3,normal,,Fixed,3622,19,-250.0,-248.0,150.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,B,452,4159774,Brick 1 × 8,Tan,27,13,28,1,8,3,normal,,Fixed,3008,19,210.0,-248.0,0.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,C,453,4162465,Brick 1 × 3,Tan,27,21,28,1,3,3,normal,,Fixed,3622,19,210.0,-248.0,110.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,D,454,4109995,Brick 1 × 2,Tan,27,24,28,1,2,3,normal,,Fixed,3004,19,210.0,-248.0,160.0,0,0,-1,0,1,0,1,0,0
+41,A continuous sill,E,455,4113916,Brick 1 × 4,Tan,15,9,28,1,4,3,normal,,Fixed,3010,19,-30.0,-248.0,-120.0,0,0,-1,0,1,0,1,0,0
+42,Front casements,A,456,4595889,Window 1 × 4 × 3,Reddish brown,8,8,31,4,1,9,normal,,Fixed,60594,70,-140.0,-320.0,-170.0,-1,0,0,0,1,0,0,0,-1
+42,Front casements,B,457,6478177,Lattice 1 × 2 × 3,Black,8,8,31,,,,insert,456,Fixed,60607,0,-107.0,-314.0,-173.5,0,0,1,0,1,0,-1,0,0
+42,Front casements,B,458,6478177,Lattice 1 × 2 × 3,Black,8,8,31,,,,insert,456,Fixed,60607,0,-173.0,-314.0,-173.5,0,0,-1,0,1,0,1,0,0
+42,Front casements,C,459,6057517,Brick 1 × 1 × 3,Tan,4,8,31,1,1,9,normal,,Fixed,14716,19,-250.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+42,Front casements,D,460,6055541,Brick 1 × 1 × 3,White,5,8,31,1,1,9,normal,,Fixed,14716,15,-230.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+42,Front casements,D,461,6055541,Brick 1 × 1 × 3,White,14,8,31,1,1,9,normal,,Fixed,14716,15,-50.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+42,Front casements,C,462,6057517,Brick 1 × 1 × 3,Tan,15,8,31,1,1,9,normal,,Fixed,14716,19,-30.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+42,Front casements,A,463,4595889,Window 1 × 4 × 3,Reddish brown,20,12,31,4,1,9,normal,,Fixed,60594,70,100.0,-320.0,-90.0,-1,0,0,0,1,0,0,0,-1
+42,Front casements,B,464,6478177,Lattice 1 × 2 × 3,Black,20,12,31,,,,insert,463,Fixed,60607,0,133.0,-314.0,-93.5,0,0,1,0,1,0,-1,0,0
+42,Front casements,B,465,6478177,Lattice 1 × 2 × 3,Black,20,12,31,,,,insert,463,Fixed,60607,0,67.0,-314.0,-93.5,0,0,-1,0,1,0,1,0,0
+42,Front casements,C,466,6057517,Brick 1 × 1 × 3,Tan,16,12,31,1,1,9,normal,,Fixed,14716,19,-10.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+42,Front casements,D,467,6055541,Brick 1 × 1 × 3,White,17,12,31,1,1,9,normal,,Fixed,14716,15,10.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+42,Front casements,D,468,6055541,Brick 1 × 1 × 3,White,26,12,31,1,1,9,normal,,Fixed,14716,15,190.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+42,Front casements,C,469,6057517,Brick 1 × 1 × 3,Tan,27,12,31,1,1,9,normal,,Fixed,14716,19,210.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,A,470,6189191,Side studs 1 × 2,Blue,6,8,31,2,1,3,normal,,Fixed,11211,1,-200.0,-272.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,471,241223,Grille 1 × 2,Blue,6,8,31,,,,face,470,Fixed,2412b,1,-200.0,-262.0,-188.0,1,0,0,0,0,-1,0,1,0
+43,Blue shutters • west,A,472,6189191,Side studs 1 × 2,Blue,6,8,34,2,1,3,normal,,Fixed,11211,1,-200.0,-296.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,473,241223,Grille 1 × 2,Blue,6,8,34,,,,face,472,Fixed,2412b,1,-200.0,-286.0,-188.0,1,0,0,0,0,-1,0,1,0
+43,Blue shutters • west,A,474,6189191,Side studs 1 × 2,Blue,6,8,37,2,1,3,normal,,Fixed,11211,1,-200.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,475,241223,Grille 1 × 2,Blue,6,8,37,,,,face,474,Fixed,2412b,1,-200.0,-310.0,-188.0,1,0,0,0,0,-1,0,1,0
+43,Blue shutters • west,A,476,6189191,Side studs 1 × 2,Blue,12,8,31,2,1,3,normal,,Fixed,11211,1,-80.0,-272.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,477,241223,Grille 1 × 2,Blue,12,8,31,,,,face,476,Fixed,2412b,1,-80.0,-262.0,-188.0,1,0,0,0,0,-1,0,1,0
+43,Blue shutters • west,A,478,6189191,Side studs 1 × 2,Blue,12,8,34,2,1,3,normal,,Fixed,11211,1,-80.0,-296.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,479,241223,Grille 1 × 2,Blue,12,8,34,,,,face,478,Fixed,2412b,1,-80.0,-286.0,-188.0,1,0,0,0,0,-1,0,1,0
+43,Blue shutters • west,A,480,6189191,Side studs 1 × 2,Blue,12,8,37,2,1,3,normal,,Fixed,11211,1,-80.0,-320.0,-170.0,1,0,0,0,1,0,0,0,1
+43,Blue shutters • west,B,481,241223,Grille 1 × 2,Blue,12,8,37,,,,face,480,Fixed,2412b,1,-80.0,-310.0,-188.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,482,6189191,Side studs 1 × 2,Blue,18,12,31,2,1,3,normal,,Fixed,11211,1,40.0,-272.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,483,241223,Grille 1 × 2,Blue,18,12,31,,,,face,482,Fixed,2412b,1,40.0,-262.0,-108.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,484,6189191,Side studs 1 × 2,Blue,18,12,34,2,1,3,normal,,Fixed,11211,1,40.0,-296.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,485,241223,Grille 1 × 2,Blue,18,12,34,,,,face,484,Fixed,2412b,1,40.0,-286.0,-108.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,486,6189191,Side studs 1 × 2,Blue,18,12,37,2,1,3,normal,,Fixed,11211,1,40.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,487,241223,Grille 1 × 2,Blue,18,12,37,,,,face,486,Fixed,2412b,1,40.0,-310.0,-108.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,488,6189191,Side studs 1 × 2,Blue,24,12,31,2,1,3,normal,,Fixed,11211,1,160.0,-272.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,489,241223,Grille 1 × 2,Blue,24,12,31,,,,face,488,Fixed,2412b,1,160.0,-262.0,-108.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,490,6189191,Side studs 1 × 2,Blue,24,12,34,2,1,3,normal,,Fixed,11211,1,160.0,-296.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,491,241223,Grille 1 × 2,Blue,24,12,34,,,,face,490,Fixed,2412b,1,160.0,-286.0,-108.0,1,0,0,0,0,-1,0,1,0
+44,Blue shutters • east,A,492,6189191,Side studs 1 × 2,Blue,24,12,37,2,1,3,normal,,Fixed,11211,1,160.0,-320.0,-90.0,1,0,0,0,1,0,0,0,1
+44,Blue shutters • east,B,493,241223,Grille 1 × 2,Blue,24,12,37,,,,face,492,Fixed,2412b,1,160.0,-310.0,-108.0,1,0,0,0,0,-1,0,1,0
+45,The bay return,A,494,301001,Brick 1 × 4,White,15,9,31,1,4,3,normal,,Fixed,3010,15,-30.0,-272.0,-120.0,0,0,-1,0,1,0,1,0,0
+45,The bay return,A,495,301001,Brick 1 × 4,White,15,9,34,1,4,3,normal,,Fixed,3010,15,-30.0,-296.0,-120.0,0,0,-1,0,1,0,1,0,0
+45,The bay return,A,496,301001,Brick 1 × 4,White,15,9,37,1,4,3,normal,,Fixed,3010,15,-30.0,-320.0,-120.0,0,0,-1,0,1,0,1,0,0
+45,The bay return,B,497,4595889,Window 1 × 4 × 3,Reddish brown,4,11,31,1,4,9,normal,,Fixed,60594,70,-250.0,-320.0,-80.0,0,0,-1,0,1,0,1,0,0
+45,The bay return,C,498,6478177,Lattice 1 × 2 × 3,Black,4,11,31,,,,insert,497,Fixed,60607,0,-253.5,-314.0,-113.0,-1,0,0,0,1,0,0,0,-1
+45,The bay return,C,499,6478177,Lattice 1 × 2 × 3,Black,4,11,31,,,,insert,497,Fixed,60607,0,-253.5,-314.0,-47.0,1,0,0,0,1,0,0,0,1
+45,The bay return,B,500,4595889,Window 1 × 4 × 3,Reddish brown,4,19,31,1,4,9,normal,,Fixed,60594,70,-250.0,-320.0,80.0,0,0,-1,0,1,0,1,0,0
+45,The bay return,C,501,6478177,Lattice 1 × 2 × 3,Black,4,19,31,,,,insert,500,Fixed,60607,0,-253.5,-314.0,47.0,-1,0,0,0,1,0,0,0,-1
+45,The bay return,C,502,6478177,Lattice 1 × 2 × 3,Black,4,19,31,,,,insert,500,Fixed,60607,0,-253.5,-314.0,113.0,1,0,0,0,1,0,0,0,1
+45,The bay return,D,503,6055541,Brick 1 × 1 × 3,White,4,9,31,1,1,9,normal,,Fixed,14716,15,-250.0,-320.0,-150.0,1,0,0,0,1,0,0,0,1
+45,The bay return,E,504,6057517,Brick 1 × 1 × 3,Tan,4,10,31,1,1,9,normal,,Fixed,14716,19,-250.0,-320.0,-130.0,1,0,0,0,1,0,0,0,1
+45,The bay return,D,505,6055541,Brick 1 × 1 × 3,White,4,23,31,1,1,9,normal,,Fixed,14716,15,-250.0,-320.0,130.0,1,0,0,0,1,0,0,0,1
+45,The bay return,E,506,6057517,Brick 1 × 1 × 3,Tan,4,24,31,1,1,9,normal,,Fixed,14716,19,-250.0,-320.0,150.0,1,0,0,0,1,0,0,0,1
+46,Side timbers,A,507,301001,Brick 1 × 4,White,4,15,31,1,4,3,normal,,Fixed,3010,15,-250.0,-272.0,0.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,A,508,301001,Brick 1 × 4,White,4,15,34,1,4,3,normal,,Fixed,3010,15,-250.0,-296.0,0.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,A,509,301001,Brick 1 × 4,White,4,15,37,1,4,3,normal,,Fixed,3010,15,-250.0,-320.0,0.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,A,510,301001,Brick 1 × 4,White,27,17,31,1,4,3,normal,,Fixed,3010,15,210.0,-272.0,40.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,A,511,301001,Brick 1 × 4,White,27,17,34,1,4,3,normal,,Fixed,3010,15,210.0,-296.0,40.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,A,512,301001,Brick 1 × 4,White,27,17,37,1,4,3,normal,,Fixed,3010,15,210.0,-320.0,40.0,0,0,-1,0,1,0,1,0,0
+46,Side timbers,B,513,4595889,Window 1 × 4 × 3,Reddish brown,27,13,31,1,4,9,normal,,Fixed,60594,70,210.0,-320.0,-40.0,0,0,1,0,1,0,-1,0,0
+46,Side timbers,C,514,6478177,Lattice 1 × 2 × 3,Black,27,13,31,,,,insert,513,Fixed,60607,0,213.5,-314.0,-7.0,1,0,0,0,1,0,0,0,1
+46,Side timbers,C,515,6478177,Lattice 1 × 2 × 3,Black,27,13,31,,,,insert,513,Fixed,60607,0,213.5,-314.0,-73.0,-1,0,0,0,1,0,0,0,-1
+46,Side timbers,B,516,4595889,Window 1 × 4 × 3,Reddish brown,27,21,31,1,4,9,normal,,Fixed,60594,70,210.0,-320.0,120.0,0,0,1,0,1,0,-1,0,0
+46,Side timbers,C,517,6478177,Lattice 1 × 2 × 3,Black,27,21,31,,,,insert,516,Fixed,60607,0,213.5,-314.0,153.0,1,0,0,0,1,0,0,0,1
+46,Side timbers,C,518,6478177,Lattice 1 × 2 × 3,Black,27,21,31,,,,insert,516,Fixed,60607,0,213.5,-314.0,87.0,-1,0,0,0,1,0,0,0,-1
+47,Garden casements,A,519,4595889,Window 1 × 4 × 3,Reddish brown,8,25,31,4,1,9,normal,,Fixed,60594,70,-140.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,B,520,6478177,Lattice 1 × 2 × 3,Black,8,25,31,,,,insert,519,Fixed,60607,0,-173.0,-314.0,173.5,0,0,-1,0,1,0,1,0,0
+47,Garden casements,B,521,6478177,Lattice 1 × 2 × 3,Black,8,25,31,,,,insert,519,Fixed,60607,0,-107.0,-314.0,173.5,0,0,1,0,1,0,-1,0,0
+47,Garden casements,C,522,6057517,Brick 1 × 1 × 3,Tan,4,25,31,1,1,9,normal,,Fixed,14716,19,-250.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,C,523,6057517,Brick 1 × 1 × 3,Tan,15,25,31,1,1,9,normal,,Fixed,14716,19,-30.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,524,362201,Brick 1 × 3,White,5,25,31,3,1,3,normal,,Fixed,3622,15,-210.0,-272.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,525,362201,Brick 1 × 3,White,5,25,34,3,1,3,normal,,Fixed,3622,15,-210.0,-296.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,526,362201,Brick 1 × 3,White,5,25,37,3,1,3,normal,,Fixed,3622,15,-210.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,A,527,4595889,Window 1 × 4 × 3,Reddish brown,20,25,31,4,1,9,normal,,Fixed,60594,70,100.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,B,528,6478177,Lattice 1 × 2 × 3,Black,20,25,31,,,,insert,527,Fixed,60607,0,67.0,-314.0,173.5,0,0,-1,0,1,0,1,0,0
+47,Garden casements,B,529,6478177,Lattice 1 × 2 × 3,Black,20,25,31,,,,insert,527,Fixed,60607,0,133.0,-314.0,173.5,0,0,1,0,1,0,-1,0,0
+47,Garden casements,C,530,6057517,Brick 1 × 1 × 3,Tan,16,25,31,1,1,9,normal,,Fixed,14716,19,-10.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,C,531,6057517,Brick 1 × 1 × 3,Tan,27,25,31,1,1,9,normal,,Fixed,14716,19,210.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,532,362201,Brick 1 × 3,White,17,25,31,3,1,3,normal,,Fixed,3622,15,30.0,-272.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,533,362201,Brick 1 × 3,White,17,25,34,3,1,3,normal,,Fixed,3622,15,30.0,-296.0,170.0,1,0,0,0,1,0,0,0,1
+47,Garden casements,D,534,362201,Brick 1 × 3,White,17,25,37,3,1,3,normal,,Fixed,3622,15,30.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,535,362201,Brick 1 × 3,White,12,25,31,3,1,3,normal,,Fixed,3622,15,-70.0,-272.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,536,362201,Brick 1 × 3,White,12,25,34,3,1,3,normal,,Fixed,3622,15,-70.0,-296.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,537,362201,Brick 1 × 3,White,12,25,37,3,1,3,normal,,Fixed,3622,15,-70.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,538,362201,Brick 1 × 3,White,24,25,31,3,1,3,normal,,Fixed,3622,15,170.0,-272.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,539,362201,Brick 1 × 3,White,24,25,34,3,1,3,normal,,Fixed,3622,15,170.0,-296.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,A,540,362201,Brick 1 × 3,White,24,25,37,3,1,3,normal,,Fixed,3622,15,170.0,-320.0,170.0,1,0,0,0,1,0,0,0,1
+48,Finish the rear wall,B,541,6361793,Masonry 1 × 2,Reddish brown,28,17,28,1,2,3,normal,,Fixed,98283,70,230.0,-248.0,20.0,0,0,-1,0,1,0,1,0,0
+48,Finish the rear wall,C,542,6093908,Masonry 1 × 2,Dark red,28,19,28,1,2,3,normal,,Fixed,98283,320,230.0,-248.0,60.0,0,0,-1,0,1,0,1,0,0
+48,Finish the rear wall,C,543,6093908,Masonry 1 × 2,Dark red,29,17,28,1,2,3,normal,,Fixed,98283,320,250.0,-248.0,20.0,0,0,-1,0,1,0,1,0,0
+48,Finish the rear wall,B,544,6361793,Masonry 1 × 2,Reddish brown,29,19,28,1,2,3,normal,,Fixed,98283,70,250.0,-248.0,60.0,0,0,-1,0,1,0,1,0,0
+48,Finish the rear wall,D,545,6117418,Brick 2 × 4,Dark red,28,17,31,2,4,3,normal,,Fixed,3001,320,240.0,-272.0,40.0,0,0,-1,0,1,0,1,0,0
+49,Wall plates,A,546,4159774,Brick 1 × 8,Tan,4,8,40,8,1,3,normal,,Fixed,3008,19,-180.0,-344.0,-170.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,B,547,4113916,Brick 1 × 4,Tan,12,8,40,4,1,3,normal,,Fixed,3010,19,-60.0,-344.0,-170.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,C,548,4112982,Brick 1 × 6,Tan,15,12,40,6,1,3,normal,,Fixed,3009,19,20.0,-344.0,-90.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,C,549,4112982,Brick 1 × 6,Tan,21,12,40,6,1,3,normal,,Fixed,3009,19,140.0,-344.0,-90.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,D,550,4113915,Brick 1 × 1,Tan,27,12,40,1,1,3,normal,,Fixed,3005,19,210.0,-344.0,-90.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,A,551,4159774,Brick 1 × 8,Tan,4,25,40,8,1,3,normal,,Fixed,3008,19,-180.0,-344.0,170.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,A,552,4159774,Brick 1 × 8,Tan,12,25,40,8,1,3,normal,,Fixed,3008,19,-20.0,-344.0,170.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,A,553,4159774,Brick 1 × 8,Tan,20,25,40,8,1,3,normal,,Fixed,3008,19,140.0,-344.0,170.0,1,0,0,0,1,0,0,0,1
+49,Wall plates,A,554,4159774,Brick 1 × 8,Tan,4,9,40,1,8,3,normal,,Fixed,3008,19,-250.0,-344.0,-80.0,0,0,-1,0,1,0,1,0,0
+49,Wall plates,A,555,4159774,Brick 1 × 8,Tan,4,17,40,1,8,3,normal,,Fixed,3008,19,-250.0,-344.0,80.0,0,0,-1,0,1,0,1,0,0
+49,Wall plates,B,556,4113916,Brick 1 × 4,Tan,27,13,40,1,4,3,normal,,Fixed,3010,19,210.0,-344.0,-40.0,0,0,-1,0,1,0,1,0,0
+49,Wall plates,B,557,4113916,Brick 1 × 4,Tan,27,21,40,1,4,3,normal,,Fixed,3010,19,210.0,-344.0,120.0,0,0,-1,0,1,0,1,0,0
+49,Wall plates,E,558,4162465,Brick 1 × 3,Tan,15,9,40,1,3,3,normal,,Fixed,3622,19,-30.0,-344.0,-130.0,0,0,-1,0,1,0,1,0,0
+50,The attic floor,A,559,4211210,Brick 2 × 2,Reddish brown,28,17,34,2,2,3,normal,,Fixed,3003,70,240.0,-296.0,20.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,B,560,4539104,Brick 2 × 2,Dark red,28,19,34,2,2,3,normal,,Fixed,3003,320,240.0,-296.0,60.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,C,561,6361793,Masonry 1 × 2,Reddish brown,28,17,37,1,2,3,normal,,Fixed,98283,70,230.0,-320.0,20.0,0,0,-1,0,1,0,1,0,0
+50,The attic floor,D,562,6093908,Masonry 1 × 2,Dark red,28,19,37,1,2,3,normal,,Fixed,98283,320,230.0,-320.0,60.0,0,0,-1,0,1,0,1,0,0
+50,The attic floor,D,563,6093908,Masonry 1 × 2,Dark red,29,17,37,1,2,3,normal,,Fixed,98283,320,250.0,-320.0,20.0,0,0,-1,0,1,0,1,0,0
+50,The attic floor,C,564,6361793,Masonry 1 × 2,Reddish brown,29,19,37,1,2,3,normal,,Fixed,98283,70,250.0,-320.0,60.0,0,0,-1,0,1,0,1,0,0
+50,The attic floor,E,565,4216668,Brick 2 × 3,Reddish brown,27,17,40,3,2,3,normal,,Fixed,3002,70,230.0,-344.0,20.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,E,566,4216668,Brick 2 × 3,Reddish brown,27,19,40,3,2,3,normal,,Fixed,3002,70,230.0,-344.0,60.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,A,567,4211210,Brick 2 × 2,Reddish brown,28,17,43,2,2,3,normal,,Fixed,3003,70,240.0,-368.0,20.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,B,568,4539104,Brick 2 × 2,Dark red,28,19,43,2,2,3,normal,,Fixed,3003,320,240.0,-368.0,60.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,F,569,4570111,Plate 8 × 8,Dark tan,4,18,43,8,8,1,normal,,Fixed,41539,28,-180.0,-352.0,100.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,F,570,4570111,Plate 8 × 8,Dark tan,12,18,43,8,8,1,normal,,Fixed,41539,28,-20.0,-352.0,100.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,F,571,4570111,Plate 8 × 8,Dark tan,20,18,43,8,8,1,normal,,Fixed,41539,28,140.0,-352.0,100.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,G,572,6185313,Plate 6 × 12,Tan,4,12,43,12,6,1,normal,,Fixed,3028,19,-140.0,-352.0,-40.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,G,573,6185313,Plate 6 × 12,Tan,16,12,43,12,6,1,normal,,Fixed,3028,19,100.0,-352.0,-40.0,1,0,0,0,1,0,0,0,1
+50,The attic floor,H,574,6114515,Plate 4 × 12,Dark tan,4,8,43,12,4,1,normal,,Fixed,3029,28,-140.0,-352.0,-140.0,1,0,0,0,1,0,0,0,1
+51,Set the eaves,A,575,4609726,Plate 8 × 16,Tan,3,11,44,8,16,1,normal,,Fixed,92438,19,-200.0,-360.0,40.0,0,0,-1,0,1,0,1,0,0
+51,Set the eaves,A,576,4609726,Plate 8 × 16,Tan,11,11,44,8,16,1,normal,,Fixed,92438,19,-40.0,-360.0,40.0,0,0,-1,0,1,0,1,0,0
+51,Set the eaves,A,577,4609726,Plate 8 × 16,Tan,19,11,44,8,16,1,normal,,Fixed,92438,19,120.0,-360.0,40.0,0,0,-1,0,1,0,1,0,0
+51,Set the eaves,B,578,4114324,Plate 1 × 8,Tan,27,11,44,1,8,1,normal,,Fixed,3460,19,210.0,-360.0,-40.0,0,0,-1,0,1,0,1,0,0
+51,Set the eaves,B,579,4114324,Plate 1 × 8,Tan,27,19,44,1,8,1,normal,,Fixed,3460,19,210.0,-360.0,120.0,0,0,-1,0,1,0,1,0,0
+51,Set the eaves,C,580,4509897,Plate 4 × 8,Tan,3,7,44,8,4,1,normal,,Fixed,3035,19,-200.0,-360.0,-160.0,1,0,0,0,1,0,0,0,1
+51,Set the eaves,D,581,4114001,Plate 4 × 6,Tan,11,7,44,6,4,1,normal,,Fixed,3032,19,-60.0,-360.0,-160.0,1,0,0,0,1,0,0,0,1
+52,Roof 1  /  Front and side gables,A,582,4109995,Brick 1 × 2,Tan,5,7,45,2,1,3,normal,,Fixed,3004,19,-220.0,-384.0,-190.0,1,0,0,0,1,0,0,0,1
+52,Roof 1  /  Front and side gables,B,583,300901,Brick 1 × 6,White,7,7,45,6,1,3,normal,,Fixed,3009,15,-140.0,-384.0,-190.0,1,0,0,0,1,0,0,0,1
+52,Roof 1  /  Front and side gables,A,584,4109995,Brick 1 × 2,Tan,13,7,45,2,1,3,normal,,Fixed,3004,19,-60.0,-384.0,-190.0,1,0,0,0,1,0,0,0,1
+52,Roof 1  /  Front and side gables,C,585,4112982,Brick 1 × 6,Tan,3,13,45,1,6,3,normal,,Fixed,3009,19,-270.0,-384.0,-20.0,0,0,-1,0,1,0,1,0,0
+52,Roof 1  /  Front and side gables,C,586,4112982,Brick 1 × 6,Tan,3,19,45,1,6,3,normal,,Fixed,3009,19,-270.0,-384.0,100.0,0,0,-1,0,1,0,1,0,0
+52,Roof 1  /  Front and side gables,C,587,4112982,Brick 1 × 6,Tan,27,13,45,1,6,3,normal,,Fixed,3009,19,210.0,-384.0,-20.0,0,0,-1,0,1,0,1,0,0
+52,Roof 1  /  Front and side gables,C,588,4112982,Brick 1 × 6,Tan,27,19,45,1,6,3,normal,,Fixed,3009,19,210.0,-384.0,100.0,0,0,-1,0,1,0,1,0,0
+53,Roof 1  /  Bay support,A,589,6033776,Brick 2 × 8,White,5,8,45,8,2,3,normal,,Fixed,3007,15,-160.0,-384.0,-160.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,B,590,300301,Brick 2 × 2,White,13,8,45,2,2,3,normal,,Fixed,3003,15,-60.0,-384.0,-160.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,A,591,6033776,Brick 2 × 8,White,5,10,45,8,2,3,normal,,Fixed,3007,15,-160.0,-384.0,-120.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,B,592,300301,Brick 2 × 2,White,13,10,45,2,2,3,normal,,Fixed,3003,15,-60.0,-384.0,-120.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,C,593,300401,Brick 1 × 2,White,5,12,45,2,1,3,normal,,Fixed,3004,15,-220.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,D,594,300801,Brick 1 × 8,White,7,12,45,8,1,3,normal,,Fixed,3008,15,-120.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,E,595,4181142,Brick 2 × 6,White,4,13,45,6,2,3,normal,,Fixed,2456,15,-200.0,-384.0,-60.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,A,596,6033776,Brick 2 × 8,White,10,13,45,8,2,3,normal,,Fixed,3007,15,-60.0,-384.0,-60.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,A,597,6033776,Brick 2 × 8,White,18,13,45,8,2,3,normal,,Fixed,3007,15,100.0,-384.0,-60.0,1,0,0,0,1,0,0,0,1
+53,Roof 1  /  Bay support,C,598,300401,Brick 1 × 2,White,26,13,45,1,2,3,normal,,Fixed,3004,15,190.0,-384.0,-60.0,0,0,-1,0,1,0,1,0,0
+54,Roof 1  /  The cross beams,A,599,4181142,Brick 2 × 6,White,4,15,45,6,2,3,normal,,Fixed,2456,15,-200.0,-384.0,-20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,B,600,6033776,Brick 2 × 8,White,10,15,45,8,2,3,normal,,Fixed,3007,15,-60.0,-384.0,-20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,B,601,6033776,Brick 2 × 8,White,18,15,45,8,2,3,normal,,Fixed,3007,15,100.0,-384.0,-20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,C,602,300401,Brick 1 × 2,White,26,15,45,1,2,3,normal,,Fixed,3004,15,190.0,-384.0,-20.0,0,0,-1,0,1,0,1,0,0
+54,Roof 1  /  The cross beams,B,603,6033776,Brick 2 × 8,White,4,17,45,8,2,3,normal,,Fixed,3007,15,-180.0,-384.0,20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,B,604,6033776,Brick 2 × 8,White,12,17,45,8,2,3,normal,,Fixed,3007,15,-20.0,-384.0,20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,A,605,4181142,Brick 2 × 6,White,20,17,45,6,2,3,normal,,Fixed,2456,15,120.0,-384.0,20.0,1,0,0,0,1,0,0,0,1
+54,Roof 1  /  The cross beams,C,606,300401,Brick 1 × 2,White,26,17,45,1,2,3,normal,,Fixed,3004,15,190.0,-384.0,20.0,0,0,-1,0,1,0,1,0,0
+55,Roof 1  /  Rear support,A,607,4181142,Brick 2 × 6,White,4,19,45,6,2,3,normal,,Fixed,2456,15,-200.0,-384.0,60.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,B,608,6033776,Brick 2 × 8,White,10,19,45,8,2,3,normal,,Fixed,3007,15,-60.0,-384.0,60.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,B,609,6033776,Brick 2 × 8,White,18,19,45,8,2,3,normal,,Fixed,3007,15,100.0,-384.0,60.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,C,610,300401,Brick 1 × 2,White,26,19,45,1,2,3,normal,,Fixed,3004,15,190.0,-384.0,60.0,0,0,-1,0,1,0,1,0,0
+55,Roof 1  /  Rear support,B,611,6033776,Brick 2 × 8,White,4,21,45,8,2,3,normal,,Fixed,3007,15,-180.0,-384.0,100.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,B,612,6033776,Brick 2 × 8,White,12,21,45,8,2,3,normal,,Fixed,3007,15,-20.0,-384.0,100.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,A,613,4181142,Brick 2 × 6,White,20,21,45,6,2,3,normal,,Fixed,2456,15,120.0,-384.0,100.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,C,614,300401,Brick 1 × 2,White,26,21,45,1,2,3,normal,,Fixed,3004,15,190.0,-384.0,100.0,0,0,-1,0,1,0,1,0,0
+55,Roof 1  /  Rear support,C,615,300401,Brick 1 × 2,White,4,23,45,1,2,3,normal,,Fixed,3004,15,-250.0,-384.0,140.0,0,0,-1,0,1,0,1,0,0
+55,Roof 1  /  Rear support,A,616,4181142,Brick 2 × 6,White,5,23,45,6,2,3,normal,,Fixed,2456,15,-180.0,-384.0,140.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,B,617,6033776,Brick 2 × 8,White,11,23,45,8,2,3,normal,,Fixed,3007,15,-40.0,-384.0,140.0,1,0,0,0,1,0,0,0,1
+55,Roof 1  /  Rear support,B,618,6033776,Brick 2 × 8,White,19,23,45,8,2,3,normal,,Fixed,3007,15,120.0,-384.0,140.0,1,0,0,0,1,0,0,0,1
+56,Roof 1  /  The projecting peak,A,619,4609925,45° slope 2 × 2,Dark red,3,7,45,2,2,3,normal,,Fixed,3039,320,-250.0,-384.0,-180.0,0,0,1,0,1,0,-1,0,0
+56,Roof 1  /  The projecting peak,A,620,4609925,45° slope 2 × 2,Dark red,3,9,45,2,2,3,normal,,Fixed,3039,320,-250.0,-384.0,-140.0,0,0,1,0,1,0,-1,0,0
+56,Roof 1  /  The projecting peak,B,621,4121934,45° slope 1 × 2,Red,3,11,45,2,1,3,normal,,Fixed,3040b,4,-250.0,-384.0,-110.0,0,0,1,0,1,0,-1,0,0
+56,Roof 1  /  The projecting peak,C,622,4541526,45° slope 1 × 2,Dark red,3,12,45,2,1,3,normal,,Fixed,3040b,320,-250.0,-384.0,-90.0,0,0,1,0,1,0,-1,0,0
+56,Roof 1  /  The projecting peak,A,623,4609925,45° slope 2 × 2,Dark red,15,7,45,2,2,3,normal,,Fixed,3039,320,-30.0,-384.0,-180.0,0,0,-1,0,1,0,1,0,0
+56,Roof 1  /  The projecting peak,C,624,4541526,45° slope 1 × 2,Dark red,15,9,45,2,1,3,normal,,Fixed,3040b,320,-30.0,-384.0,-150.0,0,0,-1,0,1,0,1,0,0
+56,Roof 1  /  The projecting peak,D,625,303921,45° slope 2 × 2,Red,15,10,45,2,2,3,normal,,Fixed,3039,4,-30.0,-384.0,-120.0,0,0,-1,0,1,0,1,0,0
+56,Roof 1  /  The projecting peak,C,626,4541526,45° slope 1 × 2,Dark red,15,12,45,2,1,3,normal,,Fixed,3040b,320,-30.0,-384.0,-90.0,0,0,-1,0,1,0,1,0,0
+57,Roof 1  /  Street shingles,A,627,4609925,45° slope 2 × 2,Dark red,17,11,45,2,2,3,normal,,Fixed,3039,320,20.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,B,628,4541526,45° slope 1 × 2,Dark red,19,11,45,1,2,3,normal,,Fixed,3040b,320,50.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,B,629,4541526,45° slope 1 × 2,Dark red,20,11,45,1,2,3,normal,,Fixed,3040b,320,70.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,A,630,4609925,45° slope 2 × 2,Dark red,21,11,45,2,2,3,normal,,Fixed,3039,320,100.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,C,631,4121934,45° slope 1 × 2,Red,23,11,45,1,2,3,normal,,Fixed,3040b,4,130.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,D,632,303921,45° slope 2 × 2,Red,24,11,45,2,2,3,normal,,Fixed,3039,4,160.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,C,633,4121934,45° slope 1 × 2,Red,26,11,45,1,2,3,normal,,Fixed,3040b,4,190.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+57,Roof 1  /  Street shingles,B,634,4541526,45° slope 1 × 2,Dark red,27,11,45,1,2,3,normal,,Fixed,3040b,320,210.0,-384.0,-90.0,1,0,0,0,1,0,0,0,1
+58,Roof 1  /  Garden shingles,A,635,4541526,45° slope 1 × 2,Dark red,3,25,45,1,2,3,normal,,Fixed,3040b,320,-270.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,636,4541526,45° slope 1 × 2,Dark red,4,25,45,1,2,3,normal,,Fixed,3040b,320,-250.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,637,4541526,45° slope 1 × 2,Dark red,5,25,45,1,2,3,normal,,Fixed,3040b,320,-230.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,638,4541526,45° slope 1 × 2,Dark red,6,25,45,1,2,3,normal,,Fixed,3040b,320,-210.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,B,639,4121934,45° slope 1 × 2,Red,7,25,45,1,2,3,normal,,Fixed,3040b,4,-190.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,C,640,4609925,45° slope 2 × 2,Dark red,8,25,45,2,2,3,normal,,Fixed,3039,320,-160.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,641,4541526,45° slope 1 × 2,Dark red,10,25,45,1,2,3,normal,,Fixed,3040b,320,-130.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,642,4541526,45° slope 1 × 2,Dark red,11,25,45,1,2,3,normal,,Fixed,3040b,320,-110.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,D,643,303921,45° slope 2 × 2,Red,12,25,45,2,2,3,normal,,Fixed,3039,4,-80.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,644,4541526,45° slope 1 × 2,Dark red,14,25,45,1,2,3,normal,,Fixed,3040b,320,-50.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,D,645,303921,45° slope 2 × 2,Red,15,25,45,2,2,3,normal,,Fixed,3039,4,-20.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,646,4541526,45° slope 1 × 2,Dark red,17,25,45,1,2,3,normal,,Fixed,3040b,320,10.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,647,4541526,45° slope 1 × 2,Dark red,18,25,45,1,2,3,normal,,Fixed,3040b,320,30.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,C,648,4609925,45° slope 2 × 2,Dark red,19,25,45,2,2,3,normal,,Fixed,3039,320,60.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,C,649,4609925,45° slope 2 × 2,Dark red,21,25,45,2,2,3,normal,,Fixed,3039,320,100.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,B,650,4121934,45° slope 1 × 2,Red,23,25,45,1,2,3,normal,,Fixed,3040b,4,130.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,651,4541526,45° slope 1 × 2,Dark red,24,25,45,1,2,3,normal,,Fixed,3040b,320,150.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,D,652,303921,45° slope 2 × 2,Red,25,25,45,2,2,3,normal,,Fixed,3039,4,180.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+58,Roof 1  /  Garden shingles,A,653,4541526,45° slope 1 × 2,Dark red,27,25,45,1,2,3,normal,,Fixed,3040b,320,210.0,-384.0,170.0,-1,0,0,0,1,0,0,0,-1
+59,Roof 2  /  Front and side gables,A,654,4113915,Brick 1 × 1,Tan,6,7,48,1,1,3,normal,,Fixed,3005,19,-210.0,-408.0,-190.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,B,655,300501,Brick 1 × 1,White,7,7,48,1,1,3,normal,,Fixed,3005,15,-190.0,-408.0,-190.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,C,656,4595889,Window 1 × 4 × 3,Reddish brown,8,7,48,4,1,9,normal,,Fixed,60594,70,-140.0,-456.0,-190.0,-1,0,0,0,1,0,0,0,-1
+59,Roof 2  /  Front and side gables,D,657,6478177,Lattice 1 × 2 × 3,Black,8,7,48,,,,insert,656,Fixed,60607,0,-107.0,-450.0,-193.5,0,0,1,0,1,0,-1,0,0
+59,Roof 2  /  Front and side gables,D,658,6478177,Lattice 1 × 2 × 3,Black,8,7,48,,,,insert,656,Fixed,60607,0,-173.0,-450.0,-193.5,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,B,659,300501,Brick 1 × 1,White,12,7,48,1,1,3,normal,,Fixed,3005,15,-90.0,-408.0,-190.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,A,660,4113915,Brick 1 × 1,Tan,13,7,48,1,1,3,normal,,Fixed,3005,19,-70.0,-408.0,-190.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,A,661,4113915,Brick 1 × 1,Tan,3,14,48,1,1,3,normal,,Fixed,3005,19,-270.0,-408.0,-50.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,E,662,362201,Brick 1 × 3,White,3,15,48,1,3,3,normal,,Fixed,3622,15,-270.0,-408.0,-10.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,F,663,4109995,Brick 1 × 2,Tan,3,18,48,1,2,3,normal,,Fixed,3004,19,-270.0,-408.0,40.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,E,664,362201,Brick 1 × 3,White,3,20,48,1,3,3,normal,,Fixed,3622,15,-270.0,-408.0,90.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,A,665,4113915,Brick 1 × 1,Tan,3,23,48,1,1,3,normal,,Fixed,3005,19,-270.0,-408.0,130.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,A,666,4113915,Brick 1 × 1,Tan,27,14,48,1,1,3,normal,,Fixed,3005,19,210.0,-408.0,-50.0,1,0,0,0,1,0,0,0,1
+59,Roof 2  /  Front and side gables,E,667,362201,Brick 1 × 3,White,27,15,48,1,3,3,normal,,Fixed,3622,15,210.0,-408.0,-10.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,F,668,4109995,Brick 1 × 2,Tan,27,18,48,1,2,3,normal,,Fixed,3004,19,210.0,-408.0,40.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,E,669,362201,Brick 1 × 3,White,27,20,48,1,3,3,normal,,Fixed,3622,15,210.0,-408.0,90.0,0,0,-1,0,1,0,1,0,0
+59,Roof 2  /  Front and side gables,A,670,4113915,Brick 1 × 1,Tan,27,23,48,1,1,3,normal,,Fixed,3005,19,210.0,-408.0,130.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,A,671,6033776,Brick 2 × 8,White,6,8,48,8,2,3,normal,,Fixed,3007,15,-140.0,-408.0,-160.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,A,672,6033776,Brick 2 × 8,White,6,10,48,8,2,3,normal,,Fixed,3007,15,-140.0,-408.0,-120.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,A,673,6033776,Brick 2 × 8,White,6,12,48,8,2,3,normal,,Fixed,3007,15,-140.0,-408.0,-80.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,A,674,6033776,Brick 2 × 8,White,4,14,48,8,2,3,normal,,Fixed,3007,15,-180.0,-408.0,-40.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,A,675,6033776,Brick 2 × 8,White,12,14,48,8,2,3,normal,,Fixed,3007,15,-20.0,-408.0,-40.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,B,676,4181142,Brick 2 × 6,White,20,14,48,6,2,3,normal,,Fixed,2456,15,120.0,-408.0,-40.0,1,0,0,0,1,0,0,0,1
+60,Roof 2  /  Bay support,C,677,300401,Brick 1 × 2,White,26,14,48,1,2,3,normal,,Fixed,3004,15,190.0,-408.0,-40.0,0,0,-1,0,1,0,1,0,0
+61,Roof 2  /  The cross beams,A,678,6033776,Brick 2 × 8,White,4,16,48,8,2,3,normal,,Fixed,3007,15,-180.0,-408.0,0.0,1,0,0,0,1,0,0,0,1
+61,Roof 2  /  The cross beams,A,679,6033776,Brick 2 × 8,White,12,16,48,8,2,3,normal,,Fixed,3007,15,-20.0,-408.0,0.0,1,0,0,0,1,0,0,0,1
+61,Roof 2  /  The cross beams,B,680,4181142,Brick 2 × 6,White,20,16,48,6,2,3,normal,,Fixed,2456,15,120.0,-408.0,0.0,1,0,0,0,1,0,0,0,1
+61,Roof 2  /  The cross beams,C,681,300401,Brick 1 × 2,White,26,16,48,1,2,3,normal,,Fixed,3004,15,190.0,-408.0,0.0,0,0,-1,0,1,0,1,0,0
+61,Roof 2  /  The cross beams,C,682,300401,Brick 1 × 2,White,4,18,48,1,2,3,normal,,Fixed,3004,15,-250.0,-408.0,40.0,0,0,-1,0,1,0,1,0,0
+61,Roof 2  /  The cross beams,B,683,4181142,Brick 2 × 6,White,5,18,48,6,2,3,normal,,Fixed,2456,15,-180.0,-408.0,40.0,1,0,0,0,1,0,0,0,1
+61,Roof 2  /  The cross beams,A,684,6033776,Brick 2 × 8,White,11,18,48,8,2,3,normal,,Fixed,3007,15,-40.0,-408.0,40.0,1,0,0,0,1,0,0,0,1
+61,Roof 2  /  The cross beams,A,685,6033776,Brick 2 × 8,White,19,18,48,8,2,3,normal,,Fixed,3007,15,120.0,-408.0,40.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,A,686,6033776,Brick 2 × 8,White,4,20,48,8,2,3,normal,,Fixed,3007,15,-180.0,-408.0,80.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,A,687,6033776,Brick 2 × 8,White,12,20,48,8,2,3,normal,,Fixed,3007,15,-20.0,-408.0,80.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,B,688,4181142,Brick 2 × 6,White,20,20,48,6,2,3,normal,,Fixed,2456,15,120.0,-408.0,80.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,C,689,300401,Brick 1 × 2,White,26,20,48,1,2,3,normal,,Fixed,3004,15,190.0,-408.0,80.0,0,0,-1,0,1,0,1,0,0
+62,Roof 2  /  Rear support,C,690,300401,Brick 1 × 2,White,4,22,48,1,2,3,normal,,Fixed,3004,15,-250.0,-408.0,120.0,0,0,-1,0,1,0,1,0,0
+62,Roof 2  /  Rear support,B,691,4181142,Brick 2 × 6,White,5,22,48,6,2,3,normal,,Fixed,2456,15,-180.0,-408.0,120.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,A,692,6033776,Brick 2 × 8,White,11,22,48,8,2,3,normal,,Fixed,3007,15,-40.0,-408.0,120.0,1,0,0,0,1,0,0,0,1
+62,Roof 2  /  Rear support,A,693,6033776,Brick 2 × 8,White,19,22,48,8,2,3,normal,,Fixed,3007,15,120.0,-408.0,120.0,1,0,0,0,1,0,0,0,1
+63,Roof 2  /  The projecting peak,A,694,4609925,45° slope 2 × 2,Dark red,4,7,48,2,2,3,normal,,Fixed,3039,320,-230.0,-408.0,-180.0,0,0,1,0,1,0,-1,0,0
+63,Roof 2  /  The projecting peak,B,695,4121934,45° slope 1 × 2,Red,4,9,48,2,1,3,normal,,Fixed,3040b,4,-230.0,-408.0,-150.0,0,0,1,0,1,0,-1,0,0
+63,Roof 2  /  The projecting peak,C,696,4541526,45° slope 1 × 2,Dark red,4,10,48,2,1,3,normal,,Fixed,3040b,320,-230.0,-408.0,-130.0,0,0,1,0,1,0,-1,0,0
+63,Roof 2  /  The projecting peak,A,697,4609925,45° slope 2 × 2,Dark red,4,11,48,2,2,3,normal,,Fixed,3039,320,-230.0,-408.0,-100.0,0,0,1,0,1,0,-1,0,0
+63,Roof 2  /  The projecting peak,C,698,4541526,45° slope 1 × 2,Dark red,4,13,48,2,1,3,normal,,Fixed,3040b,320,-230.0,-408.0,-70.0,0,0,1,0,1,0,-1,0,0
+63,Roof 2  /  The projecting peak,C,699,4541526,45° slope 1 × 2,Dark red,14,7,48,2,1,3,normal,,Fixed,3040b,320,-50.0,-408.0,-190.0,0,0,-1,0,1,0,1,0,0
+63,Roof 2  /  The projecting peak,B,700,4121934,45° slope 1 × 2,Red,14,8,48,2,1,3,normal,,Fixed,3040b,4,-50.0,-408.0,-170.0,0,0,-1,0,1,0,1,0,0
+63,Roof 2  /  The projecting peak,A,701,4609925,45° slope 2 × 2,Dark red,14,9,48,2,2,3,normal,,Fixed,3039,320,-50.0,-408.0,-140.0,0,0,-1,0,1,0,1,0,0
+63,Roof 2  /  The projecting peak,B,702,4121934,45° slope 1 × 2,Red,14,11,48,2,1,3,normal,,Fixed,3040b,4,-50.0,-408.0,-110.0,0,0,-1,0,1,0,1,0,0
+63,Roof 2  /  The projecting peak,C,703,4541526,45° slope 1 × 2,Dark red,14,12,48,2,1,3,normal,,Fixed,3040b,320,-50.0,-408.0,-90.0,0,0,-1,0,1,0,1,0,0
+63,Roof 2  /  The projecting peak,C,704,4541526,45° slope 1 × 2,Dark red,14,13,48,2,1,3,normal,,Fixed,3040b,320,-50.0,-408.0,-70.0,0,0,-1,0,1,0,1,0,0
+64,Roof 2  /  Street shingles,A,705,4541526,45° slope 1 × 2,Dark red,3,12,48,1,2,3,normal,,Fixed,3040b,320,-270.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,706,4541526,45° slope 1 × 2,Dark red,16,12,48,1,2,3,normal,,Fixed,3040b,320,-10.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,B,707,4609925,45° slope 2 × 2,Dark red,17,12,48,2,2,3,normal,,Fixed,3039,320,20.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,C,708,4121934,45° slope 1 × 2,Red,19,12,48,1,2,3,normal,,Fixed,3040b,4,50.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,C,709,4121934,45° slope 1 × 2,Red,20,12,48,1,2,3,normal,,Fixed,3040b,4,70.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,710,4541526,45° slope 1 × 2,Dark red,21,12,48,1,2,3,normal,,Fixed,3040b,320,90.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,711,4541526,45° slope 1 × 2,Dark red,22,12,48,1,2,3,normal,,Fixed,3040b,320,110.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,712,4541526,45° slope 1 × 2,Dark red,23,12,48,1,2,3,normal,,Fixed,3040b,320,130.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,713,4541526,45° slope 1 × 2,Dark red,24,12,48,1,2,3,normal,,Fixed,3040b,320,150.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,B,714,4609925,45° slope 2 × 2,Dark red,25,12,48,2,2,3,normal,,Fixed,3039,320,180.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+64,Roof 2  /  Street shingles,A,715,4541526,45° slope 1 × 2,Dark red,27,12,48,1,2,3,normal,,Fixed,3040b,320,210.0,-408.0,-70.0,1,0,0,0,1,0,0,0,1
+65,Roof 2  /  Garden shingles,A,716,4609925,45° slope 2 × 2,Dark red,3,24,48,2,2,3,normal,,Fixed,3039,320,-260.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,717,4121934,45° slope 1 × 2,Red,5,24,48,1,2,3,normal,,Fixed,3040b,4,-230.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,718,4121934,45° slope 1 × 2,Red,6,24,48,1,2,3,normal,,Fixed,3040b,4,-210.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,719,4541526,45° slope 1 × 2,Dark red,7,24,48,1,2,3,normal,,Fixed,3040b,320,-190.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,720,4121934,45° slope 1 × 2,Red,8,24,48,1,2,3,normal,,Fixed,3040b,4,-170.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,721,4121934,45° slope 1 × 2,Red,9,24,48,1,2,3,normal,,Fixed,3040b,4,-150.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,D,722,303921,45° slope 2 × 2,Red,10,24,48,2,2,3,normal,,Fixed,3039,4,-120.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,723,4541526,45° slope 1 × 2,Dark red,12,24,48,1,2,3,normal,,Fixed,3040b,320,-90.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,724,4541526,45° slope 1 × 2,Dark red,13,24,48,1,2,3,normal,,Fixed,3040b,320,-70.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,725,4121934,45° slope 1 × 2,Red,14,24,48,1,2,3,normal,,Fixed,3040b,4,-50.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,726,4541526,45° slope 1 × 2,Dark red,15,24,48,1,2,3,normal,,Fixed,3040b,320,-30.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,727,4121934,45° slope 1 × 2,Red,16,24,48,1,2,3,normal,,Fixed,3040b,4,-10.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,D,728,303921,45° slope 2 × 2,Red,17,24,48,2,2,3,normal,,Fixed,3039,4,20.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,729,4541526,45° slope 1 × 2,Dark red,19,24,48,1,2,3,normal,,Fixed,3040b,320,50.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,B,730,4121934,45° slope 1 × 2,Red,20,24,48,1,2,3,normal,,Fixed,3040b,4,70.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,731,4541526,45° slope 1 × 2,Dark red,21,24,48,1,2,3,normal,,Fixed,3040b,320,90.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,732,4541526,45° slope 1 × 2,Dark red,22,24,48,1,2,3,normal,,Fixed,3040b,320,110.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,A,733,4609925,45° slope 2 × 2,Dark red,23,24,48,2,2,3,normal,,Fixed,3039,320,140.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,A,734,4609925,45° slope 2 × 2,Dark red,25,24,48,2,2,3,normal,,Fixed,3039,320,180.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+65,Roof 2  /  Garden shingles,C,735,4541526,45° slope 1 × 2,Dark red,27,24,48,1,2,3,normal,,Fixed,3040b,320,210.0,-408.0,150.0,-1,0,0,0,1,0,0,0,-1
+66,Flue  /  Brickwork,A,736,6361793,Masonry 1 × 2,Reddish brown,28,17,46,1,2,3,normal,,Fixed,98283,70,230.0,-392.0,20.0,0,0,-1,0,1,0,1,0,0
+66,Flue  /  Brickwork,B,737,6093908,Masonry 1 × 2,Dark red,28,19,46,1,2,3,normal,,Fixed,98283,320,230.0,-392.0,60.0,0,0,-1,0,1,0,1,0,0
+66,Flue  /  Brickwork,B,738,6093908,Masonry 1 × 2,Dark red,29,17,46,1,2,3,normal,,Fixed,98283,320,250.0,-392.0,20.0,0,0,-1,0,1,0,1,0,0
+66,Flue  /  Brickwork,A,739,6361793,Masonry 1 × 2,Reddish brown,29,19,46,1,2,3,normal,,Fixed,98283,70,250.0,-392.0,60.0,0,0,-1,0,1,0,1,0,0
+66,Flue  /  Brickwork,C,740,6117418,Brick 2 × 4,Dark red,28,17,49,2,4,3,normal,,Fixed,3001,320,240.0,-416.0,40.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,A,741,4113915,Brick 1 × 1,Tan,7,7,51,1,1,3,normal,,Fixed,3005,19,-190.0,-432.0,-190.0,1,0,0,0,1,0,0,0,1
+67,Roof 3  /  Front and side gables,A,742,4113915,Brick 1 × 1,Tan,12,7,51,1,1,3,normal,,Fixed,3005,19,-90.0,-432.0,-190.0,1,0,0,0,1,0,0,0,1
+67,Roof 3  /  Front and side gables,A,743,4113915,Brick 1 × 1,Tan,3,15,51,1,1,3,normal,,Fixed,3005,19,-270.0,-432.0,-30.0,1,0,0,0,1,0,0,0,1
+67,Roof 3  /  Front and side gables,B,744,300401,Brick 1 × 2,White,3,16,51,1,2,3,normal,,Fixed,3004,15,-270.0,-432.0,0.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,C,745,4109995,Brick 1 × 2,Tan,3,18,51,1,2,3,normal,,Fixed,3004,19,-270.0,-432.0,40.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,B,746,300401,Brick 1 × 2,White,3,20,51,1,2,3,normal,,Fixed,3004,15,-270.0,-432.0,80.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,A,747,4113915,Brick 1 × 1,Tan,3,22,51,1,1,3,normal,,Fixed,3005,19,-270.0,-432.0,110.0,1,0,0,0,1,0,0,0,1
+67,Roof 3  /  Front and side gables,A,748,4113915,Brick 1 × 1,Tan,27,15,51,1,1,3,normal,,Fixed,3005,19,210.0,-432.0,-30.0,1,0,0,0,1,0,0,0,1
+67,Roof 3  /  Front and side gables,B,749,300401,Brick 1 × 2,White,27,16,51,1,2,3,normal,,Fixed,3004,15,210.0,-432.0,0.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,C,750,4109995,Brick 1 × 2,Tan,27,18,51,1,2,3,normal,,Fixed,3004,19,210.0,-432.0,40.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,B,751,300401,Brick 1 × 2,White,27,20,51,1,2,3,normal,,Fixed,3004,15,210.0,-432.0,80.0,0,0,-1,0,1,0,1,0,0
+67,Roof 3  /  Front and side gables,A,752,4113915,Brick 1 × 1,Tan,27,22,51,1,1,3,normal,,Fixed,3005,19,210.0,-432.0,110.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,A,753,4181142,Brick 2 × 6,White,7,8,51,6,2,3,normal,,Fixed,2456,15,-140.0,-432.0,-160.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,A,754,4181142,Brick 2 × 6,White,7,10,51,6,2,3,normal,,Fixed,2456,15,-140.0,-432.0,-120.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,A,755,4181142,Brick 2 × 6,White,7,12,51,6,2,3,normal,,Fixed,2456,15,-140.0,-432.0,-80.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,B,756,300901,Brick 1 × 6,White,7,14,51,6,1,3,normal,,Fixed,3009,15,-140.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,C,757,300401,Brick 1 × 2,White,4,15,51,1,2,3,normal,,Fixed,3004,15,-250.0,-432.0,-20.0,0,0,-1,0,1,0,1,0,0
+68,Roof 3  /  Bay support,A,758,4181142,Brick 2 × 6,White,5,15,51,6,2,3,normal,,Fixed,2456,15,-180.0,-432.0,-20.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,D,759,6033776,Brick 2 × 8,White,11,15,51,8,2,3,normal,,Fixed,3007,15,-40.0,-432.0,-20.0,1,0,0,0,1,0,0,0,1
+68,Roof 3  /  Bay support,D,760,6033776,Brick 2 × 8,White,19,15,51,8,2,3,normal,,Fixed,3007,15,120.0,-432.0,-20.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,A,761,300401,Brick 1 × 2,White,4,17,51,1,2,3,normal,,Fixed,3004,15,-250.0,-432.0,20.0,0,0,-1,0,1,0,1,0,0
+69,Roof 3  /  Rear support,B,762,4181142,Brick 2 × 6,White,5,17,51,6,2,3,normal,,Fixed,2456,15,-180.0,-432.0,20.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,C,763,6033776,Brick 2 × 8,White,11,17,51,8,2,3,normal,,Fixed,3007,15,-40.0,-432.0,20.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,C,764,6033776,Brick 2 × 8,White,19,17,51,8,2,3,normal,,Fixed,3007,15,120.0,-432.0,20.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,C,765,6033776,Brick 2 × 8,White,4,19,51,8,2,3,normal,,Fixed,3007,15,-180.0,-432.0,60.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,B,766,4181142,Brick 2 × 6,White,12,19,51,6,2,3,normal,,Fixed,2456,15,-40.0,-432.0,60.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,A,767,300401,Brick 1 × 2,White,18,19,51,1,2,3,normal,,Fixed,3004,15,30.0,-432.0,60.0,0,0,-1,0,1,0,1,0,0
+69,Roof 3  /  Rear support,C,768,6033776,Brick 2 × 8,White,19,19,51,8,2,3,normal,,Fixed,3007,15,120.0,-432.0,60.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,A,769,300401,Brick 1 × 2,White,4,21,51,1,2,3,normal,,Fixed,3004,15,-250.0,-432.0,100.0,0,0,-1,0,1,0,1,0,0
+69,Roof 3  /  Rear support,B,770,4181142,Brick 2 × 6,White,5,21,51,6,2,3,normal,,Fixed,2456,15,-180.0,-432.0,100.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,C,771,6033776,Brick 2 × 8,White,11,21,51,8,2,3,normal,,Fixed,3007,15,-40.0,-432.0,100.0,1,0,0,0,1,0,0,0,1
+69,Roof 3  /  Rear support,C,772,6033776,Brick 2 × 8,White,19,21,51,8,2,3,normal,,Fixed,3007,15,120.0,-432.0,100.0,1,0,0,0,1,0,0,0,1
+70,Roof 3  /  The projecting peak,A,773,4609925,45° slope 2 × 2,Dark red,5,7,51,2,2,3,normal,,Fixed,3039,320,-210.0,-432.0,-180.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,B,774,303921,45° slope 2 × 2,Red,5,9,51,2,2,3,normal,,Fixed,3039,4,-210.0,-432.0,-140.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,C,775,4121934,45° slope 1 × 2,Red,5,11,51,2,1,3,normal,,Fixed,3040b,4,-210.0,-432.0,-110.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,C,776,4121934,45° slope 1 × 2,Red,5,12,51,2,1,3,normal,,Fixed,3040b,4,-210.0,-432.0,-90.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,D,777,4541526,45° slope 1 × 2,Dark red,5,13,51,2,1,3,normal,,Fixed,3040b,320,-210.0,-432.0,-70.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,D,778,4541526,45° slope 1 × 2,Dark red,5,14,51,2,1,3,normal,,Fixed,3040b,320,-210.0,-432.0,-50.0,0,0,1,0,1,0,-1,0,0
+70,Roof 3  /  The projecting peak,D,779,4541526,45° slope 1 × 2,Dark red,13,7,51,2,1,3,normal,,Fixed,3040b,320,-70.0,-432.0,-190.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,D,780,4541526,45° slope 1 × 2,Dark red,13,8,51,2,1,3,normal,,Fixed,3040b,320,-70.0,-432.0,-170.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,D,781,4541526,45° slope 1 × 2,Dark red,13,9,51,2,1,3,normal,,Fixed,3040b,320,-70.0,-432.0,-150.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,C,782,4121934,45° slope 1 × 2,Red,13,10,51,2,1,3,normal,,Fixed,3040b,4,-70.0,-432.0,-130.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,D,783,4541526,45° slope 1 × 2,Dark red,13,11,51,2,1,3,normal,,Fixed,3040b,320,-70.0,-432.0,-110.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,C,784,4121934,45° slope 1 × 2,Red,13,12,51,2,1,3,normal,,Fixed,3040b,4,-70.0,-432.0,-90.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,C,785,4121934,45° slope 1 × 2,Red,13,13,51,2,1,3,normal,,Fixed,3040b,4,-70.0,-432.0,-70.0,0,0,-1,0,1,0,1,0,0
+70,Roof 3  /  The projecting peak,D,786,4541526,45° slope 1 × 2,Dark red,13,14,51,2,1,3,normal,,Fixed,3040b,320,-70.0,-432.0,-50.0,0,0,-1,0,1,0,1,0,0
+71,Roof 3  /  Street shingles,A,787,4541526,45° slope 1 × 2,Dark red,3,13,51,1,2,3,normal,,Fixed,3040b,320,-270.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,A,788,4541526,45° slope 1 × 2,Dark red,4,13,51,1,2,3,normal,,Fixed,3040b,320,-250.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,B,789,4609925,45° slope 2 × 2,Dark red,15,13,51,2,2,3,normal,,Fixed,3039,320,-20.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,C,790,4121934,45° slope 1 × 2,Red,17,13,51,1,2,3,normal,,Fixed,3040b,4,10.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,A,791,4541526,45° slope 1 × 2,Dark red,18,13,51,1,2,3,normal,,Fixed,3040b,320,30.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,A,792,4541526,45° slope 1 × 2,Dark red,19,13,51,1,2,3,normal,,Fixed,3040b,320,50.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,D,793,303921,45° slope 2 × 2,Red,20,13,51,2,2,3,normal,,Fixed,3039,4,80.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,C,794,4121934,45° slope 1 × 2,Red,22,13,51,1,2,3,normal,,Fixed,3040b,4,110.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,C,795,4121934,45° slope 1 × 2,Red,23,13,51,1,2,3,normal,,Fixed,3040b,4,130.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,B,796,4609925,45° slope 2 × 2,Dark red,24,13,51,2,2,3,normal,,Fixed,3039,320,160.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,C,797,4121934,45° slope 1 × 2,Red,26,13,51,1,2,3,normal,,Fixed,3040b,4,190.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+71,Roof 3  /  Street shingles,A,798,4541526,45° slope 1 × 2,Dark red,27,13,51,1,2,3,normal,,Fixed,3040b,320,210.0,-432.0,-50.0,1,0,0,0,1,0,0,0,1
+72,Roof 3  /  Garden shingles,A,799,4541526,45° slope 1 × 2,Dark red,3,23,51,1,2,3,normal,,Fixed,3040b,320,-270.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,800,4609925,45° slope 2 × 2,Dark red,4,23,51,2,2,3,normal,,Fixed,3039,320,-240.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,C,801,4121934,45° slope 1 × 2,Red,6,23,51,1,2,3,normal,,Fixed,3040b,4,-210.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,802,4541526,45° slope 1 × 2,Dark red,7,23,51,1,2,3,normal,,Fixed,3040b,320,-190.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,803,4609925,45° slope 2 × 2,Dark red,8,23,51,2,2,3,normal,,Fixed,3039,320,-160.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,804,4609925,45° slope 2 × 2,Dark red,10,23,51,2,2,3,normal,,Fixed,3039,320,-120.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,805,4541526,45° slope 1 × 2,Dark red,12,23,51,1,2,3,normal,,Fixed,3040b,320,-90.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,806,4541526,45° slope 1 × 2,Dark red,13,23,51,1,2,3,normal,,Fixed,3040b,320,-70.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,807,4541526,45° slope 1 × 2,Dark red,14,23,51,1,2,3,normal,,Fixed,3040b,320,-50.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,808,4609925,45° slope 2 × 2,Dark red,15,23,51,2,2,3,normal,,Fixed,3039,320,-20.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,C,809,4121934,45° slope 1 × 2,Red,17,23,51,1,2,3,normal,,Fixed,3040b,4,10.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,810,4541526,45° slope 1 × 2,Dark red,18,23,51,1,2,3,normal,,Fixed,3040b,320,30.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,D,811,303921,45° slope 2 × 2,Red,19,23,51,2,2,3,normal,,Fixed,3039,4,60.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,812,4541526,45° slope 1 × 2,Dark red,21,23,51,1,2,3,normal,,Fixed,3040b,320,90.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,813,4609925,45° slope 2 × 2,Dark red,22,23,51,2,2,3,normal,,Fixed,3039,320,120.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,C,814,4121934,45° slope 1 × 2,Red,24,23,51,1,2,3,normal,,Fixed,3040b,4,150.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,A,815,4541526,45° slope 1 × 2,Dark red,25,23,51,1,2,3,normal,,Fixed,3040b,320,170.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+72,Roof 3  /  Garden shingles,B,816,4609925,45° slope 2 × 2,Dark red,26,23,51,2,2,3,normal,,Fixed,3039,320,200.0,-432.0,130.0,-1,0,0,0,1,0,0,0,-1
+73,Roof 4  /  Narrow the gables,A,817,4113915,Brick 1 × 1,Tan,3,16,54,1,1,3,normal,,Fixed,3005,19,-270.0,-456.0,-10.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,B,818,300501,Brick 1 × 1,White,3,17,54,1,1,3,normal,,Fixed,3005,15,-270.0,-456.0,10.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,C,819,4109995,Brick 1 × 2,Tan,3,18,54,1,2,3,normal,,Fixed,3004,19,-270.0,-456.0,40.0,0,0,-1,0,1,0,1,0,0
+73,Roof 4  /  Narrow the gables,B,820,300501,Brick 1 × 1,White,3,20,54,1,1,3,normal,,Fixed,3005,15,-270.0,-456.0,70.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,A,821,4113915,Brick 1 × 1,Tan,3,21,54,1,1,3,normal,,Fixed,3005,19,-270.0,-456.0,90.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,A,822,4113915,Brick 1 × 1,Tan,27,16,54,1,1,3,normal,,Fixed,3005,19,210.0,-456.0,-10.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,B,823,300501,Brick 1 × 1,White,27,17,54,1,1,3,normal,,Fixed,3005,15,210.0,-456.0,10.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,C,824,4109995,Brick 1 × 2,Tan,27,18,54,1,2,3,normal,,Fixed,3004,19,210.0,-456.0,40.0,0,0,-1,0,1,0,1,0,0
+73,Roof 4  /  Narrow the gables,B,825,300501,Brick 1 × 1,White,27,20,54,1,1,3,normal,,Fixed,3005,15,210.0,-456.0,70.0,1,0,0,0,1,0,0,0,1
+73,Roof 4  /  Narrow the gables,A,826,4113915,Brick 1 × 1,Tan,27,21,54,1,1,3,normal,,Fixed,3005,19,210.0,-456.0,90.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,A,827,300101,Brick 2 × 4,White,8,8,54,4,2,3,normal,,Fixed,3001,15,-140.0,-456.0,-160.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,A,828,300101,Brick 2 × 4,White,8,10,54,4,2,3,normal,,Fixed,3001,15,-140.0,-456.0,-120.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,A,829,300101,Brick 2 × 4,White,8,12,54,4,2,3,normal,,Fixed,3001,15,-140.0,-456.0,-80.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,A,830,300101,Brick 2 × 4,White,8,14,54,4,2,3,normal,,Fixed,3001,15,-140.0,-456.0,-40.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,B,831,6033776,Brick 2 × 8,White,4,16,54,8,2,3,normal,,Fixed,3007,15,-180.0,-456.0,0.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,C,832,4181142,Brick 2 × 6,White,12,16,54,6,2,3,normal,,Fixed,2456,15,-40.0,-456.0,0.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,D,833,300401,Brick 1 × 2,White,18,16,54,1,2,3,normal,,Fixed,3004,15,30.0,-456.0,0.0,0,0,-1,0,1,0,1,0,0
+74,Roof 4  /  Bay support,B,834,6033776,Brick 2 × 8,White,19,16,54,8,2,3,normal,,Fixed,3007,15,120.0,-456.0,0.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,D,835,300401,Brick 1 × 2,White,4,18,54,1,2,3,normal,,Fixed,3004,15,-250.0,-456.0,40.0,0,0,-1,0,1,0,1,0,0
+74,Roof 4  /  Bay support,C,836,4181142,Brick 2 × 6,White,5,18,54,6,2,3,normal,,Fixed,2456,15,-180.0,-456.0,40.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,B,837,6033776,Brick 2 × 8,White,11,18,54,8,2,3,normal,,Fixed,3007,15,-40.0,-456.0,40.0,1,0,0,0,1,0,0,0,1
+74,Roof 4  /  Bay support,B,838,6033776,Brick 2 × 8,White,19,18,54,8,2,3,normal,,Fixed,3007,15,120.0,-456.0,40.0,1,0,0,0,1,0,0,0,1
+75,Roof 4  /  Rear support,A,839,6033776,Brick 2 × 8,White,4,20,54,8,2,3,normal,,Fixed,3007,15,-180.0,-456.0,80.0,1,0,0,0,1,0,0,0,1
+75,Roof 4  /  Rear support,B,840,4181142,Brick 2 × 6,White,12,20,54,6,2,3,normal,,Fixed,2456,15,-40.0,-456.0,80.0,1,0,0,0,1,0,0,0,1
+75,Roof 4  /  Rear support,C,841,300401,Brick 1 × 2,White,18,20,54,1,2,3,normal,,Fixed,3004,15,30.0,-456.0,80.0,0,0,-1,0,1,0,1,0,0
+75,Roof 4  /  Rear support,A,842,6033776,Brick 2 × 8,White,19,20,54,8,2,3,normal,,Fixed,3007,15,120.0,-456.0,80.0,1,0,0,0,1,0,0,0,1
+76,Roof 4  /  The projecting peak,A,843,4609925,45° slope 2 × 2,Dark red,6,7,54,2,2,3,normal,,Fixed,3039,320,-190.0,-456.0,-180.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,B,844,4121934,45° slope 1 × 2,Red,6,9,54,2,1,3,normal,,Fixed,3040b,4,-190.0,-456.0,-150.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,C,845,4541526,45° slope 1 × 2,Dark red,6,10,54,2,1,3,normal,,Fixed,3040b,320,-190.0,-456.0,-130.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,C,846,4541526,45° slope 1 × 2,Dark red,6,11,54,2,1,3,normal,,Fixed,3040b,320,-190.0,-456.0,-110.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,D,847,303921,45° slope 2 × 2,Red,6,12,54,2,2,3,normal,,Fixed,3039,4,-190.0,-456.0,-80.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,B,848,4121934,45° slope 1 × 2,Red,6,14,54,2,1,3,normal,,Fixed,3040b,4,-190.0,-456.0,-50.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,C,849,4541526,45° slope 1 × 2,Dark red,6,15,54,2,1,3,normal,,Fixed,3040b,320,-190.0,-456.0,-30.0,0,0,1,0,1,0,-1,0,0
+76,Roof 4  /  The projecting peak,C,850,4541526,45° slope 1 × 2,Dark red,12,7,54,2,1,3,normal,,Fixed,3040b,320,-90.0,-456.0,-190.0,0,0,-1,0,1,0,1,0,0
+76,Roof 4  /  The projecting peak,B,851,4121934,45° slope 1 × 2,Red,12,8,54,2,1,3,normal,,Fixed,3040b,4,-90.0,-456.0,-170.0,0,0,-1,0,1,0,1,0,0
+76,Roof 4  /  The projecting peak,A,852,4609925,45° slope 2 × 2,Dark red,12,9,54,2,2,3,normal,,Fixed,3039,320,-90.0,-456.0,-140.0,0,0,-1,0,1,0,1,0,0
+76,Roof 4  /  The projecting peak,D,853,303921,45° slope 2 × 2,Red,12,11,54,2,2,3,normal,,Fixed,3039,4,-90.0,-456.0,-100.0,0,0,-1,0,1,0,1,0,0
+76,Roof 4  /  The projecting peak,B,854,4121934,45° slope 1 × 2,Red,12,13,54,2,1,3,normal,,Fixed,3040b,4,-90.0,-456.0,-70.0,0,0,-1,0,1,0,1,0,0
+76,Roof 4  /  The projecting peak,A,855,4609925,45° slope 2 × 2,Dark red,12,14,54,2,2,3,normal,,Fixed,3039,320,-90.0,-456.0,-40.0,0,0,-1,0,1,0,1,0,0
+77,Roof 4  /  Street shingles,A,856,4541526,45° slope 1 × 2,Dark red,3,14,54,1,2,3,normal,,Fixed,3040b,320,-270.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,A,857,4541526,45° slope 1 × 2,Dark red,4,14,54,1,2,3,normal,,Fixed,3040b,320,-250.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,A,858,4541526,45° slope 1 × 2,Dark red,5,14,54,1,2,3,normal,,Fixed,3040b,320,-230.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,A,859,4541526,45° slope 1 × 2,Dark red,14,14,54,1,2,3,normal,,Fixed,3040b,320,-50.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,B,860,4121934,45° slope 1 × 2,Red,15,14,54,1,2,3,normal,,Fixed,3040b,4,-30.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,B,861,4121934,45° slope 1 × 2,Red,16,14,54,1,2,3,normal,,Fixed,3040b,4,-10.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,C,862,303921,45° slope 2 × 2,Red,17,14,54,2,2,3,normal,,Fixed,3039,4,20.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,B,863,4121934,45° slope 1 × 2,Red,19,14,54,1,2,3,normal,,Fixed,3040b,4,50.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,B,864,4121934,45° slope 1 × 2,Red,20,14,54,1,2,3,normal,,Fixed,3040b,4,70.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,C,865,303921,45° slope 2 × 2,Red,21,14,54,2,2,3,normal,,Fixed,3039,4,100.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,C,866,303921,45° slope 2 × 2,Red,23,14,54,2,2,3,normal,,Fixed,3039,4,140.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,C,867,303921,45° slope 2 × 2,Red,25,14,54,2,2,3,normal,,Fixed,3039,4,180.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+77,Roof 4  /  Street shingles,A,868,4541526,45° slope 1 × 2,Dark red,27,14,54,1,2,3,normal,,Fixed,3040b,320,210.0,-456.0,-30.0,1,0,0,0,1,0,0,0,1
+78,Roof 4  /  Garden shingles,A,869,4609925,45° slope 2 × 2,Dark red,3,22,54,2,2,3,normal,,Fixed,3039,320,-260.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,870,4121934,45° slope 1 × 2,Red,5,22,54,1,2,3,normal,,Fixed,3040b,4,-230.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,871,4121934,45° slope 1 × 2,Red,6,22,54,1,2,3,normal,,Fixed,3040b,4,-210.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,A,872,4609925,45° slope 2 × 2,Dark red,7,22,54,2,2,3,normal,,Fixed,3039,320,-180.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,873,4121934,45° slope 1 × 2,Red,9,22,54,1,2,3,normal,,Fixed,3040b,4,-150.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,874,4541526,45° slope 1 × 2,Dark red,10,22,54,1,2,3,normal,,Fixed,3040b,320,-130.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,D,875,303921,45° slope 2 × 2,Red,11,22,54,2,2,3,normal,,Fixed,3039,4,-100.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,876,4121934,45° slope 1 × 2,Red,13,22,54,1,2,3,normal,,Fixed,3040b,4,-70.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,877,4541526,45° slope 1 × 2,Dark red,14,22,54,1,2,3,normal,,Fixed,3040b,320,-50.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,878,4541526,45° slope 1 × 2,Dark red,15,22,54,1,2,3,normal,,Fixed,3040b,320,-30.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,879,4541526,45° slope 1 × 2,Dark red,16,22,54,1,2,3,normal,,Fixed,3040b,320,-10.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,880,4541526,45° slope 1 × 2,Dark red,17,22,54,1,2,3,normal,,Fixed,3040b,320,10.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,881,4121934,45° slope 1 × 2,Red,18,22,54,1,2,3,normal,,Fixed,3040b,4,30.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,882,4541526,45° slope 1 × 2,Dark red,19,22,54,1,2,3,normal,,Fixed,3040b,320,50.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,883,4541526,45° slope 1 × 2,Dark red,20,22,54,1,2,3,normal,,Fixed,3040b,320,70.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,A,884,4609925,45° slope 2 × 2,Dark red,21,22,54,2,2,3,normal,,Fixed,3039,320,100.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,885,4541526,45° slope 1 × 2,Dark red,23,22,54,1,2,3,normal,,Fixed,3040b,320,130.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,D,886,303921,45° slope 2 × 2,Red,24,22,54,2,2,3,normal,,Fixed,3039,4,160.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,B,887,4121934,45° slope 1 × 2,Red,26,22,54,1,2,3,normal,,Fixed,3040b,4,190.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+78,Roof 4  /  Garden shingles,C,888,4541526,45° slope 1 × 2,Dark red,27,22,54,1,2,3,normal,,Fixed,3040b,320,210.0,-456.0,110.0,-1,0,0,0,1,0,0,0,-1
+79,Roof 5  /  Narrow the gables,A,889,4109995,Brick 1 × 2,Tan,9,7,57,2,1,3,normal,,Fixed,3004,19,-140.0,-480.0,-190.0,1,0,0,0,1,0,0,0,1
+79,Roof 5  /  Narrow the gables,B,890,300501,Brick 1 × 1,White,3,17,57,1,1,3,normal,,Fixed,3005,15,-270.0,-480.0,10.0,1,0,0,0,1,0,0,0,1
+79,Roof 5  /  Narrow the gables,A,891,4109995,Brick 1 × 2,Tan,3,18,57,1,2,3,normal,,Fixed,3004,19,-270.0,-480.0,40.0,0,0,-1,0,1,0,1,0,0
+79,Roof 5  /  Narrow the gables,B,892,300501,Brick 1 × 1,White,3,20,57,1,1,3,normal,,Fixed,3005,15,-270.0,-480.0,70.0,1,0,0,0,1,0,0,0,1
+79,Roof 5  /  Narrow the gables,B,893,300501,Brick 1 × 1,White,27,17,57,1,1,3,normal,,Fixed,3005,15,210.0,-480.0,10.0,1,0,0,0,1,0,0,0,1
+79,Roof 5  /  Narrow the gables,A,894,4109995,Brick 1 × 2,Tan,27,18,57,1,2,3,normal,,Fixed,3004,19,210.0,-480.0,40.0,0,0,-1,0,1,0,1,0,0
+79,Roof 5  /  Narrow the gables,B,895,300501,Brick 1 × 1,White,27,20,57,1,1,3,normal,,Fixed,3005,15,210.0,-480.0,70.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,A,896,300301,Brick 2 × 2,White,9,8,57,2,2,3,normal,,Fixed,3003,15,-140.0,-480.0,-160.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,A,897,300301,Brick 2 × 2,White,9,10,57,2,2,3,normal,,Fixed,3003,15,-140.0,-480.0,-120.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,A,898,300301,Brick 2 × 2,White,9,12,57,2,2,3,normal,,Fixed,3003,15,-140.0,-480.0,-80.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,A,899,300301,Brick 2 × 2,White,9,14,57,2,2,3,normal,,Fixed,3003,15,-140.0,-480.0,-40.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,B,900,300401,Brick 1 × 2,White,9,16,57,2,1,3,normal,,Fixed,3004,15,-140.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,B,901,300401,Brick 1 × 2,White,4,17,57,1,2,3,normal,,Fixed,3004,15,-250.0,-480.0,20.0,0,0,-1,0,1,0,1,0,0
+80,Roof 5  /  Bay support,C,902,4181142,Brick 2 × 6,White,5,17,57,6,2,3,normal,,Fixed,2456,15,-180.0,-480.0,20.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,D,903,6033776,Brick 2 × 8,White,11,17,57,8,2,3,normal,,Fixed,3007,15,-40.0,-480.0,20.0,1,0,0,0,1,0,0,0,1
+80,Roof 5  /  Bay support,D,904,6033776,Brick 2 × 8,White,19,17,57,8,2,3,normal,,Fixed,3007,15,120.0,-480.0,20.0,1,0,0,0,1,0,0,0,1
+81,Roof 5  /  The projecting peak,A,905,4541526,45° slope 1 × 2,Dark red,7,7,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-190.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,B,906,4121934,45° slope 1 × 2,Red,7,8,57,2,1,3,normal,,Fixed,3040b,4,-170.0,-480.0,-170.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,907,4541526,45° slope 1 × 2,Dark red,7,9,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-150.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,B,908,4121934,45° slope 1 × 2,Red,7,10,57,2,1,3,normal,,Fixed,3040b,4,-170.0,-480.0,-130.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,909,4541526,45° slope 1 × 2,Dark red,7,11,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-110.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,910,4541526,45° slope 1 × 2,Dark red,7,12,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-90.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,911,4541526,45° slope 1 × 2,Dark red,7,13,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-70.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,912,4541526,45° slope 1 × 2,Dark red,7,14,57,2,1,3,normal,,Fixed,3040b,320,-170.0,-480.0,-50.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,C,913,4609925,45° slope 2 × 2,Dark red,7,15,57,2,2,3,normal,,Fixed,3039,320,-170.0,-480.0,-20.0,0,0,1,0,1,0,-1,0,0
+81,Roof 5  /  The projecting peak,A,914,4541526,45° slope 1 × 2,Dark red,11,7,57,2,1,3,normal,,Fixed,3040b,320,-110.0,-480.0,-190.0,0,0,-1,0,1,0,1,0,0
+81,Roof 5  /  The projecting peak,C,915,4609925,45° slope 2 × 2,Dark red,11,8,57,2,2,3,normal,,Fixed,3039,320,-110.0,-480.0,-160.0,0,0,-1,0,1,0,1,0,0
+81,Roof 5  /  The projecting peak,D,916,303921,45° slope 2 × 2,Red,11,10,57,2,2,3,normal,,Fixed,3039,4,-110.0,-480.0,-120.0,0,0,-1,0,1,0,1,0,0
+81,Roof 5  /  The projecting peak,C,917,4609925,45° slope 2 × 2,Dark red,11,12,57,2,2,3,normal,,Fixed,3039,320,-110.0,-480.0,-80.0,0,0,-1,0,1,0,1,0,0
+81,Roof 5  /  The projecting peak,C,918,4609925,45° slope 2 × 2,Dark red,11,14,57,2,2,3,normal,,Fixed,3039,320,-110.0,-480.0,-40.0,0,0,-1,0,1,0,1,0,0
+81,Roof 5  /  The projecting peak,A,919,4541526,45° slope 1 × 2,Dark red,11,16,57,2,1,3,normal,,Fixed,3040b,320,-110.0,-480.0,-10.0,0,0,-1,0,1,0,1,0,0
+82,Roof 5  /  Street shingles,A,920,4541526,45° slope 1 × 2,Dark red,3,15,57,1,2,3,normal,,Fixed,3040b,320,-270.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,921,4541526,45° slope 1 × 2,Dark red,4,15,57,1,2,3,normal,,Fixed,3040b,320,-250.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,B,922,4121934,45° slope 1 × 2,Red,5,15,57,1,2,3,normal,,Fixed,3040b,4,-230.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,923,4541526,45° slope 1 × 2,Dark red,6,15,57,1,2,3,normal,,Fixed,3040b,320,-210.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,924,4541526,45° slope 1 × 2,Dark red,13,15,57,1,2,3,normal,,Fixed,3040b,320,-70.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,B,925,4121934,45° slope 1 × 2,Red,14,15,57,1,2,3,normal,,Fixed,3040b,4,-50.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,926,4541526,45° slope 1 × 2,Dark red,15,15,57,1,2,3,normal,,Fixed,3040b,320,-30.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,C,927,4609925,45° slope 2 × 2,Dark red,16,15,57,2,2,3,normal,,Fixed,3039,320,0.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,D,928,303921,45° slope 2 × 2,Red,18,15,57,2,2,3,normal,,Fixed,3039,4,40.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,D,929,303921,45° slope 2 × 2,Red,20,15,57,2,2,3,normal,,Fixed,3039,4,80.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,930,4541526,45° slope 1 × 2,Dark red,22,15,57,1,2,3,normal,,Fixed,3040b,320,110.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,C,931,4609925,45° slope 2 × 2,Dark red,23,15,57,2,2,3,normal,,Fixed,3039,320,140.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,932,4541526,45° slope 1 × 2,Dark red,25,15,57,1,2,3,normal,,Fixed,3040b,320,170.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,B,933,4121934,45° slope 1 × 2,Red,26,15,57,1,2,3,normal,,Fixed,3040b,4,190.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+82,Roof 5  /  Street shingles,A,934,4541526,45° slope 1 × 2,Dark red,27,15,57,1,2,3,normal,,Fixed,3040b,320,210.0,-480.0,-10.0,1,0,0,0,1,0,0,0,1
+83,Roof 5  /  Garden shingles,A,935,4541526,45° slope 1 × 2,Dark red,3,21,57,1,2,3,normal,,Fixed,3040b,320,-270.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,936,4541526,45° slope 1 × 2,Dark red,4,21,57,1,2,3,normal,,Fixed,3040b,320,-250.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,B,937,4121934,45° slope 1 × 2,Red,5,21,57,1,2,3,normal,,Fixed,3040b,4,-230.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,938,4609925,45° slope 2 × 2,Dark red,6,21,57,2,2,3,normal,,Fixed,3039,320,-200.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,939,4541526,45° slope 1 × 2,Dark red,8,21,57,1,2,3,normal,,Fixed,3040b,320,-170.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,940,4609925,45° slope 2 × 2,Dark red,9,21,57,2,2,3,normal,,Fixed,3039,320,-140.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,941,4541526,45° slope 1 × 2,Dark red,11,21,57,1,2,3,normal,,Fixed,3040b,320,-110.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,942,4541526,45° slope 1 × 2,Dark red,12,21,57,1,2,3,normal,,Fixed,3040b,320,-90.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,B,943,4121934,45° slope 1 × 2,Red,13,21,57,1,2,3,normal,,Fixed,3040b,4,-70.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,B,944,4121934,45° slope 1 × 2,Red,14,21,57,1,2,3,normal,,Fixed,3040b,4,-50.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,945,4609925,45° slope 2 × 2,Dark red,15,21,57,2,2,3,normal,,Fixed,3039,320,-20.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,946,4541526,45° slope 1 × 2,Dark red,17,21,57,1,2,3,normal,,Fixed,3040b,320,10.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,D,947,303921,45° slope 2 × 2,Red,18,21,57,2,2,3,normal,,Fixed,3039,4,40.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,B,948,4121934,45° slope 1 × 2,Red,20,21,57,1,2,3,normal,,Fixed,3040b,4,70.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,A,949,4541526,45° slope 1 × 2,Dark red,21,21,57,1,2,3,normal,,Fixed,3040b,320,90.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,950,4609925,45° slope 2 × 2,Dark red,22,21,57,2,2,3,normal,,Fixed,3039,320,120.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,951,4609925,45° slope 2 × 2,Dark red,24,21,57,2,2,3,normal,,Fixed,3039,320,160.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+83,Roof 5  /  Garden shingles,C,952,4609925,45° slope 2 × 2,Dark red,26,21,57,2,2,3,normal,,Fixed,3039,320,200.0,-480.0,90.0,-1,0,0,0,1,0,0,0,-1
+84,Flue  /  Upper shaft,A,953,4211210,Brick 2 × 2,Reddish brown,28,17,52,2,2,3,normal,,Fixed,3003,70,240.0,-440.0,20.0,1,0,0,0,1,0,0,0,1
+84,Flue  /  Upper shaft,B,954,4539104,Brick 2 × 2,Dark red,28,19,52,2,2,3,normal,,Fixed,3003,320,240.0,-440.0,60.0,1,0,0,0,1,0,0,0,1
+84,Flue  /  Upper shaft,C,955,6361793,Masonry 1 × 2,Reddish brown,28,17,55,1,2,3,normal,,Fixed,98283,70,230.0,-464.0,20.0,0,0,-1,0,1,0,1,0,0
+84,Flue  /  Upper shaft,D,956,6093908,Masonry 1 × 2,Dark red,28,19,55,1,2,3,normal,,Fixed,98283,320,230.0,-464.0,60.0,0,0,-1,0,1,0,1,0,0
+84,Flue  /  Upper shaft,D,957,6093908,Masonry 1 × 2,Dark red,29,17,55,1,2,3,normal,,Fixed,98283,320,250.0,-464.0,20.0,0,0,-1,0,1,0,1,0,0
+84,Flue  /  Upper shaft,C,958,6361793,Masonry 1 × 2,Reddish brown,29,19,55,1,2,3,normal,,Fixed,98283,70,250.0,-464.0,60.0,0,0,-1,0,1,0,1,0,0
+84,Flue  /  Upper shaft,E,959,6117418,Brick 2 × 4,Dark red,28,17,58,2,4,3,normal,,Fixed,3001,320,240.0,-488.0,40.0,0,0,-1,0,1,0,1,0,0
+85,Roof 6  /  Narrow the gables,A,960,4109995,Brick 1 × 2,Tan,3,18,60,1,2,3,normal,,Fixed,3004,19,-270.0,-504.0,40.0,0,0,-1,0,1,0,1,0,0
+85,Roof 6  /  Narrow the gables,A,961,4109995,Brick 1 × 2,Tan,27,18,60,1,2,3,normal,,Fixed,3004,19,210.0,-504.0,40.0,0,0,-1,0,1,0,1,0,0
+85,Roof 6  /  Narrow the gables,B,962,6033776,Brick 2 × 8,White,4,18,60,8,2,3,normal,,Fixed,3007,15,-180.0,-504.0,40.0,1,0,0,0,1,0,0,0,1
+85,Roof 6  /  Narrow the gables,B,963,6033776,Brick 2 × 8,White,12,18,60,8,2,3,normal,,Fixed,3007,15,-20.0,-504.0,40.0,1,0,0,0,1,0,0,0,1
+85,Roof 6  /  Narrow the gables,C,964,4181142,Brick 2 × 6,White,20,18,60,6,2,3,normal,,Fixed,2456,15,120.0,-504.0,40.0,1,0,0,0,1,0,0,0,1
+85,Roof 6  /  Narrow the gables,D,965,300401,Brick 1 × 2,White,26,18,60,1,2,3,normal,,Fixed,3004,15,190.0,-504.0,40.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,A,966,4609925,45° slope 2 × 2,Dark red,8,7,60,2,2,3,normal,,Fixed,3039,320,-150.0,-504.0,-180.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,B,967,4121934,45° slope 1 × 2,Red,8,9,60,2,1,3,normal,,Fixed,3040b,4,-150.0,-504.0,-150.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,C,968,4541526,45° slope 1 × 2,Dark red,8,10,60,2,1,3,normal,,Fixed,3040b,320,-150.0,-504.0,-130.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,C,969,4541526,45° slope 1 × 2,Dark red,8,11,60,2,1,3,normal,,Fixed,3040b,320,-150.0,-504.0,-110.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,B,970,4121934,45° slope 1 × 2,Red,8,12,60,2,1,3,normal,,Fixed,3040b,4,-150.0,-504.0,-90.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,D,971,303921,45° slope 2 × 2,Red,8,13,60,2,2,3,normal,,Fixed,3039,4,-150.0,-504.0,-60.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,B,972,4121934,45° slope 1 × 2,Red,8,15,60,2,1,3,normal,,Fixed,3040b,4,-150.0,-504.0,-30.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,A,973,4609925,45° slope 2 × 2,Dark red,8,16,60,2,2,3,normal,,Fixed,3039,320,-150.0,-504.0,0.0,0,0,1,0,1,0,-1,0,0
+86,Roof 6  /  The projecting peak,C,974,4541526,45° slope 1 × 2,Dark red,10,7,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-190.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,975,4541526,45° slope 1 × 2,Dark red,10,8,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-170.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,976,4541526,45° slope 1 × 2,Dark red,10,9,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-150.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,A,977,4609925,45° slope 2 × 2,Dark red,10,10,60,2,2,3,normal,,Fixed,3039,320,-130.0,-504.0,-120.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,978,4541526,45° slope 1 × 2,Dark red,10,12,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-90.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,979,4541526,45° slope 1 × 2,Dark red,10,13,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-70.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,A,980,4609925,45° slope 2 × 2,Dark red,10,14,60,2,2,3,normal,,Fixed,3039,320,-130.0,-504.0,-40.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,981,4541526,45° slope 1 × 2,Dark red,10,16,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,-10.0,0,0,-1,0,1,0,1,0,0
+86,Roof 6  /  The projecting peak,C,982,4541526,45° slope 1 × 2,Dark red,10,17,60,2,1,3,normal,,Fixed,3040b,320,-130.0,-504.0,10.0,0,0,-1,0,1,0,1,0,0
+87,Roof 6  /  Street shingles,A,983,4541526,45° slope 1 × 2,Dark red,3,16,60,1,2,3,normal,,Fixed,3040b,320,-270.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,B,984,4121934,45° slope 1 × 2,Red,4,16,60,1,2,3,normal,,Fixed,3040b,4,-250.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,C,985,4609925,45° slope 2 × 2,Dark red,5,16,60,2,2,3,normal,,Fixed,3039,320,-220.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,A,986,4541526,45° slope 1 × 2,Dark red,7,16,60,1,2,3,normal,,Fixed,3040b,320,-190.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,C,987,4609925,45° slope 2 × 2,Dark red,12,16,60,2,2,3,normal,,Fixed,3039,320,-80.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,B,988,4121934,45° slope 1 × 2,Red,14,16,60,1,2,3,normal,,Fixed,3040b,4,-50.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,B,989,4121934,45° slope 1 × 2,Red,15,16,60,1,2,3,normal,,Fixed,3040b,4,-30.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,D,990,303921,45° slope 2 × 2,Red,16,16,60,2,2,3,normal,,Fixed,3039,4,0.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,B,991,4121934,45° slope 1 × 2,Red,18,16,60,1,2,3,normal,,Fixed,3040b,4,30.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,D,992,303921,45° slope 2 × 2,Red,19,16,60,2,2,3,normal,,Fixed,3039,4,60.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,A,993,4541526,45° slope 1 × 2,Dark red,21,16,60,1,2,3,normal,,Fixed,3040b,320,90.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,A,994,4541526,45° slope 1 × 2,Dark red,22,16,60,1,2,3,normal,,Fixed,3040b,320,110.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,D,995,303921,45° slope 2 × 2,Red,23,16,60,2,2,3,normal,,Fixed,3039,4,140.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,B,996,4121934,45° slope 1 × 2,Red,25,16,60,1,2,3,normal,,Fixed,3040b,4,170.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,A,997,4541526,45° slope 1 × 2,Dark red,26,16,60,1,2,3,normal,,Fixed,3040b,320,190.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+87,Roof 6  /  Street shingles,A,998,4541526,45° slope 1 × 2,Dark red,27,16,60,1,2,3,normal,,Fixed,3040b,320,210.0,-504.0,10.0,1,0,0,0,1,0,0,0,1
+88,Roof 6  /  Garden shingles,A,999,4541526,45° slope 1 × 2,Dark red,3,20,60,1,2,3,normal,,Fixed,3040b,320,-270.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1000,4541526,45° slope 1 × 2,Dark red,4,20,60,1,2,3,normal,,Fixed,3040b,320,-250.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1001,4609925,45° slope 2 × 2,Dark red,5,20,60,2,2,3,normal,,Fixed,3039,320,-220.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1002,4121934,45° slope 1 × 2,Red,7,20,60,1,2,3,normal,,Fixed,3040b,4,-190.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1003,4541526,45° slope 1 × 2,Dark red,8,20,60,1,2,3,normal,,Fixed,3040b,320,-170.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1004,4541526,45° slope 1 × 2,Dark red,9,20,60,1,2,3,normal,,Fixed,3040b,320,-150.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1005,4609925,45° slope 2 × 2,Dark red,10,20,60,2,2,3,normal,,Fixed,3039,320,-120.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1006,4541526,45° slope 1 × 2,Dark red,12,20,60,1,2,3,normal,,Fixed,3040b,320,-90.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1007,4609925,45° slope 2 × 2,Dark red,13,20,60,2,2,3,normal,,Fixed,3039,320,-60.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1008,4121934,45° slope 1 × 2,Red,15,20,60,1,2,3,normal,,Fixed,3040b,4,-30.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1009,4609925,45° slope 2 × 2,Dark red,16,20,60,2,2,3,normal,,Fixed,3039,320,0.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1010,4121934,45° slope 1 × 2,Red,18,20,60,1,2,3,normal,,Fixed,3040b,4,30.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1011,4121934,45° slope 1 × 2,Red,19,20,60,1,2,3,normal,,Fixed,3040b,4,50.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1012,4541526,45° slope 1 × 2,Dark red,20,20,60,1,2,3,normal,,Fixed,3040b,320,70.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,A,1013,4541526,45° slope 1 × 2,Dark red,21,20,60,1,2,3,normal,,Fixed,3040b,320,90.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1014,4121934,45° slope 1 × 2,Red,22,20,60,1,2,3,normal,,Fixed,3040b,4,110.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1015,4609925,45° slope 2 × 2,Dark red,23,20,60,2,2,3,normal,,Fixed,3039,320,140.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,C,1016,4121934,45° slope 1 × 2,Red,25,20,60,1,2,3,normal,,Fixed,3040b,4,170.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+88,Roof 6  /  Garden shingles,B,1017,4609925,45° slope 2 × 2,Dark red,26,20,60,2,2,3,normal,,Fixed,3039,320,200.0,-504.0,70.0,-1,0,0,0,1,0,0,0,-1
+89,Roof 7  /  Street shingles,A,1018,4541526,45° slope 1 × 2,Dark red,3,17,63,1,2,3,normal,,Fixed,3040b,320,-270.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1019,4541526,45° slope 1 × 2,Dark red,4,17,63,1,2,3,normal,,Fixed,3040b,320,-250.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,B,1020,4609925,45° slope 2 × 2,Dark red,5,17,63,2,2,3,normal,,Fixed,3039,320,-220.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,C,1021,303921,45° slope 2 × 2,Red,7,17,63,2,2,3,normal,,Fixed,3039,4,-180.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,C,1022,303921,45° slope 2 × 2,Red,9,17,63,2,2,3,normal,,Fixed,3039,4,-140.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,B,1023,4609925,45° slope 2 × 2,Dark red,11,17,63,2,2,3,normal,,Fixed,3039,320,-100.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,D,1024,4121934,45° slope 1 × 2,Red,13,17,63,1,2,3,normal,,Fixed,3040b,4,-70.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1025,4541526,45° slope 1 × 2,Dark red,14,17,63,1,2,3,normal,,Fixed,3040b,320,-50.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1026,4541526,45° slope 1 × 2,Dark red,15,17,63,1,2,3,normal,,Fixed,3040b,320,-30.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1027,4541526,45° slope 1 × 2,Dark red,16,17,63,1,2,3,normal,,Fixed,3040b,320,-10.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,C,1028,303921,45° slope 2 × 2,Red,17,17,63,2,2,3,normal,,Fixed,3039,4,20.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,C,1029,303921,45° slope 2 × 2,Red,19,17,63,2,2,3,normal,,Fixed,3039,4,60.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1030,4541526,45° slope 1 × 2,Dark red,21,17,63,1,2,3,normal,,Fixed,3040b,320,90.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1031,4541526,45° slope 1 × 2,Dark red,22,17,63,1,2,3,normal,,Fixed,3040b,320,110.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,D,1032,4121934,45° slope 1 × 2,Red,23,17,63,1,2,3,normal,,Fixed,3040b,4,130.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,B,1033,4609925,45° slope 2 × 2,Dark red,24,17,63,2,2,3,normal,,Fixed,3039,320,160.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,D,1034,4121934,45° slope 1 × 2,Red,26,17,63,1,2,3,normal,,Fixed,3040b,4,190.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+89,Roof 7  /  Street shingles,A,1035,4541526,45° slope 1 × 2,Dark red,27,17,63,1,2,3,normal,,Fixed,3040b,320,210.0,-528.0,30.0,1,0,0,0,1,0,0,0,1
+90,Roof 7  /  Garden shingles,A,1036,4541526,45° slope 1 × 2,Dark red,3,19,63,1,2,3,normal,,Fixed,3040b,320,-270.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,B,1037,303921,45° slope 2 × 2,Red,4,19,63,2,2,3,normal,,Fixed,3039,4,-240.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,C,1038,4121934,45° slope 1 × 2,Red,6,19,63,1,2,3,normal,,Fixed,3040b,4,-210.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,A,1039,4541526,45° slope 1 × 2,Dark red,7,19,63,1,2,3,normal,,Fixed,3040b,320,-190.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,D,1040,4609925,45° slope 2 × 2,Dark red,8,19,63,2,2,3,normal,,Fixed,3039,320,-160.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,B,1041,303921,45° slope 2 × 2,Red,10,19,63,2,2,3,normal,,Fixed,3039,4,-120.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,C,1042,4121934,45° slope 1 × 2,Red,12,19,63,1,2,3,normal,,Fixed,3040b,4,-90.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,D,1043,4609925,45° slope 2 × 2,Dark red,13,19,63,2,2,3,normal,,Fixed,3039,320,-60.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,B,1044,303921,45° slope 2 × 2,Red,15,19,63,2,2,3,normal,,Fixed,3039,4,-20.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,C,1045,4121934,45° slope 1 × 2,Red,17,19,63,1,2,3,normal,,Fixed,3040b,4,10.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,B,1046,303921,45° slope 2 × 2,Red,18,19,63,2,2,3,normal,,Fixed,3039,4,40.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,A,1047,4541526,45° slope 1 × 2,Dark red,20,19,63,1,2,3,normal,,Fixed,3040b,320,70.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,D,1048,4609925,45° slope 2 × 2,Dark red,21,19,63,2,2,3,normal,,Fixed,3039,320,100.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,A,1049,4541526,45° slope 1 × 2,Dark red,23,19,63,1,2,3,normal,,Fixed,3040b,320,130.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,D,1050,4609925,45° slope 2 × 2,Dark red,24,19,63,2,2,3,normal,,Fixed,3039,320,160.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+90,Roof 7  /  Garden shingles,D,1051,4609925,45° slope 2 × 2,Dark red,26,19,63,2,2,3,normal,,Fixed,3039,320,200.0,-528.0,50.0,-1,0,0,0,1,0,0,0,-1
+91,Flue  /  Above the ridge,A,1052,4211210,Brick 2 × 2,Reddish brown,28,17,61,2,2,3,normal,,Fixed,3003,70,240.0,-512.0,20.0,1,0,0,0,1,0,0,0,1
+91,Flue  /  Above the ridge,B,1053,4539104,Brick 2 × 2,Dark red,28,19,61,2,2,3,normal,,Fixed,3003,320,240.0,-512.0,60.0,1,0,0,0,1,0,0,0,1
+91,Flue  /  Above the ridge,C,1054,6361793,Masonry 1 × 2,Reddish brown,28,17,64,1,2,3,normal,,Fixed,98283,70,230.0,-536.0,20.0,0,0,-1,0,1,0,1,0,0
+91,Flue  /  Above the ridge,D,1055,6093908,Masonry 1 × 2,Dark red,28,19,64,1,2,3,normal,,Fixed,98283,320,230.0,-536.0,60.0,0,0,-1,0,1,0,1,0,0
+91,Flue  /  Above the ridge,D,1056,6093908,Masonry 1 × 2,Dark red,29,17,64,1,2,3,normal,,Fixed,98283,320,250.0,-536.0,20.0,0,0,-1,0,1,0,1,0,0
+91,Flue  /  Above the ridge,C,1057,6361793,Masonry 1 × 2,Reddish brown,29,19,64,1,2,3,normal,,Fixed,98283,70,250.0,-536.0,60.0,0,0,-1,0,1,0,1,0,0
+91,Flue  /  Above the ridge,E,1058,6117418,Brick 2 × 4,Dark red,28,17,67,2,4,3,normal,,Fixed,3001,320,240.0,-560.0,40.0,0,0,-1,0,1,0,1,0,0
+92,Cap the short ridge,A,1059,4539105,Tile 2 × 2,Dark red,9,7,63,2,2,1,normal,,Fixed,3068b,320,-140.0,-512.0,-180.0,1,0,0,0,1,0,0,0,1
+92,Cap the short ridge,B,1060,306821,Tile 2 × 2,Red,9,9,63,2,2,1,normal,,Fixed,3068b,4,-140.0,-512.0,-140.0,1,0,0,0,1,0,0,0,1
+92,Cap the short ridge,A,1061,4539105,Tile 2 × 2,Dark red,9,11,63,2,2,1,normal,,Fixed,3068b,320,-140.0,-512.0,-100.0,1,0,0,0,1,0,0,0,1
+92,Cap the short ridge,B,1062,306821,Tile 2 × 2,Red,9,13,63,2,2,1,normal,,Fixed,3068b,4,-140.0,-512.0,-60.0,1,0,0,0,1,0,0,0,1
+92,Cap the short ridge,A,1063,4539105,Tile 2 × 2,Dark red,9,15,63,2,2,1,normal,,Fixed,3068b,320,-140.0,-512.0,-20.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1064,4539105,Tile 2 × 2,Dark red,3,18,66,2,2,1,normal,,Fixed,3068b,320,-260.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1065,4539105,Tile 2 × 2,Dark red,5,18,66,2,2,1,normal,,Fixed,3068b,320,-220.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,B,1066,306821,Tile 2 × 2,Red,7,18,66,2,2,1,normal,,Fixed,3068b,4,-180.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1067,4539105,Tile 2 × 2,Dark red,9,18,66,2,2,1,normal,,Fixed,3068b,320,-140.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1068,4539105,Tile 2 × 2,Dark red,11,18,66,2,2,1,normal,,Fixed,3068b,320,-100.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1069,4539105,Tile 2 × 2,Dark red,13,18,66,2,2,1,normal,,Fixed,3068b,320,-60.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,B,1070,306821,Tile 2 × 2,Red,15,18,66,2,2,1,normal,,Fixed,3068b,4,-20.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1071,4539105,Tile 2 × 2,Dark red,17,18,66,2,2,1,normal,,Fixed,3068b,320,20.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1072,4539105,Tile 2 × 2,Dark red,19,18,66,2,2,1,normal,,Fixed,3068b,320,60.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,B,1073,306821,Tile 2 × 2,Red,21,18,66,2,2,1,normal,,Fixed,3068b,4,100.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1074,4539105,Tile 2 × 2,Dark red,23,18,66,2,2,1,normal,,Fixed,3068b,320,140.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,A,1075,4539105,Tile 2 × 2,Dark red,25,18,66,2,2,1,normal,,Fixed,3068b,320,180.0,-536.0,40.0,1,0,0,0,1,0,0,0,1
+93,Cap the long ridge,C,1076,4539090,Tile 1 × 2,Dark red,27,18,66,1,2,1,normal,,Fixed,3069b,320,210.0,-536.0,40.0,0,0,-1,0,1,0,1,0,0
+94,Twin chimney pots,A,1077,4211115,Plate 4 × 6,Dark bluish gray,27,16,70,4,6,1,normal,,Fixed,3032,72,240.0,-568.0,40.0,0,0,-1,0,1,0,1,0,0
+94,Twin chimney pots,B,1078,4211395,Plate 2 × 4,Light bluish gray,28,17,71,2,4,1,normal,,Fixed,3020,71,240.0,-576.0,40.0,0,0,-1,0,1,0,1,0,0
+94,Twin chimney pots,C,1079,4211166,Round brick 2 × 2,Reddish brown,28,17,72,2,2,3,normal,,Fixed,3941,70,240.0,-600.0,20.0,1,0,0,0,1,0,0,0,1
+94,Twin chimney pots,C,1080,4211166,Round brick 2 × 2,Reddish brown,28,17,75,2,2,3,normal,,Fixed,3941,70,240.0,-624.0,20.0,1,0,0,0,1,0,0,0,1
+94,Twin chimney pots,D,1081,403226,Round plate 2 × 2,Black,28,17,78,2,2,1,normal,,Fixed,4032,0,240.0,-632.0,20.0,1,0,0,0,1,0,0,0,1
+94,Twin chimney pots,C,1082,4211166,Round brick 2 × 2,Reddish brown,28,19,72,2,2,3,normal,,Fixed,3941,70,240.0,-600.0,60.0,1,0,0,0,1,0,0,0,1
+94,Twin chimney pots,C,1083,4211166,Round brick 2 × 2,Reddish brown,28,19,75,2,2,3,normal,,Fixed,3941,70,240.0,-624.0,60.0,1,0,0,0,1,0,0,0,1
+94,Twin chimney pots,D,1084,403226,Round plate 2 × 2,Black,28,19,78,2,2,1,normal,,Fixed,4032,0,240.0,-632.0,60.0,1,0,0,0,1,0,0,0,1

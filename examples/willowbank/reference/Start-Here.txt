@@ -1,0 +1,54 @@
+WILLOWBANK
+The artist’s cottage  /  Edition 1  /  21 December 2026
+
+1,084 pieces  •  94 illustrated steps  •  32 × 32 studs
+Approx. 25.6 cm square and 25.6 cm tall. Leave 6 cm behind the base to swing the studio wall open, plus room for your hand.
+
+START WITH THE MODEL
+Unzip the kit. Open Willowbank-3D.html in a current browser with WebGL enabled. The viewer works offline. Drag to orbit, scroll or pinch to zoom, and hold Shift as you drag to pan. The corner button resets the camera. Studio opens the rear wall. The slider moves it from 0° to 90°. Cutaway shows the ground floor at step 32, before the long bridge goes on.
+
+Choose Build steps to see the pieces appear in sequence. Use the arrows or select a step from the list. Switch off Fade prior work to see all colors. Use Willowbank.jpg for a quick look at the finished house, rear opening and studio.
+
+BUILD WITH THE GUIDE
+In Willowbank-Guide.pdf, the gate stays at the bottom of each stud map. The 3D drawing turns to show the pieces being added. Place the lowest layer first. Tray letters reset every step. On roof slopes, a white dot marks the high edge. The PDF is landscape and can be printed with Fit to page.
+
+Pages 2–3       Overview, section links and drawing conventions
+Pages 4–35      Steps 1–32, including the complete studio
+Page 36         Hinge test
+Pages 37–98     Steps 33–94
+Page 99         Studio close-ups
+Page 100        Ordering notes and links
+Pages 101–105   Illustrated parts index
+Page 106        Dimensions, fit checks and sources
+
+Test the wall before step 33 and again afterwards. Keep the entire sliding sill and the top of the moving wall smooth. Support the free end and avoid pressing on the long bridge. A rigid board under the base helps when moving the finished house.
+
+GET THE BRICKS
+Pick-a-Brick-US.csv has 136 element numbers for 1,083 pieces. Choose Upload List on LEGO US Pick a Brick and review each returned quantity and color.
+https://www.lego.com/en-us/pick-and-build/pick-a-brick
+
+Add the green 32 × 32 baseplate separately if you need it. It is the remaining piece in the 1,084-piece total.
+https://www.lego.com/en-us/product/green-baseplate-11023
+
+Estimated US catalog cost on 21 December 2026
+  Loose pieces        $187.85
+  Green baseplate       $7.99
+  Total               $195.84 before tax, shipping or fees
+
+Availability, unit prices and quantity limits can change. Check the returned list before paying, especially both paintbrush colors, both hinge halves, the diamond panes and the 132 dark red 1 × 2 slopes. The estimate uses US catalog prices. No purchase or cart submission was made. The store imports still need a live check.
+
+BrickLink-Wanted.xml is an alternative list for all 1,084 pieces, including the base. Paste its contents into the XML section of the Wanted List upload page. Review the parsed lots and remove pieces already owned or ordered.
+https://www.bricklink.com/v2/wanted/upload.page
+
+Willowbank-Inventory.csv gives total quantities, section counts, US price estimates, design identifiers, element IDs and shop links. Open this file in a spreadsheet for sorting. A torso with arms and hands counts as one piece. Hips with both legs count as one piece. The list contains no spares.
+
+EDIT OR INSPECT
+Willowbank.ldr is the closed model. Willowbank-Open.ldr shows the wall rotated 90°. Use an LDraw-compatible editor with a current official parts library. Both files use the same 94 steps. They are two views of one kit.
+Willowbank.glb contains individual meshes grouped into a fixed section and a hinged wall. Rotate the wall group from 0° to +90° around its local Y axis in the glTF coordinate system. Units are meters.
+Placement-Register.csv lists the piece number, host, step, tray label and coordinates for every part. Rows and columns start at 1. Heights are in plates above the base. Attachments inherit host grid locations. X, Y, Z and the nine matrix entries specify exact closed positions in LDraw units.
+Credits.txt lists the sources and licenses for the geometry and viewer.
+
+DIGITAL CHECKS
+The grid check found one connected structure with 1,059 fixed and 25 moving pieces. The wall sweep was sampled at quarter-degree intervals using the panel and handle outlines. The test treats the hinge barrels as a shared pivot. The model still needs a physical trial for clutch, pin friction, part tolerances and roof stiffness. The upper floor is enclosed and unfurnished. The ground floor is the furnished display room.
+
+This is an independent fan design. LEGO is a trademark of the LEGO Group, which does not sponsor or endorse this project.

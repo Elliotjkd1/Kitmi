@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Willowbank · The artist’s cottage</title>
+<style>
+*{box-sizing:border-box} :root{--pine:#145759;--ink:#16383b;--sub:#4b6a6c;--rust:#a43925;--cream:#faf8f2;--edge:#d7ded8}
+body{margin:0;display:grid;grid-template:76px minmax(0,1fr) / minmax(0,1fr) 322px;height:100vh;height:100dvh;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--cream)}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:var(--pine);padding:0 30px;color:white}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.03em;margin:0;line-height:1.1}h1{font-size:30px}h2{font-size:32px;margin:13px 0}header div,nav,.line,.pair,.bottom{display:flex;align-items:center;gap:12px}
+header div{gap:16px}svg{vertical-align:middle;flex-shrink:0}button,select{cursor:pointer;min-height:38px;border:1px solid #bbcec5;background:transparent;border-radius:7px;padding:7px 13px;color:inherit;font-family:inherit;font-size:14px;font-weight:600}
+button:hover{background-color:#e6eae4}button:disabled{opacity:.35;cursor:default}nav{gap:4px}nav button{background:transparent;border:0;color:#edf4ee;white-space:nowrap}nav button:hover{background:#36716f}nav .on, nav .on:hover{color:var(--pine);background:#fffcf5}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fdfbf6,#e4e6df)}#stage,#load{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+aside{border-left:1px solid var(--edge);padding:28px 23px 17px;display:flex;flex-direction:column;overflow:auto}p{margin:0 0 16px;line-height:1.55;color:var(--sub)}.tag,.metric{font:600 11px/1.3 ui-monospace,"Courier New",monospace;color:var(--rust);text-transform:uppercase;letter-spacing:.09em}.metric{color:var(--sub);letter-spacing:.02em;font-size:12px}
+.line,.pair,.bottom{justify-content:space-between}.pair{border-bottom:1px solid var(--edge);padding:13px 0}.pair strong{font-size:16px}.pair span{color:var(--sub);font-size:14px}
+.bottom{margin-top:auto;padding-top:20px}#about{font-size:12px;border:none;min-height:0;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:0}
+#viewtools{position:absolute;bottom:18px;right:18px;display:flex;gap:5px}#viewtools button{border:1px solid #bdccc4;width:40px;background:#fffef8dc;display:grid;place-content:center;font-size:21px;font-weight:400}#viewtools button:hover{background:white}
+#hint{position:absolute;bottom:23px;left:14px;background:#fcfbf4dc;border-radius:5px;padding:5px 8px;color:var(--sub);font-size:12px;pointer-events:none}.hinge{padding:26px 0 15px}.hinge .line{font-weight:600}
+#toggle,.primary{width:100%;background:var(--pine);color:#fff;border-color:var(--pine);min-height:44px}#toggle:hover,.primary:hover{background:#216a65}.small{font-size:13px;color:var(--sub)}
+input[type=range]{width:100%;accent-color:var(--pine);cursor:pointer;margin:10px 0 14px;min-height:22px}select{width:100%;background:#fffefa}
+#build h2{font-size:25px}#build p{font-size:14px}#build button{flex:1;padding:8px}#build .line{gap:7px}#build .tag{margin:12px 0 4px}.tray{display:grid;grid-template-columns:20px auto 24px;align-items:center;padding:7px 0;border-bottom:1px solid var(--edge);gap:9px;font-size:13px}.tray i{font-size:11px;width:20px;height:20px;border:1px solid #203c3a28;border-radius:50%}.tray small{font-size:11.5px;display:block;color:var(--sub)}.tray b{text-align:right}
+[hidden]{display:none!important}dialog{border:0;border-radius:12px;padding:26px;width:min(670px,95vw);background:#fcfbf6;color:var(--ink)}dialog::backdrop{background:#0c252aa8}pre{max-height:55vh;overflow:auto;white-space:pre-wrap;font:12px/1.55 monospace;overflow-wrap:anywhere}
+@media(max-width:850px){body{grid-template-columns:minmax(0,1fr) 269px}aside{padding:21px 16px}header{padding:0 15px}#hint{display:none}nav button{padding:7px 9px}h1{font-size:26px}h2{font-size:27px}}
+@media(max-width:695px){body{grid-template:90px minmax(0,1fr) minmax(205px,36dvh) / 100%}header{flex-direction:column;justify-content:space-evenly}header div{gap:9px}header svg{width:30px;height:24px}nav{width:100%;justify-content:center}nav button{font-size:13px;padding:7px;min-height:34px}h1{font-size:23px}aside{border-left:0;border-top:1px solid var(--edge);padding:17px 20px}#viewtools{right:9px;bottom:9px;gap:2px}#viewtools button{width:33px;min-height:32px;padding:2px}#maincopy h2{font-size:25px;margin:8px 0}.pair{padding:8px 0}.hinge{padding:13px 0}.bottom{padding-top:14px}p{font-size:14px;margin-bottom:6px}}
+</style></head>
+<body><header><div><svg width="42" height="34" viewBox="0 0 42 34" fill="none" stroke="#f5d49b" stroke-width="2.4"><path d="M1 15L12 4L23 15 M10 15L21 4L32 15 M19 15L30 4L41 15 M3 15V29H39V15"/></svg><h1>Willowbank</h1></div>
+<nav aria-label="Model views"><button data-mode="0" class="on">Exterior</button><button data-mode="1">Studio</button><button data-mode="2">Cutaway</button><button data-mode="3">Build steps</button></nav></header>
+<main><div id="stage"></div><div id="load">Preparing the cottage…</div>
+<div id="hint">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift-drag to pan</div><div id="viewtools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset camera" title="Reset camera"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13"/></svg></button></div></main>
+<aside><div id="maincopy"><div class="tag" id="kicker"></div><h2 id="title"></h2><p id="desc"></p><div id="facts"></div>
+<div class="hinge"><div class="line"><label for="swing">Studio wall</label><span id="angle">0°</span></div><input id="swing" type="range" min="0" max="90" value="0"><button id="toggle">Open the studio</button></div><div class="small" id="detail"></div></div>
+<div id="build" hidden><select aria-label="Choose a build step" id="sel"></select><input type="range" aria-label="Build progress" id="progress" value="1" min="1" max="94"><div class="line"><button id="prev">← Previous</button><button class="primary" id="next">Next →</button></div>
+<div id="section" class="tag"></div><h2 id="steptitle"></h2><p id="note"></p><div class="line"><strong id="total"></strong><label class="small"><input id="fade" type="checkbox" checked> Fade prior work</label></div><div id="tray"></div></div>
+<div class="bottom"><div id="count" class="metric"></div><button id="about">Model credits</button></div></aside>
+<dialog id="dialog"><div class="line"><h2>Model credits</h2><button id="close">Close</button></div><p>An independent digital model made with standard parts. Fit and hinge movement have been checked digitally. A physical build is still untested.</p><pre id="credits"></pre></dialog>
+<script>/*__three__*/</script>
+<script>
+const $=id=>document.getElementById(id),steps=__steps__;
+const raw='__model__';
+async function start(){
+const data=await new Response(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+const jlen=new DataView(data).getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,jlen))),base=jlen+28;
+$('credits').textContent=doc.asset.extras.credits+'\n\nViewer built with Three.js r160. MIT license in the source and Credits.txt.';
+$('about').onclick=()=>$('dialog').showModal();$('close').onclick=()=>$('dialog').close();
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-22,22,22,-22,.01,350),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+$('stage').appendChild(renderer.domElement);
+const pieces=[],root=new THREE.Group(),wall=new THREE.Group();scene.add(root,wall);wall.position.fromArray(doc.nodes[1].translation).multiplyScalar(125);
+function buf(id,F,n){let a=doc.accessors[id],b=doc.bufferViews[a.bufferView];return new F(data,base+b.byteOffset,a.count*n)}
+const geos={},mats=doc.materials.map(m=>new THREE.MeshStandardMaterial({color:new THREE.Color().fromArray(m.pbrMetallicRoughness.baseColorFactor),side:THREE.DoubleSide,metalness:0,roughness:.46}));
+const ghost=new THREE.MeshStandardMaterial({color:0xe3e7e6,side:THREE.DoubleSide,roughness:.85});
+const models=doc.meshes.map(m=>m.primitives.map(p=>{
+ let k=p.attributes.POSITION;
+ if(!geos[k]){let a=new THREE.BufferGeometry();a.setAttribute('position',new THREE.BufferAttribute(buf(k,Float32Array,3),3));a.setIndex(new THREE.BufferAttribute(buf(p.indices,Uint32Array,1),1));a=a.toNonIndexed();a.scale(125,125,125);a.computeVertexNormals();a.computeBoundingBox();geos[k]=a}
+ return [geos[k],mats[p.material]]
+}));
+for(const n of doc.nodes.slice(2)){
+ let part=new THREE.Group();part.position.fromArray(n.translation).multiplyScalar(125);part.quaternion.fromArray(n.rotation);part.userData=n.extras;
+ for(let [g,m] of models[n.mesh]){const mesh=new THREE.Mesh(g,m);mesh.userData.material=m;part.add(mesh)}
+ (n.extras.wall?wall:root).add(part);pieces.push(part);
+}
+scene.add(new THREE.HemisphereLight(0xfffcf6,0xb0aba3,1.45));
+function sun(x,y,z,c,i){const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l}
+const light=sun(-19,37,25,0xfff7eb,2.03),back=sun(4,18,-29,0xffffff,.76),rim=sun(11,14,6,0xf1fbff,.61);
+const V=THREE.Vector3,rad=Math.PI/180,view=$('stage'),cv=renderer.domElement;
+let mode=0,step=1,yaw,pitch,angle=0,zoom=1,span=44,target=new V(),focus=new V(),width,height,raf=0,ani=0;
+function render(){raf=0;let ratio=width/height,half=span/(2*zoom);Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});camera.updateProjectionMatrix();
+ camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(105).add(target);camera.lookAt(target);
+ light.position.set(Math.sin(yaw-.88)*31,37,Math.cos(yaw-.88)*31);back.position.set(-Math.sin(yaw)*27,21,-Math.cos(yaw)*27);rim.position.set(Math.sin(yaw+1.1)*16,11,Math.cos(yaw+1.1)*16);renderer.render(scene,camera)}
+function draw(){if(!raf)raf=requestAnimationFrame(render)}
+function size(){width=Math.max(1,view.clientWidth);height=Math.max(1,view.clientHeight);renderer.setSize(width,height,false)}
+function cameraFit(){
+ zoom=1;let s=steps[step-1];
+ yaw=[26,172,155,s.az][mode]*rad;pitch=[22,9,34,s.el][mode]*rad;
+ const right=new V(Math.cos(yaw),0,-Math.sin(yaw)),up=new V(-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)),dir=new V().crossVectors(right,up);
+ scene.updateMatrixWorld(true);let loX=1e5,loY=1e5,hiX=-1e5,hiY=-1e5,dep=0,n=0;const v=new V();
+ for(let part of pieces){
+  if(!part.visible)continue;
+  if(mode===3&&part.userData.step!==step&&step!==1)continue;
+  if(mode===2&&(part.userData.step<7||part.userData.step>16))continue;
+  if(mode===1&&!(part.userData.step>=7&&part.userData.step<=16))continue;
+  for(let o of part.children){
+   let b=o.geometry.boundingBox;
+   for(let j=0;j<8;j++){
+    v.set(j&1?b.max.x:b.min.x,j&2?b.max.y:b.min.y,j&4?b.max.z:b.min.z).applyMatrix4(o.matrixWorld);
+    let x=v.dot(right),y=v.dot(up);loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y);dep+=v.dot(dir);n++;
+   }
+  }
+ }
+ let pad=mode===0?1.13:mode===3?1.26:1.18;
+ target.copy(right).multiplyScalar((hiX+loX)/2).addScaledVector(up,(hiY+loY)/2).addScaledVector(dir,dep/n);
+ span=Math.max((hiX-loX)*height/width,hiY-loY,mode===3?9:0)*pad;
+ if(mode===1){target.set(0,4.9,-8.3);span=Math.max(22*height/width,14)}
+ if(mode===2){target.set(0,4.3,-3.3);span=Math.max(38*height/width,31)}
+ focus.copy(target);draw()
+}
+function swing(a){angle=a;wall.rotation.y=a*rad;$('angle').textContent=Math.round(a)+'°';$('swing').value=a;
+ $('toggle').textContent=a<45?'Open the studio':'Close the studio';draw()}
+function move(end){cancelAnimationFrame(ani);const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||(info&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))){swing(end);return}const time=performance.now(),start=angle;
+ function loop(){let t=performance.now(),u=Math.min(1,Math.max(0,(t-time)/640));swing(start+(end-start)*(.5-.5*Math.cos(u*Math.PI)));if(u<1)ani=requestAnimationFrame(loop)}
+ ani=requestAnimationFrame(loop)}
+const info=[
+ ['01   /   Exterior','The artist’s cottage','Two cross gables meet above a white bay. Look for the blue shutters, the painter’s sign and the little lily pool beside the gate.',[['Pieces','1,084'],['Footprint','32 × 32 studs'],['Roof slopes','301']],'Select Studio to see the artist at work. Drag the house to look around the garden.'],
+ ['02   /   Rear elevation','Inside the studio','Two finished canvases stand beside a paint bench. The artist has a pair of brushes, six paint colors, paper and a shelf full of jars.',[['Studio opening','14 studs'],['Swinging wall','25 pieces']],'Pull gently on the two yellow studs. Allow 6 cm of space behind the base for the panel.'],
+ ['03   /   Ground floor','Studio cutaway','The upper storey and roof are hidden in this view. Rotate the model to inspect the easels, the building corners and the two hinges before the bridge goes on.',[['Build through','Step 32'],['Pivot pairs','2']],'In the real build, check the sweep before and after you place the three long plates at step 33.']
+];
+function update(refit=true){
+ let n=0,cap=[94,94,32,step][mode];
+ for(const p of pieces){p.visible=p.userData.step<=cap;if(p.visible)n++;
+  for(const o of p.children)o.material=mode===3&&$('fade').checked&&p.userData.step<step?ghost:o.userData.material}
+ $('count').textContent=n.toLocaleString('en-US')+' pieces shown';
+ if(refit)cameraFit();else draw();
+}
+function showStep(num){
+ step=Math.min(94,Math.max(1,num));let s=steps[step-1];$('sel').value=step;$('progress').value=step;
+ $('prev').disabled=step===1;$('next').disabled=step===94;
+ $('section').textContent=s.sec+'  ·  PDF '+(step+(step>32?4:3));$('steptitle').textContent=s.title;$('note').textContent=s.note;
+ $('total').textContent=s.n+' pieces';$('tray').innerHTML=s.items.map(([l,part,c,hex,n,id])=>'<div class="tray"><i style="background:#'+hex+'"></i><div><strong>'+l+' &nbsp; '+part+'</strong><small>'+c+' · '+(id==='6097276'?'Set 11023':id)+'</small></div><b>×'+n+'</b></div>').join('');
+ update()
+}
+function preset(m){
+ cancelAnimationFrame(ani);mode=m;document.querySelectorAll('nav button').forEach((e,i)=>{e.classList.toggle('on',m===i);e.setAttribute('aria-pressed',String(m===i))});
+ $('maincopy').hidden=m===3;$('build').hidden=m!==3;document.querySelector('aside').scrollTop=0;
+ swing((m===1||m===2)?90:0);
+ if(m===3){showStep(step);return}
+ let [tag,title,copy,facts,note]=info[m];$('kicker').textContent=tag;$('title').textContent=title;$('desc').textContent=copy;$('detail').textContent=note;
+ $('facts').innerHTML=facts.map(([k,v])=>'<div class="pair"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+ update()
+}
+for(let s of steps){let o=document.createElement('option');o.value=s.id;o.textContent=String(s.id).padStart(2,'0')+' / 94   ·   '+s.title;$('sel').appendChild(o)}
+document.querySelectorAll('nav button').forEach((e,i)=>e.onclick=()=>preset(i));
+$('progress').oninput=$('sel').onchange=e=>showStep(+e.target.value);
+$('next').onclick=()=>showStep(step+1);$('prev').onclick=()=>showStep(step-1);$('fade').onchange=()=>update(false);
+$('swing').oninput=e=>{cancelAnimationFrame(ani);swing(+e.target.value)};
+$('toggle').onclick=()=>{if(mode===0&&angle<45){let a=angle;preset(1);swing(a);move(90)}else move(angle<45?90:0)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function magnify(f){zoom=clamp(f*zoom,.36,8);draw()}
+$('reset').onclick=cameraFit;$('plus').onclick=()=>magnify(1.24);$('minus').onclick=()=>magnify(1/1.24);
+const pts=new Map(),distance=()=>{let [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+cv.onpointermove=e=>{
+ const p=pts.get(e.pointerId);if(!p)return;let dx=e.clientX-p.x,dy=e.clientY-p.y,dist=pts.size===2?distance():0;p.x=e.clientX;p.y=e.clientY;
+ if(pts.size===2&&dist>0)magnify(distance()/dist);
+ if(e.shiftKey||e.buttons===2||pts.size===2){
+  let ratio=span/(height*zoom)*(pts.size===2?.5:1);
+  target.addScaledVector(new V().setFromMatrixColumn(camera.matrixWorld,0),-dx*ratio).addScaledVector(new V().setFromMatrixColumn(camera.matrixWorld,1),dy*ratio);
+ }else{yaw-=dx*.008;pitch=clamp(pitch+dy*.007,-1.48,1.565)}draw()
+};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>pts.delete(e.pointerId);cv.oncontextmenu=e=>e.preventDefault();
+cv.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0013))},{passive:false});
+document.addEventListener('keydown',e=>{
+ if($('dialog').open||['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(mode===3&&['ArrowRight','ArrowLeft'].includes(e.key)){showStep(step+(e.key==='ArrowRight'?1:-1));return}
+ if(e.key==='ArrowRight')yaw+=.14;else if(e.key==='ArrowLeft')yaw-=.14;else if(e.key==='ArrowUp')pitch=clamp(pitch+.14,-1.48,1.565);else if(e.key==='ArrowDown')pitch=clamp(pitch-.14,-1.48,1.565);else return;e.preventDefault();draw()
+});
+size();preset(0);$('load').hidden=true;new ResizeObserver(()=>{size();cameraFit()}).observe(view);
+}
+start().catch(e=>{console.error(e);$('load').textContent='Open this downloaded file in a recent browser with WebGL enabled, or use the GLB or LDraw models in the kit.'});
+</script></body></html>

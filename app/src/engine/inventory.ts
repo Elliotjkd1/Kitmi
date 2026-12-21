@@ -76,7 +76,7 @@ export function exportCsv(lines: { part: PartId; color: ColorId; qty: number }[]
 export function exportBrickLinkXml(lines: { part: PartId; color: ColorId; qty: number }[]): string {
   const items = lines.map((l) => {
     const bl = COLORS.find((c) => c.id === l.color)?.blId ?? 0;
-    return `  <ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>${l.part}</ITEMID><COLOR>${bl}</COLOR><MINQTY>${l.qty}</MINQTY></ITEM>`;
+    return `  <ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>${PART_BY_ID[l.part]?.bl ?? l.part}</ITEMID><COLOR>${bl}</COLOR><MINQTY>${l.qty}</MINQTY></ITEM>`;
   });
   return `<INVENTORY>\n${items.join('\n')}\n</INVENTORY>`;
 }

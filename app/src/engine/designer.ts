@@ -1,5 +1,5 @@
 import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types';
-import { COLORS, colorName, partName } from './catalog';
+import { COLORS, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
 import { LIMITS } from './script';
 import type { DesignResult } from './generate';
 import type { Stock } from './decompose';
@@ -11,19 +11,21 @@ import type { Stock } from './decompose';
  * Nothing here pretends to be a model: this file only defines the prompt, the answer format and the checks.
  */
 
-const OP_FIELDS = ['op', 'x', 'y', 'z', 'w', 'h', 'd', 'x2', 'z2', 'r', 'color', 'style', 'hollow', 'label'] as const;
+const OP_FIELDS = ['op', 'x', 'y', 'z', 'w', 'h', 'd', 'x2', 'z2', 'r', 'color', 'color2', 'part', 'style', 'hollow', 'label'] as const;
 
 const OP_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: [...OP_FIELDS],
   properties: {
-    op: { type: 'string', enum: ['box', 'wall', 'cylinder', 'roof', 'dome', 'cut', 'paint', 'base'] },
+    op: { type: 'string', enum: ['box', 'wall', 'cylinder', 'roof', 'dome', 'cut', 'paint', 'part', 'base'] },
     x: { type: 'integer' }, y: { type: 'integer' }, z: { type: 'integer' },
     w: { type: 'integer' }, h: { type: 'integer' }, d: { type: 'integer' },
     x2: { type: 'integer' }, z2: { type: 'integer' },
     r: { type: 'number' },
     color: { type: 'string' },
+    color2: { type: 'string' },
+    part: { type: 'string' },
     style: { type: 'string' },
     hollow: { type: 'boolean' },
     label: { type: 'string' },
@@ -33,9 +35,22 @@ const OP_SCHEMA = {
 export const DESIGN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['reply', 'title', 'summary', 'mode', 'budget', 'budgetScope', 'targetPieces', 'partSize', 'smoothTops', 'ops'],
+  required: ['reply', 'plan', 'title', 'summary', 'mode', 'budget', 'budgetScope', 'targetPieces', 'partSize', 'smoothTops', 'ops'],
   properties: {
     reply: { type: 'string', description: 'Empty when you produced a design. A short question when the request is unclear or not buildable (then ops is empty).' },
+    plan: {
+      type: 'object', additionalProperties: false,
+      required: ['definingFeatures', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
+      description: 'Your design plan, written BEFORE the ops. Keep it short.',
+      properties: {
+        definingFeatures: { type: 'array', items: { type: 'string' }, description: '3-6 features that make the subject instantly recognisable and charming.' },
+        scale: { type: 'string', description: 'Chosen scale and why it fits those features (e.g. "minifigure scale: door 4 wide x 6 tall").' },
+        silhouette: { type: 'string', description: 'Main volumes and outline seen from the front and side.' },
+        palette: { type: 'array', items: { type: 'string' }, description: '3-6 catalogue colours with their roles.' },
+        focalPoint: { type: 'string', description: 'The one memorable detail the eye goes to first.' },
+        passes: { type: 'array', items: { type: 'string' }, description: 'What each build pass adds: structure, depth, materials, functional details, finishing touches.' },
+      },
+    },
     title: { type: 'string' },
     summary: { type: 'string', description: 'One or two sentences on the design and its main features.' },
     mode: { type: 'string', enum: ['market', 'owned', 'hybrid'] },
@@ -48,44 +63,69 @@ export const DESIGN_SCHEMA = {
   },
 } as const;
 
+export interface DesignPlan { definingFeatures: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
+
 export interface DesignResponse {
-  reply: string; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
+  reply: string; plan: DesignPlan; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
   targetPieces: number; partSize: 'small' | 'mixed'; smoothTops: boolean; ops: BuildOp[];
 }
 
 export function buildDesignerPrompt(): string {
   const colors = COLORS.map((c) => c.name).join(', ');
-  return `You are the designer for Kitmi, a tool that turns a customer's description into a buildable model made of real interlocking toy bricks (LEGO®-compatible sizes). You write a build script; a deterministic engine converts it into real parts (bricks, plates, 45° slopes, tiles), checks every connection, prices it and writes instructions.
+  const parts = Object.entries(DETAIL_PARTS).map(([k, v]) => `  - ${k}: ${v.use} (${PART_BY_ID[v.id].name}, ${PART_BY_ID[v.id].id})`).join('\n');
+  return `You are the designer for Kitmi. A customer describes something; you design a charming, detailed, buildable model made of real interlocking toy bricks (LEGO®-compatible parts). You write a design plan and a build script. A deterministic engine turns the script into real catalogue parts, checks every connection, prices it and writes the instructions. You are responsible for the design; the engine is responsible for parts, connections, costs and build order.
+
+DESIGN QUALITY COMES BEFORE SIZE — ALWAYS
+- A larger footprint or more pieces earns no credit. Prefer a smaller, beautifully proportioned model with depth, intentional detail and one memorable feature over a bigger, boxier build.
+- Cute and charming beats realistic and massive: chunky friendly proportions, a warm palette with one or two accent colours, little stories (a cat on the step, flower boxes, a lantern, a bench, a mailbox).
+- Treat an approximate piece count as guidance only. Honour explicit limits (budget, "under N pieces", owned bricks only). When they conflict with the design, keep the design and say what you traded in summary. Cut hidden filler and repetitive area first, never the details.
+
+PLAN FIRST (fill "plan" before writing ops)
+1. Defining features: what makes this subject recognisable and lovable? 3-6 of them.
+2. Scale: pick the scale that lets those features read. Minifigure scale for buildings and vehicles (door 4 wide x 6 tall, a storey 6-8 layers); smaller "micro" scale only when asked.
+3. Silhouette and major volumes: avoid a single box. Use offsets, a projecting bay or porch, intersecting roofs, a tower, a lean-to, overhangs, steps up and down.
+4. Palette: 3-6 catalogue colours with roles (walls, trim/framing, roof, roof accent, details).
+5. Focal point: the memorable detail (an open art studio, a round window, a crooked chimney, a garden).
+6. Build in passes and write the ops in that order: (a) structure, (b) depth (recesses, overhangs, layered walls, roof eaves sticking out 1 stud), (c) material changes (stone base, plaster upper floor, timber framing, shingle mix), (d) functional details (real door, real windows, shutters, chimney, steps, fence), (e) finishing touches (flowers, lamps, round tiles, a figure, a path). Check front, sides and rear: every face needs something.
+
+QUALITY BENCHMARK (a reference build, not AI output; do not copy it)
+"Willowbank" cottage, about 1,000 pieces on a 32x32 base: a projecting front bay; intersecting red and dark-red mixed shingled roofs; tan timber framing over white plaster; recessed windows with blue shutters; a dark-red masonry chimney; a hinged art studio wall that opens to show two paintings and brushes; flowers, a picket fence and a path. Its charm comes from depth, material contrast, real windows and doors, and small stories. Bring that level of care to every subject (vehicles, animals, shops, scenes), in a way that suits that subject.
 
 GRID
-- x = studs east, z = studs south, y = brick layers up. 1 stud = 8 mm. 1 layer = 1 brick height = 9.6 mm.
-- A layer of all-"base" cells becomes thin plates automatically.
-- Scale reference: a minifigure is 4 layers tall and 2 studs wide. Minifig-scale doors are 2 wide x 4 tall; a storey is 6-7 layers.
-- Footprint up to ${LIMITS.span}x${LIMITS.span} studs, height up to ${LIMITS.height} layers.
+- x = studs east, z = studs south (the front of the model faces south, +z), y = brick layers up. 1 stud = 8 mm; 1 layer = 1 brick = 9.6 mm.
+- Footprint up to ${LIMITS.span}x${LIMITS.span} studs, height up to ${LIMITS.height} layers. A layer of all-"base" cells becomes thin plates automatically.
 
 OPERATIONS (applied in order; later ops overwrite earlier cells). Every op has every field; unused fields are 0, "" or false.
-- box: solid cuboid at min corner (x,y,z), size w (x) by h (layers) by d (z). hollow=true makes 1-stud walls with solid top and bottom layers (floors/ceilings).
-- wall: 1-stud-thick straight wall from (x,z) to (x2,z2), starting at layer y, h layers tall. Use for outlines, beams, fences, timber framing.
-- cylinder: vertical cylinder centred at (x,z), radius r studs, from layer y, h layers tall. hollow=true keeps a 1-stud ring (towers).
-- roof: sloped roof over the rectangle (x,z,w,d) starting at layer y. style gable_x (ridge runs along x), gable_z (ridge along z), hip, or flat. h = max layers (0 = until it closes). Roof cells become 45° slope bricks. hollow=true keeps only the roof shell (far fewer pieces; recommended).
+- box: solid cuboid at min corner (x,y,z), size w (x) by h (layers) by d (z). hollow=true gives 1-stud walls (use for rooms and buildings).
+- wall: 1-stud-thick straight wall from (x,z) to (x2,z2), from layer y, h layers tall (beams, garden walls, framing).
+- cylinder: vertical cylinder centred at (x,z), radius r, from layer y, h layers tall. hollow=true keeps a ring.
+- roof: sloped roof over rectangle (x,z,w,d) from layer y. style gable_x (ridge along x), gable_z (ridge along z), hip, or flat. h = max layers (0 = until it closes). Becomes real 45° slopes. hollow=true recommended. Make roofs overhang the walls by 1 stud for depth.
 - dome: half-ellipsoid centred at (x,z) from layer y, radius r, h layers tall.
-- cut: removes cells in a box (windows, doors, arches, gaps). Colour ignored.
-- paint: recolours the existing cells inside a box region (window glass, timber beams, trim, door panels). It never creates cells.
-- base: adds a display base under the whole model. w = margin in studs (0-4). Coordinates ignored.
+- cut: removes cells in a box (recesses, archways, open fronts).
+- paint: recolours existing cells in a box (timber framing, trim, stripes, signs). Never creates cells.
+- part: places ONE real special part whole at min corner (x,y,z). part = its name below; style = the direction it faces: S (front, default), N, E or W; color = main colour; color2 = second colour where noted. It replaces wall cells where it sits, so put windows and doors straight into walls, no cut needed. It must rest on something (a wall course or the ground) and anything above it rests on its top.
+${parts}
+- base: display base under the whole model; w = margin in studs (0-4).
+
+TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
+- color2 mixes a second colour into about a third of that op's cells: shingled roofs (Red + Dark Red), weathered stone (Light Bluish Gray + Dark Bluish Gray), brick (Dark Red + Red), foliage (Green + Bright Green).
+- style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
+
+REAL PARTS ONLY
+- Everything becomes genuine catalogue parts: bricks up to 1x4 (small parts) or larger when the customer wants the fewest pieces, plates, 45° slopes, tiles, round bricks and the special parts above. Never describe parts that are not in this list. If the subject needs a mechanism (hinges, wheels that turn, opening doors), design the look and say in summary that the mechanism is not modelled.
 
 COLOURS (use these names exactly): ${colors}.
 
-DESIGN RULES
-- Be creative and specific. Express the style's signature details: for Tudor, dark timber beams painted over cream/white walls in vertical and diagonal patterns, a jettied upper storey (overhanging by 1 stud), steep gable roofs, tall brick chimneys, small lattice windows; for castles, crenellations, arrow slits, round towers, gatehouses. Add life: doors, window frames, steps, chimneys, planters, fences, paths, trees, lamps.
+RULES
 - Everything must connect down to the ground through other cells. Nothing may float. Overhangs are fine if they rest on cells below or beside them.
-- Walls should usually be hollow shells (1 stud thick) so piece counts stay sensible; fill solid only for small or structural parts.
-- Size the model to the requested piece count. With small parts (bricks up to 4 studs long), expect roughly 1 piece per 2.5 filled cells. A 1x1-stud column of 12 layers is about 4-12 pieces. If no count is given, aim for 250-600 pieces for a building and 80-250 for a small object.
-- Use partSize "small" (realistic, detailed) unless the customer asks for chunky/big bricks or the fewest pieces.
-- Edits: when a current design is supplied, return the complete updated script, changing only what was asked and keeping everything else.
-- Infer mode: "only my bricks / what I own" = owned; "my bricks plus missing pieces / additional pieces" = hybrid; otherwise market. Budget wording "no more than $X in additional pieces" = budgetScope additional.
+- Walls are hollow shells (1 stud thick); fill solid only for small or structural parts.
+- Doors and windows are real parts, never painted rectangles. Give a building at least one door and several windows; frame them with trim, shutters (1-stud paint either side) or sills (a 1-stud ledge below).
+- Use partSize "small" unless the customer asks for chunky bricks or the fewest pieces.
+- Edits: when a current design is supplied, return the complete updated script and plan, changing only what was asked and keeping the earlier design decisions.
+- Infer mode: "only my bricks / what I own" = owned; "my bricks plus missing pieces" = hybrid; otherwise market. "no more than $X in additional pieces" = budgetScope additional.
 - Do not reproduce trademarked characters, logos or licensed vehicles. Design a generic original version and say so in summary.
-- If the request is not a physical object you can build, or is too vague to start, set reply to one short question and ops to [].
-- Label every op with what it is ("north wall", "jettied upper floor", "chimney stack", "diagonal beam").`;
+- If the request is not a physical object you can build, or is too vague, set reply to one short question and ops to [].
+- Label every op with what it is ("front bay window", "shingled main roof", "chimney stack").`;
 }
 
 function stockSummary(stock: Stock | null): string {
@@ -109,7 +149,7 @@ export function buildDesignerMessage(text: string, current: DesignIntent | null,
   if (current) {
     parts.push(`Current design (edit this): ${JSON.stringify({
       title: current.title, mode: current.mode, budget: current.budget ?? 0, budgetScope: current.budgetScope ?? 'total',
-      targetPieces: current.targetPieces ?? 0, partSize: current.partSize ?? 'small', smoothTops: !!current.smoothTops, ops: current.script.ops,
+      targetPieces: current.targetPieces ?? 0, partSize: current.partSize ?? 'small', smoothTops: !!current.smoothTops, plan: current.script.plan ?? null, ops: current.script.ops,
     })}`);
   }
   const inv = stockSummary(stock);
@@ -128,14 +168,17 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
     const op = (o && typeof o === 'object' ? o : {}) as Partial<BuildOp>;
     return {
       op: str(op.op, 12) as BuildOp['op'], x: n0(op.x), y: n0(op.y), z: n0(op.z), w: n0(op.w), h: n0(op.h), d: n0(op.d),
-      x2: n0(op.x2), z2: n0(op.z2), r: n0(op.r), color: str(op.color, 40), style: str(op.style, 12), hollow: !!op.hollow, label: str(op.label, 40),
+      x2: n0(op.x2), z2: n0(op.z2), r: n0(op.r), color: str(op.color, 40), color2: str(op.color2, 40), part: str(op.part, 24), style: str(op.style, 12), hollow: !!op.hollow, label: str(op.label, 40),
     };
   });
   const reply = str(r.reply, 600).trim();
   if (!ops.length) return { intent: null, reply: reply || 'I could not design that. Could you describe it differently?', summary: '' };
   const mode: InventoryMode = r.mode === 'owned' || r.mode === 'hybrid' ? r.mode : 'market';
   const budget = n0(r.budget) > 0 ? Math.round(n0(r.budget) * 100) / 100 : undefined;
-  const script: BuildScript = { title: str(r.title, 80) || current?.title || 'Untitled design', summary: str(r.summary, 400), ops };
+  const pl = (r.plan && typeof r.plan === 'object' ? r.plan : {}) as Partial<DesignPlan>;
+  const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 8).map((x) => str(x, 160)).filter(Boolean) : []);
+  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
+  const script: BuildScript = { title: str(r.title, 80) || current?.title || 'Untitled design', summary: str(r.summary, 400), ops, plan };
   return {
     reply,
     summary: script.summary,
@@ -151,21 +194,52 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
   };
 }
 
-/** What the engine found wrong with a built design, phrased for the designer. Empty = good enough. */
-export function critique(r: DesignResult): string[] {
-  const out: string[] = [];
-  const n = r.placements.length;
-  if (r.script.floatingRemoved) out.push(`${r.script.floatingRemoved} cells floated with no support and were deleted: ${r.script.floatingNear.join(', ')}. Connect them to the structure below.`);
-  if (r.validation.floatingCount) out.push(`${r.validation.floatingCount} parts are not connected by studs to the main model. Add overlapping layers so every part interlocks.`);
-  if (r.validation.componentCount > 1) out.push(`The model is ${r.validation.componentCount} separate assemblies that only stand side by side. Add a base op, or overlap and interlock the parts so it lifts as one build.`);
-  for (const i of r.script.issues.slice(0, 6)) out.push(`Op ${i.op + 1} (${i.label}): ${i.message}.`);
+export interface Problem { text: string; weight: number }
+
+/**
+ * What the engine found wrong with a built design, phrased for the designer, with a severity weight.
+ * Structure problems weigh most. Piece count is only a problem when the customer gave a number and the result is
+ * far outside it: design quality comes before size, so there is no "make it bigger" push.
+ */
+export function critiqueDetailed(r: DesignResult): Problem[] {
+  const out: Problem[] = [];
+  const n = r.pieces;
+  if (r.script.floatingRemoved) out.push({ weight: 3, text: `${r.script.floatingRemoved} cells floated with no support and were deleted: ${r.script.floatingNear.join(', ')}. Connect them to the structure below.` });
+  if (r.script.loosePartsRemoved?.length) out.push({ weight: 2, text: `These parts could not attach and were removed: ${r.script.loosePartsRemoved.join('; ')}. Each must sit on top of a brick or plate below it, overlapping by at least one stud. Parts only connect top-to-bottom: resting beside a wall, on a flower, on a round tile or on a fence does not hold.` });
+  if (r.validation.floatingCount) {
+    const fl = new Set(r.validation.issues.find((i) => i.code === 'floating')?.uids ?? []);
+    const where = [...new Set(r.placements.filter((p) => fl.has(p.uid)).map((p) => `"${p.feature}" near x${p.x} y${p.y} z${p.z}`))].slice(0, 5);
+    out.push({ weight: 3, text: `${r.validation.floatingCount} parts are not connected by studs to the main model: ${where.join('; ')}. Overlap them onto a brick below by at least one stud.` });
+  }
+  if (r.validation.componentCount > 1) out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side. Add a base op, or overlap the parts so it lifts as one build.` });
+  for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
-  if (t && (n < t * 0.75 || n > t * 1.25)) out.push(`The customer asked for about ${t} pieces; this script produced ${n}. ${n < t ? 'Make it larger or more detailed' : 'Make it smaller or simplify'} to land within 15% of ${t}.`);
-  if (!t && n < 40) out.push(`Only ${n} pieces: too small to look like the request. Make it larger and more detailed.`);
+  if (t && (n < t * 0.6 || n > t * 1.4)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Trim hidden filler and repeated area (keep the details)'} to get closer.` });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
-    if (price > r.intent.budget) out.push(`Price is $${price.toFixed(2)}, over the $${r.intent.budget} budget. Reduce size or detail (about $${(r.quotes.kit.partsCost / Math.max(1, n)).toFixed(3)} of parts per piece).`);
+    if (price > r.intent.budget) out.push({ weight: 2, text: `Price is $${price.toFixed(2)}, over the $${r.intent.budget} budget. Make it smaller, keeping the defining details.` });
   }
-  if (r.dims.h <= 2 && n > 20) out.push('The model is almost flat. Give it height.');
+  const details = r.placements.filter((p) => PART_BY_ID[p.part]?.kind === 'detail').length;
+  const roofs = r.intent.script.ops.some((o) => o.op === 'roof');
+  if (roofs && !r.placements.some((p) => PART_BY_ID[p.part]?.look === 'door' || PART_BY_ID[p.part]?.look?.includes('window')))
+    out.push({ weight: 1, text: 'This building has no real door or windows. Add door and window parts into the walls.' });
+  else if (n > 60 && details === 0) out.push({ weight: 1, text: 'No special detail parts were used. Add a few (windows, door, flowers, round tiles, a figure) where they suit the subject.' });
+  if (r.dims.h <= 2 && n > 20) out.push({ weight: 1, text: 'The model is almost flat. Give it height and depth.' });
   return out;
+}
+
+export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }
+
+/** Severity score of a result's problems (lower is better). */
+export const problemScore = (r: DesignResult) => critiqueDetailed(r).reduce((a, p) => a + p.weight, 0);
+
+/**
+ * Should a revision replace the first result? Only when it checks out strictly better, or equally well while
+ * adding detail parts (a tie in problems alone is not progress).
+ */
+export function preferRevision(first: DesignResult, revised: DesignResult): boolean {
+  const a = problemScore(first), b = problemScore(revised);
+  if (b !== a) return b < a;
+  const det = (r: DesignResult) => r.placements.filter((p) => PART_BY_ID[p.part]?.kind === 'detail').length;
+  return det(revised) > det(first);
 }

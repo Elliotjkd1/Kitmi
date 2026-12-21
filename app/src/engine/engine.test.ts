@@ -9,22 +9,22 @@ import { VoxelGrid } from './voxel';
 import { PART_BY_ID } from './catalog';
 import { buildScript } from './script';
 import { tudorExample } from './samples';
-import { DESIGN_SCHEMA, buildDesignerMessage, critique, responseToIntent } from './designer';
+import { DESIGN_SCHEMA, buildDesignerMessage, buildDesignerPrompt, critique, preferRevision, responseToIntent } from './designer';
 import type { BuildOp, DesignIntent, Inventory, Placement } from './types';
 
 const cfg = DEFAULT_PRICING;
 const invWith = (...setNums: string[]): Inventory => ({ sets: setNums.map((n) => ({ ...SAMPLE_SET_BY_NUM[n], copies: 1 })), loose: [], adjustments: [] });
-const op = (o: Partial<BuildOp>): BuildOp => ({ op: 'box', x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, x2: 0, z2: 0, r: 0, color: 'Red', style: '', hollow: false, label: 'part', ...o });
+const op = (o: Partial<BuildOp>): BuildOp => ({ op: 'box', x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, x2: 0, z2: 0, r: 0, color: 'Red', color2: '', part: '', style: '', hollow: false, label: 'part', ...o });
 const design = (ops: BuildOp[], extra: Partial<DesignIntent> = {}): DesignIntent => ({ title: 'Test', script: { title: 'Test', summary: '', ops }, mode: 'market', allowColorSubstitution: true, partSize: 'small', notes: [], ...extra });
 const tudor = (extra: Partial<DesignIntent> = {}) => ({ ...tudorExample(), ...extra });
 
 /** Shared consistency checks for any result: parts list, steps and model all agree. */
 function assertConsistent(r: ReturnType<typeof generateDesign>) {
   const bomTotal = r.bom.reduce((a, l) => a + l.qty, 0);
-  expect(bomTotal).toBe(r.placements.length);
+  expect(bomTotal).toBe(r.pieces);
   for (const l of r.bom) {
     expect(l.owned + l.missing).toBe(l.qty);
-    expect(r.placements.filter((p) => p.part === l.part && p.color === l.color).length).toBe(l.qty);
+    if (PART_BY_ID[l.part].look !== 'extra' && PART_BY_ID[l.part].kind !== 'detail') expect(r.placements.filter((p) => p.part === l.part && p.color === l.color).length).toBe(l.qty);
   }
   expect(verifySteps(r.placements, r.steps).ok).toBe(true);
   expect(r.validation.geometryVerified).toBe(true);
@@ -246,5 +246,68 @@ describe('determinism', () => {
   it('same script gives the same model', () => {
     const a = generateDesign(tudor(), emptyInventory(), cfg), b = generateDesign(tudor(), emptyInventory(), cfg);
     expect(a.placements.map((p) => `${p.part}${p.x}${p.y}${p.z}`)).toEqual(b.placements.map((p) => `${p.part}${p.x}${p.y}${p.z}`));
+  });
+});
+
+describe('real special parts and finishes', () => {
+  const r = generateDesign(tudor(), emptyInventory(), cfg);
+  it('the example uses real windows, a real door, flowers and a fence, and stays one connected build', () => {
+    const ids = new Set(r.placements.map((p) => p.part));
+    for (const id of ['60596', '60592', '60594', '24866', '33303']) expect(ids.has(id)).toBe(true);
+    expect(r.validation.connected).toBe(true);
+  });
+  it('the parts list includes the elements that complete special parts (glass, door, lattice)', () => {
+    const qty = (id: string) => r.bom.filter((l) => l.part === id).reduce((a, l) => a + l.qty, 0);
+    expect(qty('60601')).toBe(qty('60592')); // one glass per small window
+    expect(qty('60623')).toBe(qty('60596')); // one door per frame
+    expect(qty('60607')).toBe(2 * qty('60594')); // two lattice panes per large window
+    expect(r.pieces).toBeGreaterThan(r.placements.length);
+    expect(r.bom.find((l) => l.part === '60601')!.color).toBe(47); // glass is clear
+  });
+  it('a door is never overlapped by bricks and the wall above rests on its top', () => {
+    const door = r.placements.find((p) => p.part === '60596')!;
+    const g = connectionGraph(r.placements);
+    expect([...g.adj.get(door.uid)!.keys()].some((u) => g.byUid.get(u)!.y === door.y + 6)).toBe(true);
+    expect(r.validation.issues.some((i) => i.code === 'overlap')).toBe(false);
+  });
+  it('masonry texture uses real masonry bricks; a two-colour roof mixes whole bricks without loosening anything', () => {
+    expect(r.placements.some((p) => p.part === '98283')).toBe(true);
+    const roof = r.placements.filter((p) => p.feature === 'shingled gable roof');
+    expect(new Set(roof.map((p) => p.color))).toEqual(new Set([320, 4]));
+  });
+  it('an unknown part name is reported, not guessed', () => {
+    const b = buildScript({ title: 't', summary: '', ops: [op({ op: 'part', part: 'jetpack' })] });
+    expect(b.issues[0].message).toMatch(/unknown part "jetpack"/);
+  });
+  it('a special part comes in a colour it is really made in', () => {
+    const d = generateDesign(design([op({ op: 'box', w: 6, h: 4, d: 1, color: 'White' }), op({ op: 'part', part: 'window_large', x: 1, color: 'Bright Pink' })]), emptyInventory(), cfg);
+    const w = d.placements.find((p) => p.part === '60594')!;
+    expect(w.color).not.toBe(29);
+  });
+  it('BrickLink export uses BrickLink numbers where they differ', () => {
+    expect(exportBrickLinkXml([{ part: '6141', color: 4, qty: 3 }])).toMatch(/<ITEMID>4073</);
+  });
+});
+
+describe('design first', () => {
+  it('the prompt puts design quality before size and lists the real special parts', () => {
+    const p = buildDesignerPrompt();
+    expect(p).toMatch(/DESIGN QUALITY COMES BEFORE SIZE/);
+    expect(p).toMatch(/window_large/);
+    expect(p).not.toMatch(/aim for 250-600 pieces/);
+    expect(DESIGN_SCHEMA.required).toContain('plan');
+  });
+  it('no "make it bigger" push when the customer gave no piece count', () => {
+    const small = generateDesign(design([op({ w: 3, h: 3, d: 3 })]), emptyInventory(), cfg);
+    expect(critique(small).join(' ')).not.toMatch(/too small|larger/i);
+  });
+  it('a revision with the same problems is not taken unless it adds detail', () => {
+    const a = generateDesign(tudor(), emptyInventory(), cfg);
+    expect(preferRevision(a, a)).toBe(false);
+  });
+  it('the plan is kept with the script for later edits', () => {
+    const out = responseToIntent({ title: 'T', plan: { definingFeatures: ['bay'], scale: 's', silhouette: 'x', palette: [], focalPoint: 'f', passes: [] }, ops: [op({})] }, null);
+    expect(out.intent!.script.plan!.definingFeatures).toEqual(['bay']);
+    expect(buildDesignerMessage('edit', out.intent, null)).toMatch(/"definingFeatures":\["bay"\]/);
   });
 });

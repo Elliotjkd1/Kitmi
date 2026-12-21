@@ -14,7 +14,7 @@ export default function CheckoutModal({ result, project, onClose }: { result: De
   const [order, setOrder] = useState<SimOrder | null>(null);
   const q: Quote = result.quotes[product];
   const options: { id: Product; title: string; desc: string; quote: Quote; disabled?: boolean }[] = [
-    { id: 'kit', title: 'Complete physical kit', desc: `All ${result.placements.length} pieces, sorted and bagged, printed instructions.`, quote: result.quotes.kit },
+    { id: 'kit', title: 'Complete physical kit', desc: `All ${result.pieces} pieces, sorted and bagged, printed instructions.`, quote: result.quotes.kit },
     { id: 'missing', title: 'Missing pieces only', desc: hasMissing ? `${result.quotes.missing.pieces} pieces you don’t own. Your own bricks are never charged.` : 'You already own every piece in this design.', quote: result.quotes.missing, disabled: !hasMissing },
     { id: 'digital', title: 'Digital design & instructions', desc: 'Step-by-step instructions and parts list; build with your bricks or buy parts yourself.', quote: result.quotes.digital },
   ];

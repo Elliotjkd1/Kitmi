@@ -35,7 +35,7 @@ export default function Landing() {
         </div>
         <div className="hero-viewer">
           {showcase && <Viewer3D placements={showcase.placements} autoRotate />}
-          {showcase && <div className="hero-caption">Example design (hand-written script, built by the engine): Tudor cottage · {showcase.placements.length} real parts · drag to rotate</div>}
+          {showcase && <div className="hero-caption">Example design (hand-written script, built by the engine): Tudor cottage · {showcase.pieces} real parts · drag to rotate</div>}
         </div>
       </section>
 

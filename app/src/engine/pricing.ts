@@ -1,5 +1,6 @@
 import type { BomLine, ColorId, PartId, Placement } from './types';
 import { COLOR_BY_ID, PART_BY_ID } from './catalog';
+import { extraColor } from './details';
 
 /**
  * Transparent pricing. All numbers are CONFIGURABLE ESTIMATES (see docs/research/sourcing-fulfillment.md):
@@ -64,12 +65,17 @@ export const isPremiumColor = (c: ColorId) => (COLOR_PREMIUM[c] ?? 1) > 1;
 
 export function buildBom(placements: Placement[], cfg: PricingConfig): BomLine[] {
   const map = new Map<string, BomLine>();
-  for (const p of placements) {
-    const k = `${p.part}|${p.color}`;
-    const line = map.get(k) ?? { part: p.part, color: p.color, qty: 0, owned: 0, missing: 0, unitPrice: unitPrice(p.part, p.color, cfg), subtotal: 0, missingSubtotal: 0 };
-    line.qty++;
-    if (p.source === 'owned') line.owned++; else line.missing++;
+  const add = (part: string, color: number, qty: number, owned: boolean) => {
+    const k = `${part}|${color}`;
+    const line = map.get(k) ?? { part, color, qty: 0, owned: 0, missing: 0, unitPrice: unitPrice(part, color, cfg), subtotal: 0, missingSubtotal: 0 };
+    line.qty += qty;
+    if (owned) line.owned += qty; else line.missing += qty;
     map.set(k, line);
+  };
+  for (const p of placements) {
+    add(p.part, p.color, 1, p.source === 'owned');
+    // separate elements that complete a special part (window glass, door, minifigure head and legs)
+    for (const e of PART_BY_ID[p.part]?.extras ?? []) add(e.part, extraColor(p, e.color, e.part), e.qty, p.source === 'owned');
   }
   const lines = [...map.values()];
   for (const l of lines) { l.subtotal = round2(l.qty * l.unitPrice); l.missingSubtotal = round2(l.missing * l.unitPrice); }

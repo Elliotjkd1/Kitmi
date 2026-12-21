@@ -4,6 +4,8 @@ import { VoxelGrid } from './voxel';
 import { tileCaps } from './tiles';
 import { heightUnits } from './heights';
 import { buildScript, type ScriptBuild } from './script';
+import { applyMasonry, placeDetails } from './details';
+import { stockKey } from './decompose';
 import { decompose, repairSeams, type Shortfall, type Stock } from './decompose';
 import { components, connectionGraph, validate } from './validate';
 import { assignSteps, verifySteps, type Step } from './instructions';
@@ -15,6 +17,8 @@ export interface Alternative { label: string; detail: string; intent?: DesignInt
 export interface DesignResult {
   intent: DesignIntent; // final intent actually built
   placements: Placement[];
+  /** Real pieces in the box: placements plus the elements that complete special parts (window glass, doors...). */
+  pieces: number;
   steps: Step[];
   bom: BomLine[];
   validation: ValidationReport;
@@ -26,7 +30,7 @@ export interface DesignResult {
   substitutions: { from: number; to: number; count: number }[];
   alternatives: Alternative[];
   dims: { w: number; d: number; h: number; hUnits: number }; // h = layers; hUnits = height in brick heights (plates count 1/3)
-  script: { issues: ScriptBuild['issues']; floatingRemoved: number; floatingNear: string[] };
+  script: { issues: ScriptBuild['issues']; floatingRemoved: number; floatingNear: string[]; loosePartsRemoved: string[] };
 }
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -47,6 +51,7 @@ interface Pass {
   placements: Placement[]; shortfalls: Shortfall[]; substitutions: DesignResult['substitutions']; steps: Step[];
   validation: ValidationReport; bom: BomLine[]; quotes: DesignResult['quotes']; dims: DesignResult['dims']; economized: number;
   build: ScriptBuild;
+  pruned: string[];
 }
 
 function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig, economy = false): Pass {
@@ -70,7 +75,14 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     const score = sf * 1e6 + v.floatingCount * 1e4 + (v.componentCount - 1) * 5e3 + v.weakConnections * 50 + purchased * 3 + r.placements.length;
     if (score < bestScore) { bestScore = score; best = r; }
   }
-  let placements = best!.placements;
+  let placements = applyMasonry(grid, best!.placements);
+  // special parts go in after the plain bricks around them; the stock they use is what the bricks left over
+  const used = new Map<string, number>();
+  for (const p of placements) if (p.source === 'owned') used.set(stockKey(p.part, p.color), (used.get(stockKey(p.part, p.color)) ?? 0) + 1);
+  const det = placeDetails(grid, build.details, intent.mode, own, used);
+  placements = [...placements, ...det.placements];
+  const shortfalls = [...best!.shortfalls, ...det.shortfalls];
+  const substitutions = [...best!.substitutions, ...det.substitutions];
   const detached = (ps: Placement[]) => {
     const g = connectionGraph(ps);
     const comps = components(g);
@@ -80,6 +92,22 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     return { count: det.size, detached: det };
   };
   if (detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
+  // last resort: a tiny group that still floats (e.g. a roof edge resting only on a flower or beside a wall) is removed and
+  // reported, so the model is always one build; the designer is told where it was
+  const pruned: string[] = [];
+  {
+    const cg = connectionGraph(placements);
+    const comps = components(cg).sort((a, b) => b.length - a.length);
+    const limit = Math.max(4, Math.round(placements.length * 0.01));
+    const drop = new Set<string>();
+    for (const c of comps.slice(1)) {
+      if (c.length > limit || c.some((u) => cg.byUid.get(u)!.y === 0)) continue;
+      for (const u of c) drop.add(u);
+      const p = cg.byUid.get(c[0])!;
+      pruned.push(`${c.length} part(s) of "${p.feature}" near x${p.x} y${p.y} z${p.z}`);
+    }
+    if (drop.size) placements = placements.filter((p) => !drop.has(p.uid));
+  }
   if (intent.smoothTops) placements = [...placements, ...tileCaps(placements, intent.mode, own).tiles];
   const steps = assignSteps(placements);
   const validation = validate(placements, own);
@@ -88,8 +116,8 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
   const bom = buildBom(placements, cfg);
   const quotes = { kit: quote('kit', bom, placements, cfg), missing: quote('missing', bom, placements, cfg), digital: quote('digital', bom, placements, cfg) };
   const b = grid.bounds();
-  return { placements, shortfalls: best!.shortfalls, substitutions: best!.substitutions, steps, validation, bom, quotes,
-    dims: { w: b.maxX + 1, d: b.maxZ + 1, h: b.maxY + 1, hUnits: heightUnits(placements) }, economized, build };
+  return { placements, shortfalls, substitutions, steps, validation, bom, quotes,
+    dims: { w: b.maxX + 1, d: b.maxZ + 1, h: b.maxY + 1, hUnits: heightUnits(placements) }, economized, build, pruned };
 }
 
 const shortCells = (p: Pass) => p.shortfalls.reduce((a, s) => a + s.cells, 0);
@@ -155,6 +183,7 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
 
   if (pass.substitutions.length) messages.push(`Colour substitutions (from your inventory): ${pass.substitutions.map((s) => `${s.count}× ${colorName(s.from)} → ${colorName(s.to)}`).join('; ')}.`);
   if (pass.build.floating.cells) messages.push(`Removed ${pass.build.floating.cells} cells that would have floated in mid-air (${pass.build.floating.near.join(', ')}).`);
+  if (pass.pruned.length) messages.push(`Removed loose parts that could not attach: ${pass.pruned.join('; ')}.`);
   if (pass.build.issues.length) messages.push(`Design script problems: ${pass.build.issues.slice(0, 3).map((i) => `${i.label}: ${i.message}`).join('; ')}.`);
   messages.push(...intent.notes);
   return finish(intent, pass, status, messages, alternatives);
@@ -162,8 +191,8 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
 
 function finish(intent: DesignIntent, p: Pass, status: DesignResult['status'], messages: string[], alternatives: Alternative[]): DesignResult {
   return {
-    intent, placements: p.placements, steps: p.steps, bom: p.bom, validation: p.validation, quotes: p.quotes, ownedValue: ownedValue(p.bom),
+    intent, placements: p.placements, pieces: p.bom.reduce((a, l) => a + l.qty, 0), steps: p.steps, bom: p.bom, validation: p.validation, quotes: p.quotes, ownedValue: ownedValue(p.bom),
     status, messages, shortfalls: p.shortfalls, substitutions: p.substitutions, alternatives, dims: p.dims,
-    script: { issues: p.build.issues, floatingRemoved: p.build.floating.cells, floatingNear: p.build.floating.near },
+    script: { issues: p.build.issues, floatingRemoved: p.build.floating.cells, floatingNear: p.build.floating.near, loosePartsRemoved: p.pruned },
   };
 }

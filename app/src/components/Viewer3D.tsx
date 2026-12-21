@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Placement } from '../engine/types';
 import { COLOR_BY_ID } from '../engine/catalog';
-import { H, edgesFor, geometryFor } from './brickGeometry';
+import { H, edgesFor, renderItems } from './brickGeometry';
 import { layerOffsets } from '../engine/heights';
 
 export interface ViewerProps {
@@ -144,12 +144,12 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
     const ox = -(minX + maxX) / 2, oz = -(minZ + maxZ) / 2;
     const yAt = layerOffsets(placements); // plate layers are 1/3 tall
 
-    const groups = new Map<string, Placement[]>();
-    for (const p of visible) {
-      const trans = COLOR_BY_ID[p.color]?.trans ? 'T' : 'O';
-      const k = `${p.part}|${p.w}x${p.d}|${p.facing ?? ''}|${trans}`;
+    // each placement can draw several elements (a window frame plus its glass, a door frame plus its door)
+    const groups = new Map<string, { p: Placement; color: number; geometry: () => THREE.BufferGeometry }[]>();
+    for (const p of visible) for (const it of renderItems(p)) {
+      const k = `${it.key}|${COLOR_BY_ID[it.color]?.trans ? 'T' : 'O'}`;
       if (!groups.has(k)) groups.set(k, []);
-      groups.get(k)!.push(p);
+      groups.get(k)!.push({ p, color: it.color, geometry: it.geometry });
     }
     const m = new THREE.Matrix4();
     const col = new THREE.Color();
@@ -157,16 +157,16 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
     for (const [k, list] of groups) {
       const trans = k.endsWith('|T');
       const mat = new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0, transparent: trans, opacity: trans ? 0.55 : 1 });
-      const mesh = new THREE.InstancedMesh(geometryFor(list[0]), mat, list.length);
+      const mesh = new THREE.InstancedMesh(list[0].geometry(), mat, list.length);
       mesh.castShadow = !trans; mesh.receiveShadow = true;
-      list.forEach((p, i) => {
+      list.forEach(({ p, color }, i) => {
         m.makeTranslation(p.x + ox, yAt(p.y) * H, p.z + oz);
         mesh.setMatrixAt(i, m);
-        col.set(COLOR_BY_ID[p.color]?.hex ?? '#999999');
+        col.set(COLOR_BY_ID[color]?.hex ?? '#999999');
         if (step != null && p.step < step) col.lerp(white, 0.35);
         mesh.setColorAt(i, col);
       });
-      mesh.userData.uids = list.map((p) => p.uid);
+      mesh.userData.uids = list.map(({ p }) => p.uid);
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       c.group.add(mesh);

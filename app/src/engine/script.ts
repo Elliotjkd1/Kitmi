@@ -1,5 +1,5 @@
-import type { BuildOp, BuildScript, ColorId } from './types';
-import { COLORS, COLOR_WORDS } from './catalog';
+import type { BuildOp, BuildScript, ColorId, Facing, PartId } from './types';
+import { COLORS, COLOR_WORDS, DETAIL_PARTS, PART_BY_ID } from './catalog';
 import { carve, cylinder, dome, plinth, rect, roof } from './primitives';
 import { VoxelGrid } from './voxel';
 
@@ -12,7 +12,9 @@ import { VoxelGrid } from './voxel';
 export const LIMITS = { span: 64, height: 60, ops: 400, cells: 60_000 };
 
 export interface ScriptIssue { op: number; label: string; message: string }
-export interface ScriptBuild { grid: VoxelGrid; issues: ScriptIssue[]; floating: { cells: number; near: string[] } }
+/** A real special part placed whole (window, door, flower...). Its cells in the grid are 'detail'/'reserved'. */
+export interface Detail { part: PartId; color: ColorId; color2?: ColorId; facing: Facing; w: number; d: number; layers: number; feature: string; op: number }
+export interface ScriptBuild { grid: VoxelGrid; issues: ScriptIssue[]; floating: { cells: number; near: string[] }; details: Detail[] }
 
 export function colorByName(name: string): ColorId | undefined {
   const n = (name ?? '').trim().toLowerCase();
@@ -32,6 +34,8 @@ export function buildScript(script: BuildScript): ScriptBuild {
   if ((script?.ops?.length ?? 0) > LIMITS.ops) issues.push({ op: LIMITS.ops, label: '', message: `Only the first ${LIMITS.ops} operations were used.` });
   let base: { color: ColorId; pad: number } | null = null;
   const hasBase = ops.some((o) => o?.op === 'base');
+  const details: Detail[] = [];
+  const isDetailCell = (k: string) => { const c = g.cells.get(k); return c?.kind === 'detail' || c?.kind === 'reserved'; };
 
   ops.forEach((raw: BuildOp, i) => {
     const o = raw ?? ({} as BuildOp);
@@ -40,16 +44,37 @@ export function buildScript(script: BuildScript): ScriptBuild {
     const needsColor = o.op !== 'cut';
     const color = needsColor ? colorByName(o.color) : 0;
     if (needsColor && color === undefined) { issues.push({ op: i, label, message: `unknown colour "${o.color}"; operation skipped` }); return; }
+    const color2 = o.color2 ? colorByName(o.color2) : undefined;
+    if (o.color2 && color2 === undefined) issues.push({ op: i, label, message: `unknown second colour "${o.color2}"; ignored` });
+    const before = new Map(g.cells); // to find the cells this op created or changed
     const x = int(o.x, -S, S), y = int(o.y, 0, H), z = int(o.z, -S, S);
     const w = int(o.w, 1, S, 1), h = int(o.h, 1, H, 1), d = int(o.d, 1, S, 1);
     switch (o.op) {
       case 'box': hollowBox(g, x, y, z, w, h, d, color!, feature, !!o.hollow, !hasBase); break;
-      case 'paint': // recolour existing cells only (never creates floating cells)
+      case 'paint': // recolour existing cells only (never creates floating cells; special parts keep their colours)
         for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) for (let zz = z; zz < z + d; zz++) {
           const c = g.get(xx, yy, zz);
-          if (c) g.set(xx, yy, zz, color!, feature, c.kind, c.facing);
+          if (c && c.kind !== 'detail' && c.kind !== 'reserved') g.cells.set(VoxelGrid.key(xx, yy, zz), { ...c, color: color!, feature });
         }
         break;
+      case 'part': {
+        const spec = DETAIL_PARTS[String(o.part ?? '').toLowerCase()];
+        if (!spec) { issues.push({ op: i, label, message: `unknown part "${o.part}"; use one of ${Object.keys(DETAIL_PARTS).join(', ')}` }); break; }
+        const def = PART_BY_ID[spec.id];
+        const facing: Facing = (['N', 'E', 'S', 'W'] as const).find((f) => f === String(o.style ?? '').toUpperCase()) ?? 'S';
+        const along = facing === 'N' || facing === 'S';
+        const pw = along ? def.w : def.d, pd = along ? def.d : def.w;
+        const layers = def.kind === 'detail' ? Math.max(1, Math.ceil((def.hp ?? 3) / 3)) : 1;
+        // the part replaces whatever was there (cuts its own opening in a wall); refuse to overlap another special part
+        let clash = false;
+        for (let yy = y; yy < y + layers; yy++) for (let xx = x; xx < x + pw; xx++) for (let zz = z; zz < z + pd; zz++) if (isDetailCell(VoxelGrid.key(xx, yy, zz))) clash = true;
+        if (clash) { issues.push({ op: i, label, message: 'overlaps another special part; skipped' }); break; }
+        const idx = details.length;
+        details.push({ part: spec.id, color: color!, color2, facing, w: pw, d: pd, layers, feature, op: i });
+        for (let yy = y; yy < y + layers; yy++) for (let xx = x; xx < x + pw; xx++) for (let zz = z; zz < z + pd; zz++)
+          g.cells.set(VoxelGrid.key(xx, yy, zz), { color: color!, feature, kind: xx === x && yy === y && zz === z ? 'detail' : 'reserved', detail: idx });
+        break;
+      }
       case 'cut': carve(g, x, y, z, w, h, d); break;
       case 'wall': {
         // 1-stud-thick wall along a straight line (rasterised), h layers tall
@@ -75,6 +100,15 @@ export function buildScript(script: BuildScript): ScriptBuild {
       case 'base': base = { color: color!, pad: int(o.w, 0, 4, 1) }; break;
       default: issues.push({ op: i, label, message: `unknown operation "${o.op}"; skipped` });
     }
+    // second colour (applied to whole bricks after decomposition, so it never weakens the structure) and masonry texture
+    if (o.op !== 'part' && o.op !== 'cut' && o.op !== 'base' && o.op !== 'paint') {
+      const masonry = String(o.style ?? '').toLowerCase() === 'masonry';
+      for (const [k, c] of g.cells) {
+        if (before.get(k) === c || c.kind === 'detail' || c.kind === 'reserved') continue;
+        if (color2 !== undefined) c.mix = color2;
+        if (masonry) c.texture = 'masonry';
+      }
+    }
     if (g.size > LIMITS.cells) { issues.push({ op: i, label, message: 'model too large; later operations ignored' }); ops.length = i + 1; }
   });
 
@@ -89,9 +123,13 @@ export function buildScript(script: BuildScript): ScriptBuild {
     g.cells = shifted.cells;
   }
   g.normalize();
+  // a special part whose cells were later overwritten or cut is dropped, with a note
+  const intact = details.map((dt, idx) => [...g.cells.values()].filter((c) => c.detail === idx && (c.kind === 'detail' || c.kind === 'reserved')).length === dt.w * dt.d * dt.layers);
+  for (const [k, c] of [...g.cells]) if ((c.kind === 'detail' || c.kind === 'reserved') && !intact[c.detail!]) g.cells.delete(k);
+  intact.forEach((ok, idx) => { if (!ok) issues.push({ op: details[idx].op, label: details[idx].feature, message: 'special part was overwritten or cut by a later operation; removed' }); });
   const floating = removeFloating(g);
   markBasePlates(g);
-  return { grid: g, issues, floating };
+  return { grid: g, issues, floating, details };
 }
 
 /**

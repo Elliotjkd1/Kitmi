@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { Placement } from '../engine/types';
+import type { ColorId, Placement } from '../engine/types';
+import { extraColor } from '../engine/details';
 import { PART_BY_ID } from '../engine/catalog';
 import { studCells } from '../engine/validate';
 
@@ -16,12 +17,125 @@ function studAt(x: number, z: number, y: number) {
   return g;
 }
 
+const boxAt = (x0: number, y0: number, z0: number, w: number, h: number, d: number) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x0 + w / 2, y0 + h / 2, z0 + d / 2); return g.toNonIndexed(); };
+const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 20) => { const g = new THREE.CylinderGeometry(r, r, h, seg); g.translate(cx, y0 + h / 2, cz); return g.toNonIndexed(); };
+
+/**
+ * Special parts, modelled in a canonical orientation (facing +z / south, width along x, depth 1) then turned to
+ * their facing. role 'main' is the part itself; the others are the separate elements that complete it.
+ */
+const studAt_ = (x: number, z: number, y: number) => studAt(x, z, y).toNonIndexed();
+function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs', w: number): THREE.BufferGeometry[] {
+  const def = PART_BY_ID[part];
+  const h = ((def.hp ?? 3) / 3) * H - GAP;
+  const look = def.look;
+  const g: THREE.BufferGeometry[] = [];
+  const studs = () => { if (def.topStuds && (def.hp ?? 0) % 3 === 0) for (let i = 0; i < w; i++) g.push(studAt_(i + 0.5, 0.5, h)); };
+  const frame = (side: number, sill: number, head: number, depth = 1) => {
+    g.push(boxAt(GAP / 2, 0, 0.1, side, h, depth - 0.2), boxAt(w - side - GAP / 2, 0, 0.1, side, h, depth - 0.2));
+    g.push(boxAt(GAP / 2, 0, 0.1, w - GAP, sill, depth - 0.2), boxAt(GAP / 2, h - head, 0.1, w - GAP, head, depth - 0.2));
+  };
+  if (look === 'window' || look === 'lattice-window') {
+    if (role === 'main') { frame(0.22, 0.28, 0.3); studs(); }
+    if (role === 'glass') g.push(boxAt(0.2, 0.28, 0.42, w - 0.4, h - 0.58, 0.08));
+    if (role === 'lattice') {
+      // diamond lattice: thin diagonal bars in each opening
+      const ih = h - 0.58, iw = w - 0.44;
+      for (let k = -3; k <= 3; k++) for (const sgn of [1, -1]) {
+        const bar = new THREE.BoxGeometry(0.06, Math.hypot(iw, ih) * 1.1, 0.06);
+        bar.rotateZ(sgn * Math.PI / 4);
+        bar.translate(w / 2 + k * 0.55, 0.28 + ih / 2, 0.45);
+        g.push(bar.toNonIndexed());
+      }
+      g.push(boxAt(w / 2 - 0.05, 0.28, 0.42, 0.1, ih, 0.1));
+      // keep the bars inside the opening by clipping their vertices
+      for (const b of g) {
+        const pos = b.getAttribute('position');
+        for (let i = 0; i < pos.count; i++) {
+          pos.setX(i, Math.min(w - 0.22, Math.max(0.22, pos.getX(i))));
+          pos.setY(i, Math.min(0.28 + ih, Math.max(0.28, pos.getY(i))));
+        }
+      }
+    }
+  } else if (look === 'door') {
+    if (role === 'main') { frame(0.3, 0.1, 0.35); studs(); }
+    if (role === 'panel') {
+      const ph = h - 0.45;
+      g.push(boxAt(0.32, 0.1, 0.35, w - 0.64, ph, 0.22));
+      for (const [px, py] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.push(boxAt(0.65 + px * (w - 1.3) / 2, ph * 0.55 + py * ph * 0.2, 0.57, (w - 1.3) / 2 - 0.1, ph * 0.17, 0.04));
+      g.push(cylAt(w - 0.7, ph * 0.45, 0.62, 0.08, 0.08, 8));
+    }
+  } else if (look === 'fence') {
+    g.push(boxAt(GAP / 2, 0, 0.1, w - GAP, H / 3 - GAP, 0.8));
+    for (let i = 0; i < w * 2; i++) {
+      g.push(boxAt(0.12 + i * 0.5, H / 3, 0.4, 0.26, h - H / 3 - 0.2, 0.14));
+      const tip = new THREE.ConeGeometry(0.18, 0.22, 4); tip.rotateY(Math.PI / 4); tip.translate(0.25 + i * 0.5, h - 0.1, 0.47); g.push(tip.toNonIndexed());
+    }
+    g.push(boxAt(GAP / 2, h * 0.62, 0.3, w - GAP, 0.16, 0.12));
+  } else if (look === 'flower') {
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; g.push(cylAt(0.5 + Math.cos(a) * 0.22, 0, 0.5 + Math.sin(a) * 0.22, 0.2, h, 12)); }
+    g.push(cylAt(0.5, h, 0.5, 0.14, 0.08, 10));
+  } else if (look === 'round-plate') {
+    g.push(cylAt(0.5, 0, 0.5, 0.46, h), studAt_(0.5, 0.5, h));
+  } else if (look === 'round-tile') {
+    g.push(cylAt(0.5, 0, 0.5, 0.46, h));
+  } else if (look === 'figure') {
+    const legsH = 1.35, torsoH = 1.3, headH = 1.05;
+    if (role === 'legs') { g.push(boxAt(0.32, 0, 0.3, 0.66, legsH, 0.42), boxAt(1.02, 0, 0.3, 0.66, legsH, 0.42), boxAt(0.3, legsH - 0.3, 0.3, 1.4, 0.3, 0.42)); }
+    if (role === 'main') {
+      const t = new THREE.CylinderGeometry(0.55, 0.78, torsoH, 4, 1); t.rotateY(Math.PI / 4); t.scale(1, 1, 0.48); t.translate(1, legsH + torsoH / 2, 0.5); g.push(t.toNonIndexed());
+      g.push(boxAt(0.05, legsH + 0.2, 0.35, 0.3, torsoH - 0.3, 0.3), boxAt(1.65, legsH + 0.2, 0.35, 0.3, torsoH - 0.3, 0.3));
+    }
+    if (role === 'head') { g.push(cylAt(1, legsH + torsoH, 0.5, 0.38, headH * 0.8), studAt_(1, 0.5, legsH + torsoH + headH * 0.8)); }
+  } else {
+    g.push(boxAt(GAP / 2, 0, GAP / 2, w - GAP, Math.max(0.2, h), 1 - GAP));
+  }
+  return g;
+}
+
+function orient(parts: THREE.BufferGeometry[], p: Placement, w: number) {
+  const merged = mergeGeometries(parts.map((g) => { if (g.getAttribute('uv')) g.deleteAttribute('uv'); if (g.getAttribute('normal')) g.deleteAttribute('normal'); return g; }))!;
+  merged.translate(-w / 2, 0, -0.5);
+  merged.rotateY({ S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[p.facing ?? 'S']);
+  merged.translate(p.w / 2, 0, p.d / 2);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+function detailGeometry(p: Placement, role: Parameters<typeof detailParts>[1]): THREE.BufferGeometry {
+  const key = `${p.part}|${role}|${p.facing ?? ''}`;
+  const hit = geoCache.get(key);
+  if (hit) return hit;
+  const def = PART_BY_ID[p.part];
+  const w = def.w;
+  const parts = detailParts(p.part, role, w);
+  const g = parts.length ? orient(parts, p, w) : new THREE.BufferGeometry();
+  geoCache.set(key, g);
+  return g;
+}
+
+/** Everything drawn for one placement: the part, plus the separate elements that complete a special part. */
+export interface RenderItem { key: string; geometry: () => THREE.BufferGeometry; color: ColorId }
+export function renderItems(p: Placement): RenderItem[] {
+  const def = PART_BY_ID[p.part];
+  const main: RenderItem = { key: `${p.part}|${p.w}x${p.d}|${p.facing ?? ''}`, geometry: () => geometryFor(p), color: p.color };
+  if (def?.kind !== 'detail') return [main];
+  const out = [main];
+  for (const e of def.extras ?? []) {
+    const look = PART_BY_ID[e.part]?.name ?? '';
+    const role = e.color === 'glass' ? 'glass' : e.color === 'skin' ? 'head' : def.look === 'door' ? 'panel' : def.look === 'figure' ? 'legs' : /lattice/i.test(look) ? 'lattice' : 'glass';
+    out.push({ key: `${p.part}|${role}|${p.facing ?? ''}`, geometry: () => detailGeometry(p, role), color: extraColor(p, e.color, e.part) });
+  }
+  return out;
+}
+
 /** Geometry for a placement, in local coords with the min corner at the origin. */
 export function geometryFor(p: Placement): THREE.BufferGeometry {
   const key = `${p.part}|${p.w}x${p.d}|${p.facing ?? ''}`;
   const hit = geoCache.get(key);
   if (hit) return hit;
   const def = PART_BY_ID[p.part];
+  if (def?.kind === 'detail') { const g = detailGeometry(p, 'main'); geoCache.set(key, g); return g; }
   const parts: THREE.BufferGeometry[] = [];
   if (def?.kind === 'slope' && p.facing) {
     const lateral = p.facing === 'N' || p.facing === 'S' ? p.w : p.d;

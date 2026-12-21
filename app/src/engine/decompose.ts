@@ -44,6 +44,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
 
   const layers = new Map<number, [number, number, Cell][]>();
   for (const [x, y, z, c] of grid.entries()) {
+    if (c.kind === 'detail' || c.kind === 'reserved') continue; // special parts are placed whole afterwards (details.ts)
     if (!layers.has(y)) layers.set(y, []);
     layers.get(y)!.push([x, z, c]);
   }
@@ -86,7 +87,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
     // a plate layer uses plates only (slope cells become plates too); maxLen keeps parts small for detail
     const RECTS = plateLayer ? RECT_PLATES : RECT_BRICKS.filter((p) => Math.max(p.w, p.d) <= (opts.maxLen ?? 99)); // plates may stay long
     const cellAt = (x: number, z: number) => grid.get(x, y, z);
-    const free = (x: number, z: number) => !assigned.has(VoxelGrid.key(x, y, z)) && grid.has(x, y, z);
+    const free = (x: number, z: number) => { const c = grid.get(x, y, z); return !!c && c.kind !== 'detail' && c.kind !== 'reserved' && !assigned.has(VoxelGrid.key(x, y, z)); };
 
     // ---- 1. slopes
     const slopes = plateLayer ? [] : cells.filter(([, , c]) => c.kind === 'slope' && c.facing).sort((a, b) => a[1] - b[1] || a[0] - b[0]);

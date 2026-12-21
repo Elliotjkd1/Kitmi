@@ -5,7 +5,7 @@ import CheckoutModal from '../components/CheckoutModal';
 import { currentProject, latestIntent, uid, useStore, type ChatMessage } from '../state/store';
 import { aiDesign, aiLabel, fetchAiStatus, type AiStatus } from '../lib/ai';
 import { generateDesign, type DesignResult } from '../engine/generate';
-import { critique } from '../engine/designer';
+import { critique, preferRevision } from '../engine/designer';
 import type { DesignIntent } from '../engine/types';
 import { colorName, partName } from '../engine/catalog';
 import { effectiveStock } from '../engine/inventory';
@@ -21,9 +21,9 @@ const msg = (role: ChatMessage['role'], text: string, extra: Partial<ChatMessage
 
 function summarize(r: DesignResult): ChatMessage {
   const bullets: string[] = [];
-  bullets.push(`${r.placements.length} pieces · ${r.dims.w}×${r.dims.d} studs · ${r.steps.length} steps`);
+  bullets.push(`${r.pieces} pieces · ${r.dims.w}×${r.dims.d} studs · ${r.steps.length} steps`);
   if (r.intent.mode === 'market') bullets.push(`Complete kit estimate: ${money(r.quotes.kit.price)}`);
-  else bullets.push(`You own ${r.placements.length - r.quotes.missing.pieces} of ${r.placements.length} pieces · missing-parts order ${r.quotes.missing.pieces ? money(r.quotes.missing.price) : '$0'}`);
+  else bullets.push(`You own ${r.pieces - r.quotes.missing.pieces} of ${r.pieces} pieces · missing-parts order ${r.quotes.missing.pieces ? money(r.quotes.missing.price) : '$0'}`);
   bullets.push(...r.messages);
   const v = r.validation;
   if (v.floatingCount) bullets.push(`⚠ ${v.floatingCount} bricks are not connected — see Overview.`);
@@ -78,7 +78,7 @@ export default function Studio() {
     const reply = summarize(r);
     if (notes.length) reply.bullets = [...notes, ...(reply.bullets ?? [])];
     const chat = [...(userText ? [msg('user', userText)] : []), reply];
-    const version = { id: uid('v'), at: Date.now(), intent: next, summary: userText ?? 'Edited with controls', price: r.quotes.kit.price, pieces: r.placements.length };
+    const version = { id: uid('v'), at: Date.now(), intent: next, summary: userText ?? 'Edited with controls', price: r.quotes.kit.price, pieces: r.pieces };
     if (isNew || !project) {
       const name = (next.title || userText || 'Untitled design').slice(0, 48);
       dispatch({ type: 'newProject', project: { id: uid('p'), name: name[0].toUpperCase() + name.slice(1), created: Date.now(), updated: Date.now(), versions: [version], chat } });
@@ -121,7 +121,7 @@ export default function Studio() {
           if (second.intent) {
             const b2 = generateDesign(second.intent, state.inventory, state.pricing);
             const p2 = critique(b2);
-            if (p2.length <= problems.length) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; built = b2; problems = p2; }
+            if (preferRevision(built, b2)) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; built = b2; problems = p2; }
             else notes.push('A revision was tried but checked out worse, so the first version is shown.');
           }
         } catch (e) { notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
@@ -203,7 +203,7 @@ export default function Studio() {
         {result && (
           <div className="stage-toolbar">
             <div className="stage-stats grow">
-              <span className="stat-pill"><b>{result.placements.length}</b> pieces</span>
+              <span className="stat-pill"><b>{result.pieces}</b> pieces</span>
               <span className="stat-pill"><b>{result.bom.length}</b> part/colour lots</span>
               <span className="stat-pill">{result.dims.w}×{result.dims.d} studs · {cmH(result.dims.hUnits)} cm tall</span>
               {result.intent.mode !== 'market' && <span className="stat-pill"><b>{result.quotes.missing.pieces}</b> missing</span>}

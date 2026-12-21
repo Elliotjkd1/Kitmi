@@ -36,7 +36,7 @@ export class VoxelGrid {
 
   /** Copy another grid into this one with an offset (later writes win). */
   merge(other: VoxelGrid, dx = 0, dy = 0, dz = 0) {
-    for (const [x, y, z, c] of other.entries()) this.set(x + dx, y + dy, z + dz, c.color, c.feature, c.kind, c.facing);
+    for (const [x, y, z, c] of other.entries()) if (y + dy >= 0) this.cells.set(VoxelGrid.key(x + dx, y + dy, z + dz), { ...c });
     for (const y of other.plates) if (y + dy >= 0) this.plates.add(y + dy);
   }
 

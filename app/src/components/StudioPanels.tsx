@@ -26,7 +26,7 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
   const { state } = useStore();
   const r = result;
   const v = r.validation;
-  const owned = r.placements.filter((p) => p.source === 'owned').length;
+  const owned = r.bom.reduce((a, l) => a + l.owned, 0);
   const statusTag = r.status === 'ok' ? <span className="tag ok">All constraints met</span> : r.status === 'adjusted' ? <span className="tag warn">Adjusted to fit</span> : <span className="tag bad">Constraint not met</span>;
   const invPieces = state.inventory.sets.reduce((a, s) => a + s.lines.reduce((b, l) => b + l.qty, 0) * s.copies, 0) + state.inventory.loose.reduce((a, l) => a + l.qty, 0);
   return (
@@ -61,9 +61,9 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
         <div className="row"><div className="grow"><div className="subhead">{r.intent.mode === 'market' ? 'Complete kit (estimate)' : 'Missing-parts order (estimate)'}</div>
           <div className="price-big">{r.intent.mode === 'market' ? money(r.quotes.kit.price) : r.quotes.missing.pieces ? money(r.quotes.missing.price) : '$0.00'}</div></div></div>
         <div className="kv">
-          <span className="k">Total pieces</span><span className="v">{r.placements.length}</span>
+          <span className="k">Total pieces</span><span className="v">{r.pieces}</span>
           <span className="k">Pieces you own (allocated)</span><span className="v">{owned}</span>
-          <span className="k">Pieces missing</span><span className="v">{r.placements.length - owned}</span>
+          <span className="k">Pieces missing</span><span className="v">{r.pieces - owned}</span>
           <span className="k">Additional parts cost</span><span className="v">{money(r.quotes.missing.partsCost)}</span>
           <span className="k">Complete-kit price</span><span className="v">{money(r.quotes.kit.price)}</span>
           <span className="k">Value of your bricks used</span><span className="v">{money(r.ownedValue)}</span>
@@ -94,6 +94,20 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
       <div>
         <div className="subhead" style={{ marginBottom: 6 }}>Design: {r.intent.title}</div>
         {r.intent.script.summary && <p className="small" style={{ margin: '0 0 6px' }}>{r.intent.script.summary}</p>}
+        {r.intent.script.plan && r.intent.script.plan.definingFeatures.length > 0 && (
+          <div className="small" style={{ margin: '0 0 6px' }} data-testid="design-plan">
+            <b>Design plan</b> (written by the designer before building)
+            <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
+              <li>Defining features: {r.intent.script.plan.definingFeatures.join('; ')}</li>
+              {r.intent.script.plan.focalPoint && <li>Focal point: {r.intent.script.plan.focalPoint}</li>}
+              {r.intent.script.plan.scale && <li>Scale: {r.intent.script.plan.scale}</li>}
+              {r.intent.script.plan.palette.length > 0 && <li>Palette: {r.intent.script.plan.palette.join('; ')}</li>}
+            </ul>
+          </div>
+        )}
+        {(() => { const sp = r.placements.filter((p) => PART_BY_ID[p.part]?.kind === 'detail' || p.part === '3062b' || p.part === '98283'); if (!sp.length) return null;
+          const m = new Map<string, number>(); for (const p of sp) m.set(partName(p.part), (m.get(partName(p.part)) ?? 0) + 1);
+          return <div className="small muted" style={{ margin: '0 0 6px' }} data-testid="special-parts">Real detail parts: {[...m].map(([k, n]) => `${n}× ${k}`).join(', ')}</div>; })()}
         <div className="small muted">Parts of the design ({r.intent.script.ops.length} build operations): {[...new Set(r.intent.script.ops.map((o) => o.label).filter(Boolean))].slice(0, 24).join(', ')}</div>
       </div>
 

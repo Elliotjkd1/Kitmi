@@ -40,12 +40,43 @@ export const PARTS: PartDef[] = [
   { id: '2431', name: 'Tile 1 x 4', kind: 'tile', w: 4, d: 1, h: 1, basePrice: 0.12 },
   { id: '3068b', name: 'Tile 2 x 2', kind: 'tile', w: 2, d: 2, h: 1, basePrice: 0.11 },
   { id: '87079', name: 'Tile 2 x 4', kind: 'tile', w: 4, d: 2, h: 1, basePrice: 0.25 },
+  // masonry-profile brick: swapped in for visible 1x2 bricks where a script asks for a masonry texture
+  { id: '98283', name: 'Brick 1 x 2 Masonry Profile', kind: 'brick', w: 2, d: 1, h: 1, basePrice: 0.13 },
+  // special parts placed whole by "part" ops (prices: US Pick a Brick snapshot 2026-12-21 where known, else estimates)
+  { id: '60592', name: 'Window 1 x 2 x 2 Flat Front', kind: 'detail', w: 2, d: 1, h: 2, hp: 6, look: 'window', topStuds: true, basePrice: 0.20, extras: [{ part: '60601', color: 'glass', qty: 1 }] },
+  { id: '60594', name: 'Window 1 x 4 x 3', kind: 'detail', w: 4, d: 1, h: 3, hp: 9, look: 'lattice-window', topStuds: true, basePrice: 0.25, extras: [{ part: '60607', color: 'second', qty: 2 }] },
+  { id: '60596', name: 'Door Frame 1 x 4 x 6', kind: 'detail', w: 4, d: 1, h: 6, hp: 18, look: 'door', topStuds: true, basePrice: 0.36, extras: [{ part: '60623', color: 'second', qty: 1 }] },
+  { id: '33303', name: 'Fence 1 x 4 x 2 Pickets', kind: 'detail', w: 4, d: 1, h: 2, hp: 6, look: 'fence', basePrice: 0.30 },
+  { id: '24866', name: 'Plate Round 1 x 1 with Flower Edge', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'flower', basePrice: 0.05 },
+  { id: '6141', name: 'Plate Round 1 x 1', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'round-plate', basePrice: 0.05, bl: '4073' },
+  { id: '98138', name: 'Tile Round 1 x 1', kind: 'detail', w: 1, d: 1, h: 1, hp: 1, look: 'round-tile', basePrice: 0.05 },
+  { id: '973c01', name: 'Minifigure Torso with Arms and Hands', kind: 'detail', w: 2, d: 1, h: 4, hp: 12, look: 'figure', basePrice: 0.93, extras: [{ part: '3626cp01', color: 'skin', qty: 1 }, { part: '970c00', color: 'second', qty: 1 }] },
+  // elements that only come with a special part above (never placed alone)
+  { id: '60601', name: 'Glass for Window 1 x 2 x 2 Flat Front', kind: 'detail', w: 2, d: 1, h: 1, look: 'extra', basePrice: 0.10 },
+  { id: '60607', name: 'Window 1 x 2 x 3 Pane Lattice Diamond', kind: 'detail', w: 2, d: 1, h: 1, look: 'extra', basePrice: 0.14 },
+  { id: '60623', name: 'Door 1 x 4 x 6 with 4 Panes', kind: 'detail', w: 4, d: 1, h: 1, look: 'extra', basePrice: 0.53 },
+  { id: '3626cp01', name: 'Minifigure Head, Smile', kind: 'detail', w: 1, d: 1, h: 1, look: 'extra', basePrice: 0.30, bl: '3626bp01' },
+  { id: '970c00', name: 'Minifigure Hips and Legs', kind: 'detail', w: 2, d: 1, h: 1, look: 'extra', basePrice: 0.75 },
 ];
+
+/** Names the designer uses for special parts ("part" ops) -> part id. */
+export const DETAIL_PARTS: Record<string, { id: PartId; use: string }> = {
+  window_small: { id: '60592', use: 'window 2 wide x 2 bricks tall, frame in color, clear glass' },
+  window_large: { id: '60594', use: 'window 4 wide x 3 bricks tall, frame in color, two diamond lattice panes in color2' },
+  door: { id: '60596', use: 'door frame 4 wide x 6 bricks tall in color, four-pane door in color2' },
+  picket_fence: { id: '33303', use: 'picket fence 4 wide x 2 bricks tall' },
+  flower: { id: '24866', use: '1x1 flower (plate height), placed on top of a stud; nothing goes on it' },
+  round_plate: { id: '6141', use: '1x1 round plate (plate height): buds, knobs, berries, lamps' },
+  round_tile: { id: '98138', use: '1x1 round tile (plate height, smooth): eyes, buttons, lamp lenses, cobbles' },
+  round_brick: { id: '3062b', use: '1x1 round brick (1 brick tall): posts, lamp posts, trunks, chimney pots' },
+  figure: { id: '973c01', use: 'minifigure 2 wide x 4 bricks tall: torso color, legs color2, yellow head' },
+};
+export const DETAIL_NAME_BY_ID: Record<PartId, string> = Object.fromEntries(Object.entries(DETAIL_PARTS).map(([k, v]) => [v.id, k]));
 
 export const PART_BY_ID: Record<PartId, PartDef> = Object.fromEntries(PARTS.map((p) => [p.id, p]));
 
 /** Rectangular bricks, largest area first (greedy decomposition order). */
-export const RECT_BRICKS = PARTS.filter((p) => p.kind === 'brick').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
+export const RECT_BRICKS = PARTS.filter((p) => p.kind === 'brick' && p.id !== '98283').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
 /** Plates, largest area first (used for plate layers). */
 export const RECT_PLATES = PARTS.filter((p) => p.kind === 'plate').sort((a, b) => b.w * b.d - a.w * a.d || b.w - a.w);
 
@@ -105,6 +136,9 @@ const AVAILABILITY: Record<PartId, number[]> = {
   '3024': [...COMMON, 47], '3023': COMMON, '3623': COMMON, '3710': COMMON, '3666': COMMON, '3460': LIMITED,
   '3022': COMMON, '3021': COMMON, '3020': COMMON, '3795': COMMON, '3034': LIMITED,
   '3070b': [...COMMON, 47], '3069b': COMMON, '63864': LIMITED, '2431': COMMON, '3068b': COMMON, '87079': LIMITED,
+  '98283': [15, 0, 19, 28, 70, 71, 72, 320, 4],
+  '60592': COMMON, '60601': [47], '60594': LIMITED, '60607': [0, 15, 70, 72, 71], '60596': LIMITED, '60623': LIMITED, '33303': LIMITED,
+  '24866': [15, 4, 14, 29, 25, 1, 322, 27, 10], '6141': [...COMMON, 47], '98138': [...COMMON, 47], '973c01': COMMON, '3626cp01': [14], '970c00': COMMON,
 };
 
 export const isAvailable = (part: PartId, color: ColorId) => AVAILABILITY[part]?.includes(color) ?? false;

@@ -65,6 +65,18 @@ Display bases are built from thin plates (1/3 of a brick tall) instead of bricks
 
 Say "give it a smooth tiled finish" (or tick *Smooth tiled tops* under Customize) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.
 
+## Design first, with real detail parts
+
+The designer is told that design quality comes before size: a smaller, well-proportioned model with depth, real windows and doors and one memorable feature beats a bigger box. It writes a short plan first (defining features, scale, palette, focal point), which the Overview tab shows. It can place genuine special parts:
+
+- windows 1×2×2 and 1×4×3 (with diamond lattice);
+- a door frame 1×4×6 with a four-pane door;
+- a picket fence;
+- 1×1 flowers, round plates, round tiles and round bricks;
+- a minifigure.
+
+It can also mix two colours (shingled roofs, weathered stone) and use masonry-profile bricks. The parts list includes every element, glass and doors included. The hand-authored Willowbank cottage in `examples/willowbank/` is the quality benchmark. It is a reference, not something Kitmi generated.
+
 ## Connect an AI designer
 
 The designer is required. Settings live in `app\.env.local` (git-ignored; copy `app\.env.example`). Logins and keys stay in the local Node process and never reach the browser. A local cap (`KW_AI_MAX_CALLS_PER_HOUR`, default 60) limits runaway use. Each design is one call, plus one more when the engine asks for a revision.
