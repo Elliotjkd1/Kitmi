@@ -1,0 +1,171 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { critique, preferRevision } from '../engine/designer';
+import { generateDesign, type DesignResult } from '../engine/generate';
+import { effectiveStock } from '../engine/inventory';
+import type { DesignIntent } from '../engine/types';
+import { aiDesign } from '../lib/ai';
+import { refreshAi } from '../lib/useAi';
+import { money } from '../lib/util';
+import { currentProject, latestIntent, uid, useStore, type ChatMessage } from './store';
+
+/** What the designer is doing, in the person's words (labels in room/Making.tsx). */
+export type Phase = 'design' | 'build' | 'fix' | 'finish';
+export interface Work { projectId: string; request: string; phase: Phase; detail: string; started: number }
+/** A request that ended without a design. `request` is kept so nothing has to be typed again. */
+export interface Stuck { projectId: string; kind: 'failed' | 'question' | 'none' | 'stopped'; request: string; reason: string }
+
+export const NO_DESIGNER = 'No AI designer is connected, so I can’t design this yet.';
+
+const msg = (role: ChatMessage['role'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({ id: uid('m'), role, text, at: Date.now(), ...extra });
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Lead with the model itself (one sentence, size, price); engine and repair history go in the details. */
+function summarize(r: DesignResult): ChatMessage {
+  const bullets: string[] = [];
+  const target = r.intent.targetPieces ? ` (you asked for about ${r.intent.targetPieces})` : '';
+  bullets.push(`${r.pieces} real pieces${target} · ${r.dims.w}×${r.dims.d} studs · ${r.steps.length} build steps`);
+  if (r.intent.mode === 'market') bullets.push(`Complete kit estimate: ${money(r.quotes.kit.price)} · instructions only ${money(r.quotes.digital.price)}`);
+  else bullets.push(`You own ${r.pieces - r.quotes.missing.pieces} of ${r.pieces} pieces · missing-parts order ${r.quotes.missing.pieces ? money(r.quotes.missing.price) : '$0'}`);
+  if (r.validation.floatingCount) bullets.push(`⚠ ${r.validation.floatingCount} bricks are not connected.`);
+  if (r.status === 'infeasible') bullets.push('⚠ Not every constraint could be met: details below.');
+  const title = r.intent.script.title || r.intent.title;
+  return msg('assistant', r.intent.script.summary ? `${title}: ${r.intent.script.summary}` : `Here’s ${title}.`, { bullets, details: r.messages, tone: r.status === 'infeasible' ? 'warn' : 'info' });
+}
+
+/**
+ * The open project's built result, and everything that changes it: asking the designer (design, check, one automatic
+ * revision), settings, and restoring a version. A design keeps running while other pages are open.
+ */
+export function useDesigner() {
+  const { state, dispatch } = useStore();
+  const project = currentProject(state);
+  const intent = latestIntent(project);
+  const [built, setBuilt] = useState<{ projectId: string; result: DesignResult } | null>(null);
+  const [work, setWork] = useState<Work | null>(null);
+  const [stuck, setStuck] = useState<Stuck | null>(null);
+  const [arrivals, setArrivals] = useState(0); // goes up when a new model should drop onto the bench
+  const now = useRef({ state, project, intent });
+  useEffect(() => { now.current = { state, project, intent }; });
+  const running = useRef(false);
+
+  // rebuild whenever the design, inventory or pricing changes (skip if commit() just built this exact input)
+  const lastGen = useRef<{ id: string; intent: DesignIntent; inv: unknown; pricing: unknown } | null>(null);
+  const projectId = project?.id ?? null;
+  useEffect(() => {
+    if (!intent || !projectId) return;
+    const g = lastGen.current;
+    if (g && g.id === projectId && g.inv === state.inventory && g.pricing === state.pricing && JSON.stringify(g.intent) === JSON.stringify(intent)) return;
+    let done = false;
+    const t = setTimeout(() => {
+      done = true;
+      lastGen.current = { id: projectId, intent, inv: state.inventory, pricing: state.pricing };
+      setBuilt({ projectId, result: generateDesign(intent, state.inventory, state.pricing) });
+    }, 10);
+    return () => { if (!done) clearTimeout(t); };
+  }, [projectId, intent, state.inventory, state.pricing]);
+
+  /** Save a version in a project and, if that project is open, show it. */
+  const commit = useCallback((id: string, next: DesignIntent, summary: string, notes: string[], isNew = false) => {
+    const { inventory, pricing } = now.current.state;
+    const r = generateDesign(next, inventory, pricing);
+    const reply = summarize(r);
+    if (notes.length) reply.details = [...notes, ...(reply.details ?? [])];
+    dispatch({ type: 'addVersion', id, version: { id: uid('v'), at: Date.now(), intent: next, summary, price: r.quotes.kit.price, pieces: r.pieces }, chat: [reply] });
+    if (isNew && next.title) dispatch({ type: 'updateProject', id, patch: { name: next.title.slice(0, 48) } });
+    if (now.current.state.currentId === id || isNew) {
+      lastGen.current = { id, intent: next, inv: inventory, pricing };
+      setBuilt({ projectId: id, result: r });
+    }
+  }, [dispatch]);
+
+  /** Change a setting on the open design. */
+  const apply = useCallback((next: DesignIntent, label: string) => { const p = now.current.project; if (p && !running.current) commit(p.id, next, label, [label]); }, [commit]);
+  const restore = useCallback((next: DesignIntent) => { apply(next, 'Restored an earlier version.'); setArrivals((n) => n + 1); }, [apply]);
+
+  /**
+   * Ask the designer. `fresh` starts a new project; `into` continues one that never got a design; `again` repeats a
+   * request that is already in the conversation.
+   */
+  const send = useCallback(async (raw: string, { fresh = false, into, again = false }: { fresh?: boolean; into?: string; again?: boolean } = {}) => {
+    const text = raw.trim();
+    if (!text || running.current) return;
+    running.current = true;
+    const { state: s, project: open } = now.current;
+    const reuse = into ? s.projects.find((p) => p.id === into && !p.versions.length) : undefined;
+    const base = reuse ?? (fresh ? null : open);
+    const current = latestIntent(base);
+    // the person's message is saved and shown straight away, in the project it belongs to
+    let id: string;
+    if (base) {
+      id = base.id;
+      if (reuse) dispatch({ type: 'open', id });
+      if (!again) dispatch({ type: 'appendChat', id, messages: [msg('user', text)] });
+    } else {
+      id = uid('p');
+      const name = text.slice(0, 48);
+      dispatch({ type: 'newProject', project: { id, name: name[0].toUpperCase() + name.slice(1), created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', text)] } });
+    }
+    const started = Date.now();
+    const at = (phase: Phase, detail = '') => setWork({ projectId: id, request: text, phase, detail, started });
+    const say = (m: ChatMessage) => dispatch({ type: 'appendChat', id, messages: [m] });
+    const stop = (kind: Stuck['kind'], reason: string) => setStuck({ projectId: id, kind, request: text, reason });
+    setStuck(null); at('design');
+    try {
+      const { model: use } = await refreshAi();
+      if (!use) {
+        say(msg('assistant', `${NO_DESIGNER} Connect ChatGPT (Codex), OpenAI, Claude or a local model: see “Connect an AI designer” in the README, then restart the app.`, { tone: 'warn' }));
+        stop('none', ''); return;
+      }
+      const stock = effectiveStock(s.inventory);
+      const have = stock.size ? stock : null;
+      const build = (i: DesignIntent) => generateDesign(i, now.current.state.inventory, now.current.state.pricing);
+      // round 1: the designer writes a script; the engine builds and checks it
+      const first = await aiDesign(text, current, have, undefined, use.id);
+      if (!first.intent) { say(msg('assistant', first.reply, { tone: 'warn' })); stop('question', first.reply); return; }
+      at('build');
+      await pause(30); // let the screen repaint before the engine runs
+      let chosen = first.intent;
+      const one = build(chosen);
+      let problems = critique(one);
+      const notes = [`Designed by ${first.model || use.label}.`];
+      // round 2: send the engine's findings back for one revision, keep whichever result checks out better
+      if (problems.length) {
+        at('fix', `The check found ${problems.length} thing${problems.length === 1 ? '' : 's'} to improve; the designer is reworking ${problems.length === 1 ? 'it' : 'them'}.`);
+        try {
+          const second = await aiDesign(text, current, have, `Your script:\n${JSON.stringify(chosen.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}`, use.id);
+          if (second.intent) {
+            const two = build(second.intent);
+            if (preferRevision(one, two)) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; problems = critique(two); }
+            else notes.push('A revision was tried but checked out worse, so the first version is shown.');
+          }
+        } catch (e) { notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
+        if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);
+      }
+      at('finish');
+      await pause(30);
+      commit(id, chosen, text, notes, !current);
+      setArrivals((n) => n + 1);
+    } catch (e) {
+      const why = e instanceof Error ? e.message : 'unknown error';
+      say(msg('assistant', `The AI designer failed: ${why}`, { tone: 'error' }));
+      stop('failed', why);
+    } finally { running.current = false; setWork(null); }
+  }, [dispatch, commit]);
+
+  // a project that never got a design (a failure, a question, or the page closed mid-way) opens where it stopped
+  let halted: Stuck | null = project && stuck?.projectId === project.id ? stuck : null;
+  if (project && !project.versions.length && !halted) {
+    const last = project.chat[project.chat.length - 1];
+    const request = [...project.chat].reverse().find((m) => m.role === 'user')?.text ?? project.name;
+    const kind = last?.role !== 'assistant' || last.text.startsWith(NO_DESIGNER) ? 'stopped' : last.tone === 'error' ? 'failed' : 'question';
+    halted = { projectId: project.id, kind, request, reason: last?.role === 'assistant' ? last.text.replace(/^The AI designer failed: /, '') : '' };
+  }
+
+  return {
+    project, intent,
+    result: project && built?.projectId === project.id && intent ? built.result : null,
+    work, stuck: work && work.projectId === project?.id ? null : halted, arrivals,
+    send, apply, restore, dismiss: useCallback(() => { setStuck(null); setArrivals((n) => n + 1); }, []),
+  };
+}
+export type Designer = ReturnType<typeof useDesigner>;

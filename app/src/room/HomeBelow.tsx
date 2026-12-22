@@ -3,13 +3,14 @@ import { generateDesign, type DesignResult } from '../engine/generate';
 import { SAMPLE_SETS, effectiveStock, totalPieces } from '../engine/inventory';
 import type { Inventory, InventoryMode } from '../engine/types';
 import { IDEAS, IDEAS_DESIGNER, ideaIntent, type Idea } from '../lib/ideas';
+import { MODES } from '../lib/facts';
 import { money } from '../lib/util';
 import { useStore } from '../state/store';
 import { Button, Rail } from '../ui';
 
 const section = { padding: '84px clamp(16px,4vw,64px) 0', maxWidth: 1440, margin: '0 auto' };
 const TUB: Inventory = { sets: [{ ...SAMPLE_SETS[0], copies: 1 }], loose: [], adjustments: [] };
-export const MODES: { id: InventoryMode; label: string }[] = [{ id: 'market', label: 'All new' }, { id: 'hybrid', label: 'Mine + new' }, { id: 'owned', label: 'Only mine' }];
+
 
 /** The fox truck built three ways by the engine: all new, with the sample tub, and from the tub alone. */
 function ThreeWays() {

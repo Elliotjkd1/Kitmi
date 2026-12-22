@@ -175,3 +175,4 @@ body{margin:0;background:var(--paper)}
 .k-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}
 .k-dots>span{aspect-ratio:1;border-radius:50%;transition:background .25s}
 @media (max-width:760px){.k-roomy{min-height:640px}.k-credit{text-align:right;flex:1;min-width:0}}
+@media (min-width:761px){.k-only-s{display:none!important}}

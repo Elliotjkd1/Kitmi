@@ -1,8 +1,8 @@
-import { useRoute, go } from './lib/route';
+import { useState } from 'react';
+import { go, useRoute } from './lib/route';
 import { StoreProvider } from './state/store';
 import Header from './components/Header';
 import Room from './room/Room';
-import Studio from './pages/Studio';
 import InventoryPage from './pages/InventoryPage';
 import ProjectsPage from './pages/ProjectsPage';
 import AboutPage from './pages/AboutPage';
@@ -13,12 +13,18 @@ export { go };
 export default function App() {
   const page = useRoute();
   if (page === 'ui') return <div className="k"><UiPage /></div>;
+  return <StoreProvider><div className="k"><Pages page={page} /></div></StoreProvider>;
+}
+
+function Pages({ page }: { page: ReturnType<typeof useRoute> }) {
+  const inRoom = page === 'home' || page === 'studio';
+  const [room, setRoom] = useState(inRoom); // built on the first visit, then kept
+  if (inRoom && !room) setRoom(true);
   return (
-    <StoreProvider>
-      <div className="k">
-        {page === 'home' ? <Room page={page} /> : <Header page={page} build="studio" />}
-        {page === 'studio' ? <Studio /> : page === 'bricks' ? <InventoryPage /> : page === 'shelf' ? <ProjectsPage /> : page === 'prices' ? <AboutPage /> : null}
-      </div>
-    </StoreProvider>
+    <>
+      {room && <Room page={page} />}
+      {!inRoom && <Header page={page} />}
+      {page === 'bricks' ? <InventoryPage /> : page === 'shelf' ? <ProjectsPage /> : page === 'prices' ? <AboutPage /> : null}
+    </>
   );
 }
