@@ -128,6 +128,7 @@ SHOWING WHAT MATTERS
 - Build the focal object at the smallest scale where its pose and outline are distinct, then size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, the gap around a handle. For display cases use window_small (clear glass) and keep the object right behind the glass, filling it.
 - Construction pass: build each focal silhouette and its identifying mark first, then place sills, frame edges, glazing courses and seams outside those marks as seen from the opening view, so no course line or frame bar crosses a rim, dial or face. When two objects contrast (round vs square, tall vs wide), both outlines must still read after the enclosure is added; prefer one wide clear opening over many small framed panes in front of them.
 - Poses: block out the subject in profile before adding facial marks or accessories. For a resting pose show where the body tapers, where its weight rests, and which single limb crosses the supporting object, with a visible gap around that limb.
+- Outlines: give each defining gesture or taper a visible outline. Leave daylight beside a raised or waving hand (no frame, divider or sill in front of it), narrow a tail in both width and height toward its tip, and use the thinnest supported piece (a plate or tile) for overhead trim so it never outshines the subject. Spend spare pieces on the focal feature first.
 - Faces: give every mark a supporting surface. A closed eyelid is a tile_1x2 lying flat on a brow ledge (a stud-height step in front of the face), long edge across the face, not a block sticking out. A nose facing the viewer is side_eye in black (a round tile on a side-stud brick). Keep eyes, nose and mouth inside the head outline, close together, with the eyes level.
 - Every op of one object carries the same instance ID in its label ("pair 1 left rim", "pair 1 bridge", "pair 2 lens"), so the checker knows which parts belong together.
 - Thin horizontal marks (closed eyelids, mouths, stripes, shelf edges): tile_1x2, a smooth plate-height tile with its long edge facing the viewer. A folded ear is a lower, outward shape (slope facing out), not just a colour change.
@@ -249,6 +250,16 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
       return `"${main}" (${ps.length} parts, from x${lo('x')} y${lo('y')} z${lo('z')})`;
     });
     out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side: ${parts.join('; ')}. Join them: overlap a brick or plate across both by at least one stud, or put them on one base op.` });
+  }
+  if (r.validation.stabilityEstimate === 'poor') {
+    // say what makes it unstable, so the fix targets the cause
+    const com = r.validation.issues.find((i) => i.code === 'stability');
+    const weakIds = new Set(r.validation.issues.find((i) => i.code === 'weak-connection')?.uids ?? []);
+    const weakFeat = [...new Set(r.placements.filter((p) => weakIds.has(p.uid)).map((p) => `"${p.feature}"`))].slice(0, 4);
+    const causes: string[] = [];
+    if (com) causes.push(`${com.message.replace(' (estimate)', '')}: widen the footprint under the heavy part or move weight back over the base`);
+    if (weakIds.size) causes.push(`${weakIds.size} parts hang on a single stud (${weakFeat.join(', ')}): overlap them by two studs or more`);
+    out.push({ weight: 2, text: `Estimated stability is poor. ${causes.join('. ') || 'Strengthen the joints and widen the base'}.` });
   }
   for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
@@ -420,6 +431,9 @@ export const problemScore = (r: DesignResult) => critiqueDetailed(r).reduce((a, 
  */
 export function preferRevision(first: DesignResult, revised: DesignResult): boolean {
   // hard problems first (floating parts, disconnected assemblies, hard piece limits, budget)
+  // a single connected model beats any split one, whatever else improved
+  const joined = (r: DesignResult) => r.validation.componentCount <= 1 && !r.validation.floatingCount;
+  if (joined(revised) !== joined(first)) return joined(revised);
   const hard = (r: DesignResult) => critiqueDetailed(r).filter((p) => p.weight >= 2).reduce((a, p) => a + p.weight, 0);
   if (hard(revised) !== hard(first)) return hard(revised) < hard(first);
   // then how well the customer's must-see features read in the opening view

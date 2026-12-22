@@ -1,0 +1,78 @@
+{
+  "overall": "The cable car reads fastest, and the otter has the most personality. The bakery misses its defining test: from the opening view, I can’t count two pretzel holes. Two of the three builds also split at the base. The highest-value changes are to test the customer’s requested sightline and repair actual stud connections before accepting a revision. Buildability scores reflect the engine checks and renders. No physical build was tested.",
+  "scores": [
+    {
+      "prompt": "Little red cable car",
+      "recognisable": 4,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 3,
+      "notes": "The red cabin, white roof and empty right window read immediately. I can see the passenger’s head, but the divider hides the raised hand and the heavy overhead beam draws the eye first. One assembly, 41/55 pieces, poor estimated stability."
+    },
+    {
+      "prompt": "Sleepy otter in a yellow canoe",
+      "recognisable": 3,
+      "charm": 4,
+      "detail": 3,
+      "buildable": 2,
+      "notes": "The closed eyes, pale muzzle and paw over the rail sell the nap. The blunt yellow ends look barge-like, and the tail merges into the brown rail-side silhouette. A patch of bow floor is visible. Two assemblies defeat the explicit lift-as-one request."
+    },
+    {
+      "prompt": "Tiny bakery display",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 2,
+      "buildable": 1,
+      "notes": "The red cornice frames a convincing shopfront, but rows of clear studs and seams dominate the pastries. The pretzel reads as brown bars, and the small white window frame masks the bun. Exactly 60/60 pieces, split into three assemblies."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Add a requested opening view and structured visual checks to the plan. Use the same camera for the viewer, Reset view and visibility checks. For counted holes, project the named feature and count enclosed openings that remain readable after foreground geometry is added. For a gesture, test the hand separately from the torso and check which opening contains it.",
+      "why": "A visible pretzel label cannot prove two holes. A visible passenger cannot prove a wave. The fixed elevated three-quarter view also misses the requested broadside and pavement sightlines."
+    },
+    {
+      "priority": 2,
+      "area": "engine",
+      "files": ["app/src/engine/generate.ts", "app/src/engine/decompose.ts", "app/src/engine/engine.test.ts"],
+      "change": "Extend bottom-plate repair to search both courses at a disconnected seam, including brick sills. Try rotating or retiling neighboring placements with available catalogue parts such as 3020 and 3021. Accept a repair only when the stud graph has fewer components and the footprint, stock and piece cap still pass. Replay the canoe and bakery as regressions.",
+      "why": "Both scripts describe a shared base, yet one produced two assemblies and the other three. Retiling matters especially for the bakery, where adding even one piece breaks the cap."
+    },
+    {
+      "priority": 3,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/designer.ts"],
+      "change": "Expose frame and pane colours separately in the part instructions. The existing 60592 frame accepts catalogue frame colours and its 60601 glass is Trans-Clear (47). For a wide shopfront, add a whole clear panel option such as 1 × 4 × 3 panel 60581 after verifying its part/colour entry. Have the designer size the display around available panes and place joins outside focal details.",
+      "why": "The bakery uses a wall of clear bricks plus a small frame requested in Trans-Clear and resolved to white. Both the studded courses and the opaque frame cross the food."
+    },
+    {
+      "priority": 4,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add this construction instruction: “Give each defining gesture or taper a visible outline. Leave daylight beside a raised hand, narrow a tail in both width and height, and use the thinnest supported piece for overhead trim. Spend spare pieces on the focal feature first.”",
+      "why": "The cable car has 14 pieces of headroom, yet its overhead beam reads more clearly than its wave. The otter’s muzzle and paw show how much a small projecting detail can do."
+    },
+    {
+      "priority": 5,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/validate.ts"],
+      "change": "Include poor estimated stability in critique and revision selection. Report the measured cause, distinguishing a narrow support footprint from excessive single-stud joints, and identify the affected placements. Rank compliant, connected candidates ahead of disconnected ones before comparing visibility or detail-part counts.",
+      "why": "The cable car’s only listed revision problem is passenger visibility despite poor stability. The bakery demonstrates the converse: a good stability estimate can coexist with three separate assemblies."
+    },
+    {
+      "priority": 6,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx"],
+      "change": "Put the actionable result beside the existing repair button, such as “3 separate assemblies,” and surface it above the price card. Replace generic suggestion chips with actions tied to failed checks, such as “Join the sill” or “Reveal the waving hand.”",
+      "why": "The bakery screenshot gives price and piece-limit success more prominence than the failed connection. “Fix connection” already provides a good action, but the buyer has to scan below pricing to understand its scope."
+    }
+  ],
+  "nextPrompts": [
+    "A green signal box in 50 pieces or fewer. From track level, show two open square windows, with a yellow flag poking through only the right one. I want to see daylight around the flag.",
+    "A sleepy red panda stretched along a narrow branch. Show a striped tail that narrows to its tip and one paw dangling below the branch. I want to lift the whole scene by the trunk.",
+    "A tiny optician’s shop in 55 pieces or fewer. Behind one clear display window, stand a pair of red spectacles. From the pavement I want to count both lens openings and see the bridge between them."
+  ]
+}

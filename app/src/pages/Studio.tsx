@@ -244,6 +244,9 @@ export default function Studio() {
         {result && (
           <div className="stage-toolbar">
             <div className="stage-stats grow">
+              {result.validation.componentCount > 1 && <span className="stat-pill stat-warn" title="These groups of bricks don't lock together, so the model would come apart when lifted">⚠ {result.validation.componentCount} separate assemblies</span>}
+              {result.validation.componentCount <= 1 && result.validation.floatingCount > 0 && <span className="stat-pill stat-warn" title="These parts have nothing to attach to">⚠ {result.validation.floatingCount} loose part{result.validation.floatingCount === 1 ? '' : 's'}</span>}
+              {result.validation.componentCount <= 1 && !result.validation.floatingCount && result.validation.stabilityEstimate === 'poor' && <span className="stat-pill stat-warn" title="Estimate: the model may tip over or a part may hang on a single stud">⚠ May be wobbly</span>}
               <span className="stat-pill"><b>{result.pieces}</b> pieces</span>
               <span className="stat-pill"><b>{result.bom.length}</b> part/colour lots</span>
               <span className="stat-pill">{result.dims.w}×{result.dims.d} studs · {cmH(result.dims.hUnits)} cm tall</span>

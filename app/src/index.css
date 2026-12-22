@@ -280,3 +280,6 @@ table.data tr.missing td { background: #fff8ec; }
 .source-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; margin-top: 3px; }
 .source-dot.own { background: var(--green); }
 .source-dot.buy { background: var(--brand); }
+
+/* a failed check shown first in the stage toolbar */
+.stat-pill.stat-warn { background: #fff1e6; border-color: #f0a46b; color: #8a3a0c; font-weight: 600; }

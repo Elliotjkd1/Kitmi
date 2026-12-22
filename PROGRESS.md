@@ -98,3 +98,11 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Display bases are notch-free (row and column spans filled) so 1-stud necks cannot split them.
 - Ground check no longer counts the engine's own display base.
 - Next: Codex review of round 7 (docs/review/round7) when credits return; prompts.json still holds round 7's prompts.
+
+## Session 7 (2026-12-22): round 7 review fixes
+Codex reviewed round 7 (cable car 4/3/3/2, otter 3/4/3/2, bakery 2/2/2/1). Done:
+- `bridgeGroundLayer` now re-tiles bottom **brick** courses as well as plates (plates first), tries several tiling priorities (plus seeded random tie-breaks if needed), ties bare sill strips onto the model, never re-cuts owned pieces, and never adds pieces beyond a hard cap. All round 5–7 answers now build as one assembly (bakery was 3).
+- Critique: poor estimated stability is a hard problem with its cause (centre of mass vs single-stud joints, naming the parts). `preferRevision` ranks a connected model ahead of a split one first.
+- Prompt: "Outlines" rule (daylight beside a waving hand, tapered tails, thin overhead trim, spend spare pieces on the focal feature).
+- Studio toolbar shows the failed check first ("⚠ 3 separate assemblies", loose parts, "May be wobbly").
+Not done from the review: requested opening view / counted-hole checks, separate frame/pane colours and a 1×4×3 clear panel, check-specific suggestion chips.

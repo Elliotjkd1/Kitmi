@@ -1,5 +1,5 @@
 import type { BomLine, DesignIntent, Inventory, Placement, ValidationReport } from './types';
-import { COLOR_BY_ID, PART_BY_ID, RECT_PLATES, colorDistance, colorName, isAvailable } from './catalog';
+import { COLOR_BY_ID, PART_BY_ID, RECT_BRICKS, RECT_PLATES, colorDistance, colorName, isAvailable } from './catalog';
 import { VoxelGrid } from './voxel';
 import { tileCaps } from './tiles';
 import { heightUnits } from './heights';
@@ -59,11 +59,12 @@ interface Pass {
  * layer, say). Re-tile the bottom plate layer so plates reach across the strips, preferring plates that sit under parts of
  * several assemblies. Kept only if the assembly count drops.
  */
-export function bridgeGroundLayer(placements: Placement[]): Placement[] {
+export function bridgeGroundLayer(placements: Placement[], maxLen = 99, extraAllowed = Infinity): Placement[] {
   const count = (ps: Placement[]) => components(connectionGraph(ps)).length;
   const before = count(placements);
   if (before <= 1) return placements;
-  const bottom = placements.filter((p) => p.y === 0 && PART_BY_ID[p.part]?.kind === 'plate');
+  const flat = (p: Placement) => { const k = PART_BY_ID[p.part]?.kind; return (k === 'plate' || (k === 'brick' && p.part !== '98283')) ? k : null; };
+  const bottom = placements.filter((p) => p.y === 0 && flat(p));
   if (bottom.length < 2) return placements;
   const comps = components(connectionGraph(placements));
   const compOf = new Map<string, number>(); comps.forEach((c, i) => c.forEach((u) => compOf.set(u, i)));
@@ -71,32 +72,50 @@ export function bridgeGroundLayer(placements: Placement[]): Placement[] {
   const above = new Map<string, number>();
   for (const p of placements) if (p.y === 1) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) above.set(`${p.x + i},${p.z + j}`, compOf.get(p.uid)!);
   let out: Placement[] = placements;
-  for (const color of new Set(bottom.map((p) => p.color))) {
-    const mine = bottom.filter((p) => p.color === color);
-    const free = new Set<string>();
-    for (const p of mine) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) free.add(`${p.x + i},${p.z + j}`);
-    const fresh: Placement[] = [];
-    const plates = RECT_PLATES.filter((pt) => isAvailable(pt.id, color));
-    while (free.size) {
-      let best: { x: number; z: number; w: number; d: number; id: string; rot: 0 | 90; score: number } | null = null;
-      for (const k of free) {
-        const [x, z] = k.split(',').map(Number);
-        for (const pt of plates) for (const [w, d, rot] of [[pt.w, pt.d, 0], [pt.d, pt.w, 90]] as const) {
-          let ok = true; const seen = new Set<number>();
-          for (let i = 0; i < w && ok; i++) for (let j = 0; j < d; j++) { const c = `${x + i},${z + j}`; if (!free.has(c)) { ok = false; break; } const a = above.get(c); if (a !== undefined) seen.add(a); }
-          if (!ok) continue;
-          const score = seen.size * 1000 + w * d;
-          if (!best || score > best.score) best = { x, z, w, d, id: pt.id, rot, score };
+  // plates first (thin bases are the usual seam), then brick courses
+  for (const group of [...new Set(bottom.map((p) => `${flat(p)}|${p.color}`))].sort((a, b) => (a.startsWith('plate') ? 0 : 1) - (b.startsWith('plate') ? 0 : 1))) {
+    if (count(out) <= 1) break;
+    const kind = group.split('|')[0] as 'plate' | 'brick', color = Number(group.split('|')[1]);
+    const mine = bottom.filter((p) => flat(p) === kind && p.color === color);
+    if (mine.length < 2 || mine.some((p) => p.source === 'owned')) continue; // never re-cut owned pieces
+    const plates = (kind === 'plate' ? RECT_PLATES : RECT_BRICKS.filter((pt) => Math.max(pt.w, pt.d) <= maxLen)).filter((pt) => isAvailable(pt.id, color)); // plates may stay long, as in decompose
+    const keep = new Set(mine.map((p) => p.uid));
+    // greedy tilings with different priorities; keep whichever joins the most assemblies
+    const base = out; let bestN = count(out), bestLen = Infinity;
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let attempt = 0; attempt < 24; attempt++) {
+      if (attempt >= 3 && bestN <= 1) break; // a plain tiling already joined everything: no need for random ones
+      const bareBonus = [0, 300, 3000][attempt % 3], noise = attempt < 3 ? 0 : 900;
+      const free = new Set<string>();
+      for (const p of mine) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) free.add(`${p.x + i},${p.z + j}`);
+      const fresh: Placement[] = [];
+      while (free.size) {
+        let best: { x: number; z: number; w: number; d: number; id: string; rot: 0 | 90; score: number } | null = null;
+        for (const k of free) {
+          const [x, z] = k.split(',').map(Number);
+          for (const pt of plates) for (const [w, d, rot] of [[pt.w, pt.d, 0], [pt.d, pt.w, 90]] as const) {
+            let ok = true, bare = 0; const seen = new Set<number>();
+            for (let i = 0; i < w && ok; i++) for (let j = 0; j < d; j++) { const c = `${x + i},${z + j}`; if (!free.has(c)) { ok = false; break; } const a = above.get(c); if (a !== undefined) seen.add(a); else bare++; }
+            if (!ok) continue;
+            // a cell with nothing above it only stays attached if its piece also reaches under the model
+            const score = seen.size * 1000 + (seen.size ? bare * bareBonus : 0) + w * d + rnd() * noise;
+            if (!best || score > best.score) best = { x, z, w, d, id: pt.id, rot, score };
+          }
         }
+        if (!best) break;
+        const src = mine[0];
+        fresh.push({ ...src, uid: `${src.uid}g${attempt}_${fresh.length}`, part: best.id, x: best.x, z: best.z, w: best.w, d: best.d, rot: best.rot });
+        for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) free.delete(`${best.x + i},${best.z + j}`);
       }
-      if (!best) break;
-      const src = mine[0];
-      fresh.push({ ...src, uid: `${src.uid}g${fresh.length}`, part: best.id, x: best.x, z: best.z, w: best.w, d: best.d, rot: best.rot });
-      for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) free.delete(`${best.x + i},${best.z + j}`);
+      if (free.size) continue; // could not cover the layer with available parts
+      const trial = [...base.filter((p) => !keep.has(p.uid)), ...fresh];
+      // never add pieces (a hard piece cap may be exactly met)
+      if (fresh.length > mine.length + extraAllowed) continue;
+      const n = count(trial);
+      // fewer assemblies wins; among equals, fewer pieces
+      if (n < count(base) && (n < bestN || (n === bestN && fresh.length < bestLen))) { out = trial; bestN = n; bestLen = fresh.length; }
     }
-    if (free.size) continue; // could not cover the layer with available plates: leave it
-    const trial = [...out.filter((p) => !(p.y === 0 && p.color === color && PART_BY_ID[p.part]?.kind === 'plate')), ...fresh];
-    if (count(trial) < count(out)) out = trial;
   }
   return out;
 }
@@ -139,7 +158,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     return { count: det.size, detached: det };
   };
   if (detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
-  if (intent.mode !== 'owned') placements = bridgeGroundLayer(placements);
+  if (intent.mode !== 'owned') placements = bridgeGroundLayer(placements, maxLen, intent.maxPieces ? Math.max(0, intent.maxPieces - placements.length) : Infinity);
   // last resort: a tiny group that still floats (e.g. a roof edge resting only on a flower or beside a wall) is removed and
   // reported, so the model is always one build; the designer is told where it was
   const pruned: string[] = [];

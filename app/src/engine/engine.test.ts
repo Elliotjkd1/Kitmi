@@ -461,3 +461,31 @@ describe('ground bridging', () => {
     expect(out.filter((p) => p.y === 0).reduce((a, p) => a + p.w * p.d, 0)).toBe(16);
   });
 });
+
+describe('review round 7 fixes', () => {
+  const P = (uid: string, part: string, color: number, x: number, y: number, z: number, w: number, d: number, source = 'purchase') => ({ uid, part, color, x, y, z, w, d, rot: 0, feature: uid, step: 1, source }) as unknown as Placement;
+  it('re-tiles a bottom brick course to join assemblies and tie on a bare sill strip, without adding pieces', async () => {
+    const { bridgeGroundLayer } = await import('./generate');
+    // stone sill: three 1x4 rows; glass on row 0, a bun on row 1, nothing on row 2
+    const ps = [P('s0', '3010', 71, 0, 0, 0, 4, 1), P('s1', '3010', 71, 0, 0, 1, 4, 1), P('s2', '3010', 71, 0, 0, 2, 4, 1), P('glass', '3010', 47, 0, 1, 0, 4, 1), P('bun', '3010', 19, 0, 1, 1, 4, 1)];
+    expect(components(connectionGraph(ps)).length).toBe(3);
+    const out = bridgeGroundLayer(ps, 4, 0);
+    expect(components(connectionGraph(out)).length).toBe(1);
+    expect(out.length).toBeLessThanOrEqual(ps.length);
+    expect(out.filter((p) => p.y === 0).every((p) => Math.max(p.w, p.d) <= 4)).toBe(true);
+  });
+  it('never re-cuts owned pieces', async () => {
+    const { bridgeGroundLayer } = await import('./generate');
+    const ps = [P('s0', '3010', 71, 0, 0, 0, 4, 1, 'owned'), P('s1', '3010', 71, 0, 0, 1, 4, 1, 'owned'), P('a', '3010', 47, 0, 1, 0, 4, 1), P('b', '3010', 19, 0, 1, 1, 4, 1)];
+    expect(bridgeGroundLayer(ps)).toBe(ps);
+  });
+  it('asks for a stability fix with its cause when the estimate is poor', () => {
+    const intent = responseToIntent({ title: 'Tipsy', summary: '', ops: [
+      { op: 'box', x: 0, y: 0, z: 0, w: 2, h: 1, d: 2, color: 'Red', label: 'foot' },
+      { op: 'box', x: 0, y: 1, z: 0, w: 12, h: 1, d: 2, color: 'Red', label: 'long arm' },
+    ] } as never, null).intent!;
+    const r = generateDesign(intent, emptyInventory(), DEFAULT_PRICING);
+    expect(r.validation.stabilityEstimate).toBe('poor');
+    expect(critique(r).some((t) => t.startsWith('Estimated stability is poor.'))).toBe(true);
+  });
+});
