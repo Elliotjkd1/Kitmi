@@ -85,7 +85,7 @@ export interface BuildOp {
 export interface BuildScript {
   title: string; summary: string; ops: BuildOp[];
   /** The designer's plan, kept so edits preserve the design decisions. */
-  plan?: { definingFeatures: string[]; mustSee?: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
+  plan?: { definingFeatures: string[]; mustSee?: string[]; view?: string; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
 }
 
 export type InventoryMode = 'market' | 'owned' | 'hybrid';

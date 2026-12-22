@@ -1,0 +1,185 @@
+[
+ {
+  "prompt": "A green signal box in 50 pieces or fewer. From track level, show two open square windows, with a yellow flag poking through only the right one. I want to see daylight around the flag.",
+  "slug": "a-green-signal-box-in-50-pieces-or-fewer",
+  "seconds": 71,
+  "revised": true,
+  "title": "Trackside Flag Box",
+  "summary": "Two open windows frame the track-level view. A short brown staff carries a yellow flag through the right one, leaving the left clear. A shallow canopy concentrates the roof pieces along the track-facing side to meet the piece limit.",
+  "plan": {
+   "definingFeatures": [
+    "Two open square windows facing the track",
+    "A yellow flag on a short brown staff through the right window",
+    "A dark green sill beneath green timber posts",
+    "An open back that admits daylight behind the flag",
+    "A west crew door and a glazed east lookout"
+   ],
+   "mustSee": [
+    "left open square window",
+    "right open square window",
+    "yellow flag"
+   ],
+   "scale": "Minifigure scale. Each track-facing opening measures four studs across by three bricks high, or 32 by 28.8 mm.",
+   "silhouette": "An eleven-stud-wide cabin with a shallow flat canopy projecting one stud toward the track.",
+   "palette": [
+    "Green for timber walls and posts",
+    "Dark Green for the sill, door and lookout frame",
+    "Dark Bluish Gray for the footing and canopy",
+    "Reddish Brown for the door frame and flagstaff",
+    "Yellow for the flag blade"
+   ],
+   "focalPoint": "The two-stud yellow blade sits midway up the right opening, with a stud of daylight on each side and a full brick of clearance above.",
+   "passes": [
+    "Lay the footing, apron and sill.",
+    "Raise the three posts and east wall, then bridge the openings with a lintel.",
+    "Fit the crew door and lookout, then lay canopy strips across the lintel.",
+    "Seat the staff on the sill and attach the flag blade to its projecting tip."
+   ]
+  },
+  "metrics": {
+   "pieces": 51,
+   "kit": 50.99,
+   "partsCost": 4.4,
+   "dims": {
+    "w": 11,
+    "d": 6,
+    "h": 9,
+    "hUnits": 7.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Window 1 x 2 x 2 Flat Front",
+    "Door Frame 1 x 4 x 6"
+   ],
+   "looseRemoved": [],
+   "problems": [
+    "The customer set a hard limit of 50 pieces; this produced 51, so remove at least 1. Largest piece groups: \"base\" 13, \"signal box east end wall\" 9, \"signal box trackside timber apron\" 3, \"signal box shared window sill\" 3, \"signal box left open square window jamb\" 3; plus 2 pieces that come with windows, wheels or studs (panes, tyres, discs). Cut or shorten those that are not must-see first (shorter walls, fewer glazing courses, one sill instead of rests), and keep the must-see features."
+   ],
+   "messages": [
+    "Over the 50-piece limit: 51 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A sleepy red panda stretched along a narrow branch. Show a striped tail that narrows to its tip and one paw dangling below the branch. I want to lift the whole scene by the trunk.",
+  "slug": "a-sleepy-red-panda-stretched-along-a-nar",
+  "seconds": 91,
+  "revised": true,
+  "title": "Five More Minutes",
+  "summary": "A sleepy red panda stretches along a forked branch, its striped tail tapering at one end and a single black paw dangling at the other. The trunk forms the handhold, the tucked chin supports both cheeks and the nose, and a stepped wooden spur supports the pale branch end.",
+  "plan": {
+   "definingFeatures": [
+    "A long russet back settling into a black belly",
+    "Two closed eyelids on white cheeks above a button nose",
+    "A striped tail that dips past the branch and tapers to a single stud",
+    "One forepaw hanging below the near edge of the wood",
+    "A solid lifting trunk with two forks beneath the branch"
+   ],
+   "mustSee": [
+    "striped tail",
+    "dangling paw",
+    "sleepy face"
+   ],
+   "scale": "The head is five studs across, enough for two tiled eyelids with a stud between them for the nose.",
+   "silhouette": "The tail trails left, the shoulders rise gently to the right, and the chin rests on the branch. Daylight separates the hanging wrist from the trunk.",
+   "palette": [
+    "Dark Red for the coat and deep tail bands",
+    "Orange for the crown, back and bright tail rings",
+    "White for the cheeks and ear tips",
+    "Black for the belly, paw and facial marks",
+    "Reddish Brown for bark",
+    "Dark Tan for exposed wood"
+   ],
+   "focalPoint": "The panda sleeps with its chin tucked down against the branch and one paw slipped over the edge.",
+   "passes": [
+    "Build the root flare, solid trunk, forks and narrow branch, stepping a short spur up beneath the broken end.",
+    "Lay the belly and chin along the wood, then shape the back, striped tail and loose foreleg.",
+    "Seat both cheeks and the nose on the chin, tile the eyelids and add the outward-sloping ears."
+   ]
+  },
+  "metrics": {
+   "pieces": 102,
+   "kit": 59.99,
+   "partsCost": 8.22,
+   "dims": {
+    "w": 20,
+    "d": 7,
+    "h": 14,
+    "hUnits": 14
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Tile Round 1 x 1",
+    "Brick 1 x 1 with Stud on 1 Side"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": []
+  }
+ },
+ {
+  "prompt": "A tiny optician’s shop in 55 pieces or fewer. Behind one clear display window, stand a pair of red spectacles. From the pavement I want to count both lens openings and see the bridge between them.",
+  "slug": "a-tiny-optician-s-shop-in-55-pieces-or-f",
+  "seconds": 30,
+  "revised": false,
+  "title": "Little Red Specs",
+  "summary": "A pair of oversized red spectacles stands one stud behind a continuous clear shop window. Clear bricks form the glazing so the upright joints sit over the red rims and each lens opening has an uninterrupted view from the pavement. The shop has an open back to save pieces.",
+  "plan": {
+   "definingFeatures": [
+    "Two open red rims joined by a raised bridge",
+    "One clear shopfront display with a low sill",
+    "A blue side entrance",
+    "A shallow blue cornice"
+   ],
+   "mustSee": [
+    "pair 1 left rim",
+    "pair 1 bridge",
+    "pair 1 right rim"
+   ],
+   "scale": "Minifigure scale. The seven-stud-wide spectacles serve as the optician’s window sign.",
+   "silhouette": "A shallow corner shop with a wide south-facing display, a recessed side door and a flat roof projecting over the pavement.",
+   "palette": [
+    "Red for the spectacles",
+    "White for the sill and shopfront",
+    "Dark Blue for the door and cornice",
+    "Trans-Clear for the glazing",
+    "Light Bluish Gray for the pavement"
+   ],
+   "focalPoint": "A single red stud spans the gap between the rims halfway up, leaving daylight both above and below the bridge.",
+   "passes": [
+    "Lay the pavement and low white display plinth.",
+    "Stand the rims on the plinth and join them at mid-height.",
+    "Glaze the display, fit the side entrance and clerestory windows, then cap the shop with a shallow roof."
+   ]
+  },
+  "metrics": {
+   "pieces": 54,
+   "kit": 49.99,
+   "partsCost": 4.75,
+   "dims": {
+    "w": 8,
+    "d": 6,
+    "h": 9,
+    "hUnits": 7.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Within the 55-piece limit: 54 pieces."
+   ]
+  }
+ }
+]

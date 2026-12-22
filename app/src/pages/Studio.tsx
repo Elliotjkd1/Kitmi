@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { viewOf } from '../engine/view';
 import Viewer3D from '../components/Viewer3D';
 import { CustomizePanel, InstructionsPanel, OverviewPanel, PartsPanel } from '../components/StudioPanels';
 import CheckoutModal from '../components/CheckoutModal';
@@ -50,6 +51,10 @@ export default function Studio() {
   const [missingOnly, setMissingOnly] = useState(false);
   const [checkout, setCheckout] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
+  // the plan's opening view (front/side) or, after a click, the usual three-quarter view, for this result only
+  const [altViewFor, setAltViewFor] = useState<DesignResult | null>(null);
+  const planView = viewOf(result?.intent.script.plan?.view);
+  const shownView = altViewFor && altViewFor === result ? 'three-quarter' : planView;
   const chatEnd = useRef<HTMLDivElement>(null);
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [aiChecked, setAiChecked] = useState(false);
@@ -230,7 +235,7 @@ export default function Studio() {
       {/* ---------------- 3D stage ---------------- */}
       <section className="pane stage" aria-label="3D model">
         {result && result.placements.length > 0 && (
-          <Viewer3D placements={result.placements} step={step} selected={selected} onSelect={setSelected} resetSignal={resetSignal} />
+          <Viewer3D placements={result.placements} step={step} selected={selected} onSelect={setSelected} resetSignal={resetSignal} view={shownView} />
         )}
         {!result && !busy && (
           <div className="empty-stage">
@@ -253,6 +258,9 @@ export default function Studio() {
               {result.intent.mode !== 'market' && <span className="stat-pill"><b>{result.quotes.missing.pieces}</b> missing</span>}
               <span className="stat-pill">{result.intent.mode === 'market' ? <>Kit <b>{money(result.quotes.kit.price)}</b></> : <>Missing parts <b>{result.quotes.missing.pieces ? money(result.quotes.missing.price) : '$0'}</b></>}</span>
             </div>
+            {planView !== 'three-quarter' && (shownView === planView
+              ? <button className="btn btn-sm" onClick={() => setAltViewFor(result)} title="Look from above at the front corner">3/4 view</button>
+              : <button className="btn btn-sm" onClick={() => setAltViewFor(null)} title="The view the design was made for">{planView === 'front' ? 'Front view' : 'Side view'}</button>)}
             <button className="btn btn-sm" onClick={() => setResetSignal((n) => n + 1)} title="Reset camera">Reset view</button>
             {result.validation.componentCount > 1 || result.validation.floatingCount > 0
               ? <button className="btn btn-sm btn-accent" disabled={busy} title="Some parts aren’t connected to the rest, so it can’t be ordered as a kit yet" onClick={() => send('Repair the connection: join every separate part to the main model with overlapping bricks or one shared base, keeping the design the same.')}>Fix connection</button>

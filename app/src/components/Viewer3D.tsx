@@ -5,6 +5,7 @@ import type { Placement } from '../engine/types';
 import { COLOR_BY_ID } from '../engine/catalog';
 import { H, edgesFor, renderItems } from './brickGeometry';
 import { layerOffsets } from '../engine/heights';
+import { VIEW_DIRS, type ViewName } from '../engine/view';
 
 export interface ViewerProps {
   placements: Placement[];
@@ -14,9 +15,12 @@ export interface ViewerProps {
   autoRotate?: boolean;
   className?: string;
   resetSignal?: number;
+  view?: ViewName; // opening camera; the engine's visibility check uses the same direction
 }
 
-export default function Viewer3D({ placements, step = null, selected = null, onSelect, autoRotate = false, className, resetSignal = 0 }: ViewerProps) {
+export default function Viewer3D({ placements, step = null, selected = null, onSelect, autoRotate = false, className, resetSignal = 0, view = 'three-quarter' }: ViewerProps) {
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const host = useRef<HTMLDivElement>(null);
   const ctx = useRef<{ renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; group: THREE.Group; frame: number; fit: () => void } | null>(null);
   const [webglError, setWebglError] = useState(false);
@@ -66,7 +70,8 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
       const center = box.getCenter(new THREE.Vector3());
       const r = Math.max(size.x, size.y * 1.3, size.z) * 0.5 + 2;
       const dist = r / Math.tan((camera.fov * Math.PI) / 360) * 1.25;
-      camera.position.set(center.x + dist * 0.62, center.y + dist * 0.55, center.z + dist * 0.75);
+      const [vx, vy, vz] = VIEW_DIRS[viewRef.current]; const vl = Math.hypot(vx, vy, vz) / Math.hypot(0.62, 0.55, 0.75);
+      camera.position.set(center.x + (dist * vx) / vl, center.y + (dist * vy) / vl, center.z + (dist * vz) / vl);
       controls.target.copy(center);
       sun.position.set(center.x + 40, 80, center.z + 30);
       sun.target.position.copy(center); sun.target.updateMatrixWorld();
@@ -187,6 +192,7 @@ export default function Viewer3D({ placements, step = null, selected = null, onS
   }, [placements, step, selected]);
 
   useEffect(() => { if (resetSignal) ctx.current?.fit(); }, [resetSignal]);
+  useEffect(() => { ctx.current?.fit(); }, [view]);
 
   if (webglError) return <div className={`viewer viewer-fallback ${className ?? ''}`}>3D preview needs WebGL, which is unavailable in this browser.</div>;
   return <div ref={host} className={`viewer ${className ?? ''}`} aria-label="Interactive 3D brick model — drag to rotate, scroll to zoom, right-drag to pan" role="img" />;

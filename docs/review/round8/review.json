@@ -1,0 +1,92 @@
+{
+  "overall": "The optician is the clearest missed check this round. It passes at 54/55 pieces, yet the opening render makes the red spectacles look like horizontal stripes. All three models are connected. The biggest gain would be to show and check the design from the customer’s requested viewpoint, including the empty spaces that make the subject recognisable. Buildability scores reflect the engine report and catalogue review. Physical handling and supplier stock remain unverified.",
+  "scores": [
+    {
+      "prompt": "Green signal box",
+      "recognisable": 3,
+      "charm": 2,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The green cabin, shared sill and side lookout read clearly. From above, the crew door visually fills much of the left opening, and the yellow brick on a thick brown support reads more like a lever than a flag. The connected build misses the hard cap by one piece."
+    },
+    {
+      "prompt": "Sleepy red panda",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 4,
+      "buildable": 4,
+      "notes": "The white ear tips, dark paw and tucked cheek give the pose character. The far eye is hard to find, the tail merges with the straight back and branch, and the hanging paw overlaps the trunk in silhouette. The engine confirms one assembly. Its stability estimate measures standing, while the customer asked about lifting."
+    },
+    {
+      "prompt": "Tiny optician’s shop",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 4,
+      "buildable": 4,
+      "notes": "The glazed blue door, white sill and recessed display make a convincing little shop. The two clearest holes belong to the white clerestory. Behind the studded glazing, the red lens openings and bridge are difficult to distinguish. It meets the cap with one piece to spare."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "engine",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx", "app/src/pages/Studio.tsx"],
+      "change": "Add a structured viewing direction and focal height to the plan. Use the same camera parameters for visibility checks, the initial render and Reset view. For track-level or pavement prompts, open square to the named façade at the feature’s midpoint. Keep the three-quarter view one click away.",
+      "why": "Both buildings open from the south-east and above. The buyer sees a large roof and looks down across the sill before they can inspect the feature they requested."
+    },
+    {
+      "priority": 2,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Give requested openings explicit bounds and feature IDs. Project the finished build into the requested view and test each interior separately. For the spectacles, require two enclosed gaps with a visible red bridge between them. For the signal box, require the flag to cross only the right opening with background visible beside the blade. Remove the automatic pass for a matching cut label.",
+      "why": "The current area threshold can pass visible rim or jamb bricks even when the hole they surround disappears. A cut label can also pass without checking the finished opening."
+    },
+    {
+      "priority": 3,
+      "area": "engine",
+      "files": ["app/src/engine/script.ts", "app/src/engine/designer.ts", "app/src/engine/generate.ts"],
+      "change": "Support an explicit plate-height course wherever every placement in that course can use plates. Preserve its physical height in projection and validation. Ask the designer to use it for thin flag blades, canopy edges and sign bridges, with a separate support where needed.",
+      "why": "The prompt already asks for thin trim. The signal box still has a full-brick yellow blade and a heavy canopy, and the optician’s cornice takes visual weight away from its display."
+    },
+    {
+      "priority": 4,
+      "area": "validation",
+      "files": ["app/src/engine/generate.ts", "app/src/engine/decompose.ts", "app/src/engine/designer.ts"],
+      "change": "After revision, try count-reducing repacks of the base and plain walls using available larger parts of the same colour. Rank candidates by final box count including extras. Accept a repack only if it meets the cap and preserves connectivity, support, inventory constraints and focal geometry.",
+      "why": "The signal box needs to save just one piece. Its base alone uses 13. A local repack could meet the brief without another customer-initiated redesign."
+    },
+    {
+      "priority": 5,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "For a posed animal, require the plan to identify the face direction, the exposed outline of any tapered appendage and the gap beside a hanging limb. Score those regions separately during revision. Count tail bands only along the exposed tail outline.",
+      "why": "The panda script already names a narrowing ring and a single-stud tip. In the render, the colour bands are easier to see than the taper, and a visible cheek is enough to stand in for most of the sleepy face."
+    },
+    {
+      "priority": 6,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace the hand-written COMMON and LIMITED colour lists with a versioned part-and-colour element table. Validate every final parts-list row, including the 60601 pane paired with frame 60592 and the 60623 door paired with frame 60596. Flag unknown combinations before offering the kit.",
+      "why": "The catalogue explicitly calls its availability data a sample. A recognised mould ID and a permitted palette colour do not establish that the exact combination was produced."
+    },
+    {
+      "priority": 7,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/validate.ts", "app/src/pages/Studio.tsx"],
+      "change": "When the customer specifies a lifting point, tag the grip placements and inspect the stud-contact graph from that group. Flag any single-stud joint carrying a multi-part branch or a long cantilever. Report this as a grip-specific estimate alongside standing stability.",
+      "why": "The panda has one component and a solid-looking trunk. Neither observation tells the buyer which joint carries the branch, body and base when the trunk is lifted."
+    },
+    {
+      "priority": 8,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx"],
+      "change": "Keep the compact piece-limit badge and reserve the larger blue status box for an actionable failure. Replace the first generic edit chip with a feature-specific action such as “Show the spectacles from the pavement” that changes the camera immediately.",
+      "why": "The studio repeats the successful 54/55 result while the customer’s first visual question takes an orbit gesture to answer. A named view makes the preview easier to inspect."
+    }
+  ],
+  "nextPrompts": [
+    "A little cream post office in 45 pieces or fewer. From across the street, show two mail slots. A blue envelope sticks halfway out of the left slot, and I can see daylight through the empty right slot.",
+    "A sleepy ring-tailed lemur draped over a low branch. Its tail curls around a patch of daylight and gets thinner through three visible bands. One paw hangs clear of the trunk. I want to pick it up by the trunk.",
+    "A tiny clock repair shop in 55 pieces or fewer. Behind one clear display window, show two clocks side by side, one set to three and one to six. From the pavement I want to tell which is which."
+  ]
+}

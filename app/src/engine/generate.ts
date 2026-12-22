@@ -120,6 +120,54 @@ export function bridgeGroundLayer(placements: Placement[], maxLen = 99, extraAll
   return out;
 }
 
+/**
+ * Over a hard piece cap by a little: re-cut plain courses (one colour and kind per layer) into fewer, larger parts,
+ * biggest groups first, keeping a change only when it adds no separate assembly and no single-stud joint.
+ * Owned pieces are never re-cut. Returns the placements unchanged when nothing helps.
+ */
+export function repackToCap(placements: Placement[], piecesOf: (ps: Placement[]) => number, cap: number, maxLen = 99): Placement[] {
+  if (piecesOf(placements) <= cap) return placements;
+  const health = (ps: Placement[]) => {
+    const g = connectionGraph(ps);
+    let weak = 0;
+    for (const p of ps) if (p.y > 0 && [...g.adj.get(p.uid)!.values()].reduce((a, b) => a + b, 0) === 1) weak++;
+    return { comps: components(g).length, weak };
+  };
+  const plain = (p: Placement) => { const k = PART_BY_ID[p.part]?.kind; return p.source !== 'owned' && (k === 'plate' || (k === 'brick' && p.part !== '98283')) ? k : null; };
+  const groups = new Map<string, Placement[]>();
+  for (const p of placements) { const k = plain(p); if (k) { const key = `${p.y}|${k}|${p.color}`; groups.set(key, [...(groups.get(key) ?? []), p]); } }
+  let out = placements, h = health(out);
+  for (const [key, mine] of [...groups.entries()].filter(([, g]) => g.length > 1).sort((a, b) => b[1].length - a[1].length)) {
+    if (piecesOf(out) <= cap) break;
+    const [, kind, colorS] = key.split('|'); const color = Number(colorS);
+    const parts = (kind === 'plate' ? RECT_PLATES : RECT_BRICKS.filter((pt) => Math.max(pt.w, pt.d) <= maxLen)).filter((pt) => isAvailable(pt.id, color));
+    const free = new Set<string>();
+    for (const p of mine) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) free.add(`${p.x + i},${p.z + j}`);
+    const fresh: Placement[] = [];
+    while (free.size) {
+      let best: { x: number; z: number; w: number; d: number; id: string; rot: 0 | 90 } | null = null;
+      for (const k of free) {
+        const [x, z] = k.split(',').map(Number);
+        for (const pt of parts) for (const [w, d, rot] of [[pt.w, pt.d, 0], [pt.d, pt.w, 90]] as const) {
+          if (best && w * d <= best.w * best.d) continue;
+          let ok = true;
+          for (let i = 0; i < w && ok; i++) for (let j = 0; j < d; j++) if (!free.has(`${x + i},${z + j}`)) { ok = false; break; }
+          if (ok) best = { x, z, w, d, id: pt.id, rot };
+        }
+      }
+      if (!best) break;
+      fresh.push({ ...mine[0], uid: `${mine[0].uid}r${fresh.length}`, part: best.id, x: best.x, z: best.z, w: best.w, d: best.d, rot: best.rot });
+      for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) free.delete(`${best.x + i},${best.z + j}`);
+    }
+    if (free.size || fresh.length >= mine.length) continue;
+    const keep = new Set(mine.map((p) => p.uid));
+    const trial = [...out.filter((p) => !keep.has(p.uid)), ...fresh];
+    const th = health(trial);
+    if (th.comps <= h.comps && th.weak <= h.weak) { out = trial; h = th; }
+  }
+  return out;
+}
+
 function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig, economy = false): Pass {
   const build = buildScript(intent.script);
   const grid = build.grid;
@@ -176,6 +224,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     if (drop.size) placements = placements.filter((p) => !drop.has(p.uid));
   }
   if (intent.smoothTops) placements = [...placements, ...tileCaps(placements, intent.mode, own).tiles];
+  if (intent.maxPieces && intent.mode !== 'owned') placements = repackToCap(placements, (ps) => buildBom(ps, cfg).reduce((a, l) => a + l.qty, 0), intent.maxPieces, maxLen);
   const steps = assignSteps(placements);
   const validation = validate(placements, own);
   const sv = verifySteps(placements, steps);

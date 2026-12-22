@@ -489,3 +489,29 @@ describe('review round 7 fixes', () => {
     expect(critique(r).some((t) => t.startsWith('Estimated stability is poor.'))).toBe(true);
   });
 });
+
+describe('review round 8 fixes', () => {
+  it('re-cuts plain courses into fewer parts to meet a hard cap, staying one build', async () => {
+    const { repackToCap } = await import('./generate');
+    const P = (uid: string, part: string, x: number, y: number, z: number, w: number, d: number) => ({ uid, part, color: 71, x, y, z, w, d, rot: 0, feature: 'wall', step: 1, source: 'purchase' }) as unknown as Placement;
+    // a 4x2 course cut into four 1x2 bricks, on a 4x2 plate
+    const ps = [P('b', '3020', 0, 0, 0, 4, 2), P('a1', '3004', 0, 1, 0, 2, 1), P('a2', '3004', 2, 1, 0, 2, 1), P('a3', '3004', 0, 1, 1, 2, 1), P('a4', '3004', 2, 1, 1, 2, 1)];
+    const out = repackToCap(ps, (q) => q.length, 3, 4);
+    expect(out.length).toBeLessThanOrEqual(3);
+    expect(components(connectionGraph(out)).length).toBe(1);
+    expect(repackToCap(ps, (q) => q.length, 5, 4)).toBe(ps); // already within the cap
+  });
+  it('the plan view is part of the schema and steers the visibility message', async () => {
+    const { VIEW_DIRS } = await import('./view');
+    expect(Object.keys(VIEW_DIRS)).toEqual(['three-quarter', 'front', 'side']);
+    const plan = (DESIGN_SCHEMA as unknown as { properties: { plan: { required: string[] } } }).properties.plan;
+    expect(plan.required).toContain('view');
+    const intent = responseToIntent({ title: 'Shop', summary: '', plan: { definingFeatures: [], mustSee: ['lamp'], view: 'front', scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] }, ops: [
+      { op: 'box', x: 0, y: 0, z: 0, w: 4, h: 3, d: 4, color: 'Red', label: 'shop wall' },
+      { op: 'box', x: 1, y: 0, z: -2, w: 2, h: 1, d: 1, color: 'Yellow', label: 'lamp behind' },
+    ] } as never, null).intent!;
+    expect(intent.script.plan?.view).toBe('front');
+    const r = generateDesign(intent, emptyInventory(), DEFAULT_PRICING);
+    expect(critique(r).join(' ')).toContain('front (south), near eye level');
+  });
+});

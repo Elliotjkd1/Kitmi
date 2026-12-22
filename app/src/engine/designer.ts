@@ -1,3 +1,4 @@
+import { VIEW_DIRS, VIEW_LABEL, viewOf, type ViewName } from './view';
 import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types';
 import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
 import { layerOffsets, partHeight } from './heights';
@@ -43,11 +44,12 @@ export const DESIGN_SCHEMA = {
     reply: { type: 'string', description: 'Empty when you produced a design. A short question when the request is unclear or not buildable (then ops is empty).' },
     plan: {
       type: 'object', additionalProperties: false,
-      required: ['definingFeatures', 'mustSee', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
+      required: ['definingFeatures', 'mustSee', 'view', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
       description: 'Your design plan, written BEFORE the ops. Keep it short.',
       properties: {
         definingFeatures: { type: 'array', items: { type: 'string' }, description: '3-6 features that make the subject instantly recognisable and charming.' },
         mustSee: { type: 'array', items: { type: 'string' }, description: 'Up to 3 features a buyer must see in the opening front view. Each must be a word or phrase that appears in the labels of the ops that build it (e.g. "fox", "awning"). When the customer asks for several of something ("two fish"), say the number ("two fish") and give each one its own ops with distinct labels ("fish 1", "fish 2").' },
+        view: { type: 'string', enum: ['three-quarter', 'front', 'side'], description: 'The opening camera. "front" looks square at the south (+z) face from near eye level, "side" at the east (+x) face; use one of them when the customer asks to see something from the pavement, the street, track level or the side, and put those features on that face. Otherwise "three-quarter" (south-east, above).' },
         scale: { type: 'string', description: 'Chosen scale and why it fits those features (e.g. "minifigure scale: door 4 wide x 6 tall").' },
         silhouette: { type: 'string', description: 'Main volumes and outline seen from the front and side.' },
         palette: { type: 'array', items: { type: 'string' }, description: '3-6 catalogue colours with their roles.' },
@@ -68,7 +70,7 @@ export const DESIGN_SCHEMA = {
   },
 } as const;
 
-export interface DesignPlan { definingFeatures: string[]; mustSee: string[]; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
+export interface DesignPlan { definingFeatures: string[]; mustSee: string[]; view: ViewName; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
 
 export interface DesignResponse {
   reply: string; plan: DesignPlan; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
@@ -91,7 +93,7 @@ PLAN FIRST (fill "plan" before writing ops)
 3. Silhouette and major volumes: avoid a single box. Use offsets, a projecting bay or porch, intersecting roofs, a tower, a lean-to, overhangs, steps up and down.
 4. Palette: 3-6 catalogue colours with roles (walls, trim/framing, roof, roof accent, details).
 5. Focal point: the memorable detail (an open art studio, a round window, a crooked chimney, a garden).
-   Must-see: name up to 3 features the buyer must see in the opening view (front three-quarter, from the south-east, above). Put them on the south (+z) or east (+x) faces or on top, never behind a wall, roof, awning or window frame. Use those words in the op labels so the engine can check they are visible.
+   Must-see: name up to 3 features the buyer must see in the opening view (plan.view: three-quarter from the south-east and above by default; front or side square-on near eye level when the customer names a viewpoint). Put them on the faces that view sees (south +z, east +x, or the top for three-quarter), never behind a wall, roof, awning or window frame. Use those words in the op labels so the engine can check they are visible.
 6. Build in passes and write the ops in that order: (a) structure, (b) depth (recesses, overhangs, layered walls, roof eaves sticking out 1 stud), (c) material changes (stone base, plaster upper floor, timber framing, shingle mix), (d) functional details (real door, real windows, shutters, chimney, steps, fence), (e) finishing touches (flowers, lamps, round tiles, a figure, a path). Check front, sides and rear: every face needs something.
 
 QUALITY BENCHMARK (a reference build, not AI output; do not copy it)
@@ -129,6 +131,7 @@ SHOWING WHAT MATTERS
 - Construction pass: build each focal silhouette and its identifying mark first, then place sills, frame edges, glazing courses and seams outside those marks as seen from the opening view, so no course line or frame bar crosses a rim, dial or face. When two objects contrast (round vs square, tall vs wide), both outlines must still read after the enclosure is added; prefer one wide clear opening over many small framed panes in front of them.
 - Poses: block out the subject in profile before adding facial marks or accessories. For a resting pose show where the body tapers, where its weight rests, and which single limb crosses the supporting object, with a visible gap around that limb.
 - Outlines: give each defining gesture or taper a visible outline. Leave daylight beside a raised or waving hand (no frame, divider or sill in front of it), narrow a tail in both width and height toward its tip, and use the thinnest supported piece (a plate or tile) for overhead trim so it never outshines the subject. Spend spare pieces on the focal feature first.
+- Posed animals: decide which way the face looks and turn it to the opening view, with both eyes readable. A tapered tail or limb needs an exposed outline that visibly steps down in width and height; colour bands alone do not read as a taper. A hanging paw needs daylight beside it, clear of the trunk or branch behind it in the opening view.
 - Faces: give every mark a supporting surface. A closed eyelid is a tile_1x2 lying flat on a brow ledge (a stud-height step in front of the face), long edge across the face, not a block sticking out. A nose facing the viewer is side_eye in black (a round tile on a side-stud brick). Keep eyes, nose and mouth inside the head outline, close together, with the eyes level.
 - Every op of one object carries the same instance ID in its label ("pair 1 left rim", "pair 1 bridge", "pair 2 lens"), so the checker knows which parts belong together.
 - Thin horizontal marks (closed eyelids, mouths, stripes, shelf edges): tile_1x2, a smooth plate-height tile with its long edge facing the viewer. A folded ear is a lower, outward shape (slope facing out), not just a colour change.
@@ -205,7 +208,7 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
   const budget = n0(r.budget) > 0 ? Math.round(n0(r.budget) * 100) / 100 : undefined;
   const pl = (r.plan && typeof r.plan === 'object' ? r.plan : {}) as Partial<DesignPlan>;
   const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 8).map((x) => str(x, 160)).filter(Boolean) : []);
-  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), mustSee: list(pl.mustSee).slice(0, 3), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
+  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), mustSee: list(pl.mustSee).slice(0, 3), view: viewOf(pl.view), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
   const script: BuildScript = { title: str(r.title, 80) || current?.title || 'Untitled design', summary: str(r.summary, 400), ops, plan };
   return {
     reply,
@@ -295,9 +298,9 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
  * and more than half a stud face, is in front. Window parts and transparent bricks do not block the view.
  */
 /** Projected area (in sample pixels) of each placement drawn alone, and of what stays in front in the full view. */
-export function visibility(placements: Placement[]): { solo: Map<string, number>; shown: Map<string, number>; pixels: Map<string, Set<string>>; owner: Map<string, string> } {
+export function visibility(placements: Placement[], view: ViewName = 'three-quarter'): { solo: Map<string, number>; shown: Map<string, number>; pixels: Map<string, Set<string>>; owner: Map<string, string> } {
   const norm = (v: number[]) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
-  const V = norm([0.62, 0.55, 0.75]); // towards the opening camera (Viewer3D fit)
+  const V = norm(VIEW_DIRS[view]); // towards the opening camera (the same one Viewer3D opens on)
   const R = norm([V[2], 0, -V[0]]); // up x V
   const U = [V[1] * R[2] - V[2] * R[1], V[2] * R[0] - V[0] * R[2], V[0] * R[1] - V[1] * R[0]];
   const PX = 0.2, H = 1.2;
@@ -347,7 +350,8 @@ export function mustSeeVisibility(r: DesignResult): number { return mustSeeRepor
 function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } {
   const want = r.intent.script.plan?.mustSee ?? [];
   if (!want.length) return { messages: [], minPct: 100 };
-  const vis = visibility(r.placements);
+  const view = viewOf(r.intent.script.plan?.view);
+  const vis = visibility(r.placements, view);
   const seen = (group: Placement[]) => {
     let solo = 0, shown = 0;
     for (const p of group) { solo += vis.solo.get(p.uid) ?? 0; shown += vis.shown.get(p.uid) ?? 0; }
@@ -398,7 +402,7 @@ function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } 
       .map((h) => `${h.name} (${h.pct}% visible${h.blockers.length ? `, blocked by ${h.blockers.map((b) => `"${b}"`).join(' and ')}` : ''})`);
     // one item: some visible part of it is enough; several: at least that many must be visible
     if (groups.size - hidden.length >= count) continue;
-    if (hidden.length) out.push(`"${f}": ${hidden.join(', ')} cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.`);
+    if (hidden.length) out.push(`"${f}": ${hidden.join(', ')} cannot be seen well from the opening view (${VIEW_LABEL[view]}). Make it bigger or move it ${view === 'front' ? 'to the south face' : view === 'side' ? 'to the east face' : 'to the south or east side or the top'}, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.`);
   }
   return { messages: out, minPct };
 }

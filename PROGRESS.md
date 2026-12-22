@@ -106,3 +106,10 @@ Codex reviewed round 7 (cable car 4/3/3/2, otter 3/4/3/2, bakery 2/2/2/1). Done:
 - Prompt: "Outlines" rule (daylight beside a waving hand, tapered tails, thin overhead trim, spend spare pieces on the focal feature).
 - Studio toolbar shows the failed check first ("⚠ 3 separate assemblies", loose parts, "May be wobbly").
 Not done from the review: requested opening view / counted-hole checks, separate frame/pane colours and a 1×4×3 clear panel, check-specific suggestion chips.
+
+## Session 8 (2026-12-22): round 8
+Live designs (all one assembly on the first try): signal box 51/50 → now 50 after repack, red panda 102, optician 54/55. Codex scores (recognisable/charm/detail/buildable): signal box 3/2/3/4, red panda 3/3/4/4, optician 2/2/4/4. Done:
+- `plan.view` ('three-quarter' | 'front' | 'side', in `src/engine/view.ts`): the designer picks the opening camera; the 3D viewer opens on it (Reset view too) and the must-see visibility check projects from the same direction. Studio shows a "3/4 view" / "Front view" toggle when the plan view isn't three-quarter.
+- `repackToCap`: over a hard piece cap, re-cuts plain courses into fewer larger parts (never owned pieces), keeping changes only if they add no assembly or single-stud joint.
+- Prompt: posed-animal rule (face direction, exposed taper outline, daylight beside a hanging paw).
+Not done: counted-opening checks (two lens holes, flag through one window), plate-height thin trim courses, verified part-colour table, grip-point (lift by the trunk) check, feature-specific camera chips. `review/prompts.json` holds round 9's prompts.
