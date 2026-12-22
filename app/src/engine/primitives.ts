@@ -167,6 +167,17 @@ export function plinth(g: VoxelGrid, color: ColorId, feature = 'base', pad = 0, 
     // orthogonal (Manhattan) dilation: every margin cell touches an anchored cell edge-on, so a 1x2 can always reach it
     for (let dx = -pad; dx <= pad; dx++) for (let dz = -pad; dz <= pad; dz++) if (Math.abs(dx) + Math.abs(dz) <= pad) out.add(`${x + dx},${z + dz}`);
   }
+  // fill notches and holes (row and column spans): a base with 1-stud necks splits into pieces that only touch side by side
+  for (let pass = 0; pass < 2; pass++) {
+    const rows = new Map<number, [number, number]>(), cols = new Map<number, [number, number]>();
+    for (const k of out) {
+      const [x, z] = k.split(',').map(Number);
+      const r = rows.get(z); rows.set(z, r ? [Math.min(r[0], x), Math.max(r[1], x)] : [x, x]);
+      const c = cols.get(x); cols.set(x, c ? [Math.min(c[0], z), Math.max(c[1], z)] : [z, z]);
+    }
+    for (const [z, [a, b]] of rows) for (let x = a; x <= b; x++) out.add(`${x},${z}`);
+    for (const [x, [a, b]] of cols) for (let z = a; z <= b; z++) out.add(`${x},${z}`);
+  }
   for (const k of out) { const [x, z] = k.split(',').map(Number); g.set(x, layer, z, color, feature); }
 }
 

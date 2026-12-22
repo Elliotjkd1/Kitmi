@@ -392,8 +392,8 @@ function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } 
   return { messages: out, minPct };
 }
 
-// "ground storey" / "stone base course" are parts of a building, not terrain: only the display base itself and terrain words count
-const GROUND = /^base$|\b(grass|grassy|lawn|terrain|turf|yard|soil|dirt|field|meadow|landscape|landscaping|hill|hillside|mound|baseplate|garden bed|earth)\b|\bground\b(?! ?(floor|storey|story|level|corner|post|beam|window|door|room|wall|top))/;
+// "ground storey" / "stone base course" are parts of a building, not terrain. The engine's own display base (feature "base", two thin plate layers) is not counted: only ground the designer added on top
+const GROUND = /\b(grass|grassy|lawn|terrain|turf|yard|soil|dirt|field|meadow|landscape|landscaping|hill|hillside|mound|baseplate|garden bed|earth)\b|\bground\b(?! ?(floor|storey|story|level|corner|post|beam|window|door|room|wall|top))/;
 
 /** Too many pieces in the ground (stacked lawn layers, solid hills) instead of the subject. */
 export function groundReport(r: DesignResult): string | null {

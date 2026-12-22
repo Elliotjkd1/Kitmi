@@ -448,3 +448,16 @@ describe('review round 6 fixes', () => {
     expect(floor(run('ring'))).toBe(top(run('vessel')));
   });
 });
+
+describe('ground bridging', () => {
+  it('re-tiles the bottom plate layer so strips standing side by side become one build', async () => {
+    const { bridgeGroundLayer } = await import('./generate');
+    const P = (uid: string, part: string, x: number, y: number, z: number, w: number, d: number) => ({ uid, part, color: 0, x, y, z, w, d, rot: 0, feature: 'base', step: 1, source: 'purchase' }) as unknown as Placement;
+    // two 1-wide rows of plates on two layers, never crossing: two assemblies
+    const ps = [P('a', '3460', 0, 0, 0, 8, 1), P('b', '3460', 0, 0, 1, 8, 1), P('c', '3460', 0, 1, 0, 8, 1), P('d', '3460', 0, 1, 1, 8, 1)];
+    expect(components(connectionGraph(ps)).length).toBe(2);
+    const out = bridgeGroundLayer(ps);
+    expect(components(connectionGraph(out)).length).toBe(1);
+    expect(out.filter((p) => p.y === 0).reduce((a, p) => a + p.w * p.d, 0)).toBe(16);
+  });
+});

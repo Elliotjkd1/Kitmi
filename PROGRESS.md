@@ -91,3 +91,10 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Round 6 scores: footbridge 4/4/3/4, seal 2/3/2/2 (two assemblies; bucket built with a lid), pottery window 2/2/2/4.
 - Fixes: cylinder style "vessel" (open top with floor) and "ring"; split-assembly feedback names each part and where it is; Order becomes "Fix connection" when parts are separate; pose rule in the prompt.
 - QA: review/shoot-loader.mjs screenshots the loader and sourcing card (mock designer with MOCK_DELAY_MS).
+
+## Session 6b (2026-12-21): round 7 (designs only; Codex ran out of credits before its review)
+- Designs: cable car 41 pieces (passenger 21% visible behind the divider), otter in a canoe 134 pieces (was two assemblies), bakery window 60 pieces (three assemblies: glazing and sill never overlap).
+- Engine: bridgeGroundLayer re-tiles the bottom plate layer when assemblies only stand side by side (1-wide strips on every layer); the otter and the round-6 seal are now one build each.
+- Display bases are notch-free (row and column spans filled) so 1-stud necks cannot split them.
+- Ground check no longer counts the engine's own display base.
+- Next: Codex review of round 7 (docs/review/round7) when credits return; prompts.json still holds round 7's prompts.

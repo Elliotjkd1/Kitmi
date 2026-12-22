@@ -1,5 +1,5 @@
 import type { BomLine, DesignIntent, Inventory, Placement, ValidationReport } from './types';
-import { COLOR_BY_ID, colorDistance, colorName } from './catalog';
+import { COLOR_BY_ID, PART_BY_ID, RECT_PLATES, colorDistance, colorName, isAvailable } from './catalog';
 import { VoxelGrid } from './voxel';
 import { tileCaps } from './tiles';
 import { heightUnits } from './heights';
@@ -54,6 +54,53 @@ interface Pass {
   pruned: string[];
 }
 
+/**
+ * Several assemblies that each stand on the ground only touch side by side (a 1-stud strip tiled with 1xN plates on every
+ * layer, say). Re-tile the bottom plate layer so plates reach across the strips, preferring plates that sit under parts of
+ * several assemblies. Kept only if the assembly count drops.
+ */
+export function bridgeGroundLayer(placements: Placement[]): Placement[] {
+  const count = (ps: Placement[]) => components(connectionGraph(ps)).length;
+  const before = count(placements);
+  if (before <= 1) return placements;
+  const bottom = placements.filter((p) => p.y === 0 && PART_BY_ID[p.part]?.kind === 'plate');
+  if (bottom.length < 2) return placements;
+  const comps = components(connectionGraph(placements));
+  const compOf = new Map<string, number>(); comps.forEach((c, i) => c.forEach((u) => compOf.set(u, i)));
+  // which assembly owns each cell of the layer above
+  const above = new Map<string, number>();
+  for (const p of placements) if (p.y === 1) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) above.set(`${p.x + i},${p.z + j}`, compOf.get(p.uid)!);
+  let out: Placement[] = placements;
+  for (const color of new Set(bottom.map((p) => p.color))) {
+    const mine = bottom.filter((p) => p.color === color);
+    const free = new Set<string>();
+    for (const p of mine) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) free.add(`${p.x + i},${p.z + j}`);
+    const fresh: Placement[] = [];
+    const plates = RECT_PLATES.filter((pt) => isAvailable(pt.id, color));
+    while (free.size) {
+      let best: { x: number; z: number; w: number; d: number; id: string; rot: 0 | 90; score: number } | null = null;
+      for (const k of free) {
+        const [x, z] = k.split(',').map(Number);
+        for (const pt of plates) for (const [w, d, rot] of [[pt.w, pt.d, 0], [pt.d, pt.w, 90]] as const) {
+          let ok = true; const seen = new Set<number>();
+          for (let i = 0; i < w && ok; i++) for (let j = 0; j < d; j++) { const c = `${x + i},${z + j}`; if (!free.has(c)) { ok = false; break; } const a = above.get(c); if (a !== undefined) seen.add(a); }
+          if (!ok) continue;
+          const score = seen.size * 1000 + w * d;
+          if (!best || score > best.score) best = { x, z, w, d, id: pt.id, rot, score };
+        }
+      }
+      if (!best) break;
+      const src = mine[0];
+      fresh.push({ ...src, uid: `${src.uid}g${fresh.length}`, part: best.id, x: best.x, z: best.z, w: best.w, d: best.d, rot: best.rot });
+      for (let i = 0; i < best.w; i++) for (let j = 0; j < best.d; j++) free.delete(`${best.x + i},${best.z + j}`);
+    }
+    if (free.size) continue; // could not cover the layer with available plates: leave it
+    const trial = [...out.filter((p) => !(p.y === 0 && p.color === color && PART_BY_ID[p.part]?.kind === 'plate')), ...fresh];
+    if (count(trial) < count(out)) out = trial;
+  }
+  return out;
+}
+
 function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig, economy = false): Pass {
   const build = buildScript(intent.script);
   const grid = build.grid;
@@ -92,6 +139,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     return { count: det.size, detached: det };
   };
   if (detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
+  if (intent.mode !== 'owned') placements = bridgeGroundLayer(placements);
   // last resort: a tiny group that still floats (e.g. a roof edge resting only on a flower or beside a wall) is removed and
   // reported, so the model is always one build; the designer is told where it was
   const pruned: string[] = [];
