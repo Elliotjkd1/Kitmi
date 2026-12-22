@@ -214,7 +214,9 @@ export default function Studio() {
               <span className="stat-pill">{result.intent.mode === 'market' ? <>Kit <b>{money(result.quotes.kit.price)}</b></> : <>Missing parts <b>{result.quotes.missing.pieces ? money(result.quotes.missing.price) : '$0'}</b></>}</span>
             </div>
             <button className="btn btn-sm" onClick={() => setResetSignal((n) => n + 1)} title="Reset camera">Reset view</button>
-            <button className="btn btn-sm btn-accent" onClick={() => setCheckout(true)}>Order…</button>
+            {result.intent.maxPieces && result.pieces > result.intent.maxPieces
+              ? <button className="btn btn-sm btn-accent" disabled={busy} title={`Over your ${result.intent.maxPieces}-piece limit, so it can't be ordered as a kit yet`} onClick={() => send(`Trim this to ${result.intent.maxPieces} pieces or fewer: remove hidden filler and repeated area first and keep every must-see feature.`)}>Trim to {result.intent.maxPieces} pieces</button>
+              : <button className="btn btn-sm btn-accent" onClick={() => setCheckout(true)}>Order…</button>}
           </div>
         )}
         {result && (

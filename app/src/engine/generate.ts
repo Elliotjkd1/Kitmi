@@ -188,6 +188,12 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
   if (intent.maxPieces) {
     const n = pass.bom.reduce((a, l) => a + l.qty, 0);
     messages.push(n > intent.maxPieces ? `Over the ${intent.maxPieces}-piece limit: ${n} pieces.` : `Within the ${intent.maxPieces}-piece limit: ${n} pieces.`);
+    if (n > intent.maxPieces) {
+      // a hard limit is a promise to the buyer: do not offer this as a kit until it fits
+      status = 'infeasible';
+      if (!alternatives.some((a) => a.label === 'Digital instructions only')) alternatives.push({ label: 'Digital instructions only', detail: `$${pass.quotes.digital.price.toFixed(2)}: build it with your own bricks, at ${n} pieces.` });
+      alternatives.push({ label: `Trim to ${intent.maxPieces} pieces`, detail: `Ask the designer to remove ${n - intent.maxPieces} pieces, keeping the must-see features (use the button above the model).` });
+    }
   }
   if (intent.targetPieces) {
     const n = pass.bom.reduce((a, l) => a + l.qty, 0), diff = Math.round(((n - intent.targetPieces) / intent.targetPieces) * 100);

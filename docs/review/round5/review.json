@@ -1,0 +1,93 @@
+{
+  "overall": "The handcart reads fastest. Its wheels, handle and two cans are distinct at a glance. The biggest weakness is designing the foreground around the subject. Both shopfronts draw the eye to glazing before merchandise, and the badger’s projecting eyelids overpower its face. Buildability scores reflect the rendered model, catalogue and engine checks. Physical builds and supplier stock were unverified.",
+  "scores": [
+    {
+      "prompt": "Optician’s window",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 3,
+      "buildable": 3,
+      "notes": "The stepped red rims suggest spectacles. Rows of clear studs cross them, the green post crowds the blue pair, and four distinct lens openings are hard to pick out. The shallow sill is connected with fair stability. At 87 pieces it exceeds the hard cap by 12."
+    },
+    {
+      "prompt": "Badger in a postbox",
+      "recognisable": 3,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 3,
+      "notes": "The open slot and dangling paw tell the story together. The black eyelids project like two shelves, and losing the nose leaves the striped head difficult to read as a sleepy badger. The surviving build has good estimated stability after the engine removed the nose and a lip piece."
+    },
+    {
+      "prompt": "Milk handcart",
+      "recognisable": 4,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The brown cross-grip, low blue deck and two lidded cans make a clear silhouette in 23 pieces. The cans could use a narrower neck for character. Two catalogue 4870 wheel holders account for four wheels and tyres. The opening angle gives only a narrow glimpse beneath the deck. Stability is rated fair."
+    },
+    {
+      "prompt": "Watchmaker’s window",
+      "recognisable": 2,
+      "charm": 3,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The dark-red door and stepped joinery make a convincing shop. Both white discs are visible, but look like buttons, and the brown frames interrupt the tall and wide blue outlines. The engine estimates only 28% visibility for the wide clock’s face. The 66-piece build is connected with good estimated stability after canopy removal."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/types.ts", "app/src/engine/script.ts"],
+      "change": "Give each requested object an instance ID and each defining detail its own target. Carry IDs through to placements and retain the original targets during revision. For daylight requests, sample rays across each specified opening from the requested view and require a contiguous patch to reach the background through air or clear glazing.",
+      "why": "Distinct labels currently stand in for distinct objects, and a matching cut label can pass without a geometric check. Two pairs need four lens openings. A visible clock foot cannot establish that its dial is visible."
+    },
+    {
+      "priority": 2,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add a construction pass: “Build each focal silhouette and its identifying mark first. Place the sill, frame edges and transparent-brick seams outside those marks in the requested view.” For paired or contrasting objects, require both outlines to remain distinguishable after the enclosure is added.",
+      "why": "The optician’s transparent brick courses stripe the rims. The watchmaker’s eight small windows hide the proportions that distinguish its clocks. Moving the joinery would improve both designs without adding ornament."
+    },
+    {
+      "priority": 3,
+      "area": "engine",
+      "files": ["app/src/engine/generate.ts", "app/src/engine/designer.ts", "app/src/pages/Studio.tsx"],
+      "change": "On a hard-cap miss, try mixed-size decomposition where permitted, then send the revision the exact excess and the largest nonessential piece groups. Count panes, wheels and other extras in every candidate. If the selected BOM still exceeds the cap, set status to infeasible and replace Order with a cap-repair action.",
+      "why": "The optician already reports 87/75 after revision, yet its render still offers Order. A buyer should be able to keep the four lenses and act directly on the 12-piece overrun."
+    },
+    {
+      "priority": 4,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts", "app/src/engine/catalog.ts", "app/src/engine/generate.ts"],
+      "change": "For face markings, specify placement plane, long-axis direction and supporting studs. Lay each 3069b eyelid across a supported brow. For a projecting round nose, suggest the existing side_eye assembly, a white 87087 carrying a black 98138. When pruning removes a defining detail, name the lost feature in revision feedback and check its replacement on the finished build.",
+      "why": "The badger has both eyelid tiles, yet their orientation spoils the expression. Its promised nose disappeared entirely. The catalogue already supports a front-facing black nose."
+    },
+    {
+      "priority": 5,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Share camera presets and projected detail geometry between the viewer and visibility check. Score the exposed dial tile separately from its 87087 carrier, include frame borders, and choose an opening view that shows the requested features together. Offer the specified street or side view as a one-click preset.",
+      "why": "The current check samples placement boxes from one elevated angle. A lower street view would let buyers inspect both dials, and a side view would settle the handcart clearance question immediately."
+    },
+    {
+      "priority": 6,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace assumed COMMON and LIMITED colour lists with a versioned element-colour table. Check every final BOM row, including 60592 frames with Trans-Clear 60601 panes and 4870 holders with 4624 wheels and black 3139 tyres. Return an explicit unavailable result when a part has no verified colour.",
+      "why": "The catalogue identifies real component designs, but calls its colour data a sample. availableColor can return the requested colour when its candidate list is empty. Those two gaps undermine a purchasable kit."
+    },
+    {
+      "priority": 7,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx"],
+      "change": "Put the highest-impact unresolved issue beside the model with a specific edit action, such as “Expose both clock faces” or “Restore the badger’s nose.” Populate the first suggestion chip from the final critique. Keep coordinates and full repair history in the expandable checks.",
+      "why": "The watchmaker page foregrounds canopy coordinates and suggests changing the roof to red. The buyer’s actual decision is whether both clocks can be seen."
+    }
+  ],
+  "nextPrompts": [
+    "A little green footbridge in 50 pieces or fewer, with two separate arches. From the side I want to see daylight through both arches and one white duck sitting between them.",
+    "A sleepy seal resting its chin on a blue bucket, with two thin closed eyelids, a round black nose facing me, and just one flipper hooked over the rim. Keep the bucket mouth visible.",
+    "A tiny pottery-shop window in 65 pieces or fewer. Behind one clear display window put a tall yellow jug and a squat blue teapot. From the street I want to see through both handles and tell which vessel has the spout."
+  ]
+}

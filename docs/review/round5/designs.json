@@ -2,47 +2,47 @@
  {
   "prompt": "A tiny optician’s window in 75 pieces or fewer, with two pairs of spectacles behind clear glass. One pair is red and round, one is blue and square, and I want to see daylight through all four lenses from the street.",
   "slug": "a-tiny-optician-s-window-in-75-pieces-or",
-  "seconds": 110,
+  "seconds": 90,
   "revised": true,
-  "title": "The Four-Lens Window",
-  "summary": "Two pairs share a slim green sill. Shorter bridges and a plate base save pieces while keeping a clear pane and an open sightline through each of the four lenses.",
+  "title": "Four Lenses on the High Street",
+  "summary": "A single tan sill carries two pairs behind clear glass, with daylight visible through all four lenses. The smaller blue reading glasses use square window frames to save pieces while preserving the stepped curves of the red pair.",
   "plan": {
    "definingFeatures": [
-    "Two pairs of upright spectacles",
-    "Stepped red rims with narrow crowns",
-    "Blue rims with square corners",
-    "Four clear panes aligned with four open lens centres",
-    "An open back for daylight"
+    "Two upright pairs of spectacles behind clear street glazing",
+    "Red round rims with stepped lower edges and sloping shoulders",
+    "Blue square rims with a slim raised bridge",
+    "An open back that admits daylight through all four lenses"
    ],
    "mustSee": [
-    "pair 1 red round spectacles",
-    "pair 2 blue square spectacles",
-    "clear glass"
+    "two pairs of spectacles",
+    "red round",
+    "blue square"
    ],
-   "scale": "A 22-stud shop window gives each lens a two-stud-wide daylight opening.",
-   "silhouette": "The red cheeks step outward beneath narrow crowns. The straight blue brows sit level with the red crowns, with a one-stud gap between the pairs.",
+   "scale": "A 17-stud-wide window display. The red rims are four studs across, and the smaller blue pair uses two square glazed frames.",
+   "silhouette": "The taller red pair sits to the left of the blue reading glasses. Both stand close to the glass on a shallow tan sill.",
    "palette": [
-    "Red for the rounded pair",
-    "Blue for the square pair",
-    "Trans-Clear for the street glazing",
-    "Dark Green for the sill"
+    "Red for the round rims",
+    "Blue for the square rims",
+    "Dark Green for the shop joinery",
+    "Tan for the sill and display rests",
+    "Trans-Clear for the glazing"
    ],
-   "focalPoint": "From the street, each coloured rim outlines its own patch of daylight.",
+   "focalPoint": "Street light shows through the four lenses, picking out the difference between the red shoulders and the straight blue brows.",
    "passes": [
-    "Shape both pairs on the rear row and join their rims at bridge height.",
-    "Glaze the front row, centring one clear pane on each lens.",
-    "Tie both rows together with a thin green display base."
+    "Unite the street glazing and the display on one tan base.",
+    "Shape the red rims and set the blue pair on low rests.",
+    "Glaze the front and place the green window frame in the gap between pairs."
    ]
   },
   "metrics": {
    "pieces": 87,
-   "kit": 50.99,
-   "partsCost": 5.68,
+   "kit": 51.99,
+   "partsCost": 5.2,
    "dims": {
-    "w": 22,
+    "w": 17,
     "d": 2,
-    "h": 6,
-    "hUnits": 4.67
+    "h": 7,
+    "hUnits": 5.67
    },
    "connected": true,
    "components": 1,
@@ -50,15 +50,14 @@
    "detailParts": [
     "Window 1 x 2 x 2 Flat Front",
     "Window 1 x 2 x 2 Flat Front",
-    "Window 1 x 2 x 2 Flat Front",
     "Window 1 x 2 x 2 Flat Front"
    ],
    "looseRemoved": [],
    "problems": [
-    "The customer set a hard limit of 75 pieces; this produced 87. Shrink hidden courses and filler first and keep the must-see features."
+    "The customer set a hard limit of 75 pieces; this produced 87. Shrink hidden courses and filler first and keep the must-see features.",
+    "\"two pairs of spectacles\" asks for 2, but only 1 separately labelled group(s) exist. Build each one with its own label (e.g. \"pairs 1\", \"pairs 2\")."
    ],
    "messages": [
-    "Colour substitutions (parts not made in the requested colour): 4× Trans-Clear → White.",
     "Over the 75-piece limit: 87 pieces."
    ]
   }
@@ -66,6 +65,201 @@
  {
   "prompt": "A sleepy badger peeking from a red postbox, with two thin closed eyelids, one ear folded sideways, and one paw hanging over the lip. Show its face and the open mail slot together.",
   "slug": "a-sleepy-badger-peeking-from-a-red-postb",
-  "error": "Error: Codex returned no answer (exit 1). ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue. ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue."
+  "seconds": 87,
+  "revised": false,
+  "title": "The Postbox Nap",
+  "summary": "A sleepy badger peeks over a red pillar postbox. Its folded ear tips to one side, and a single charcoal paw hangs over the rim just to the right of the open mail slot.",
+  "plan": {
+   "definingFeatures": [
+    "Red pillar postbox with a projecting mail-slot hood",
+    "Broad badger face with charcoal cheek stripes and a white blaze",
+    "Two thin closed eyelids above a round black nose",
+    "One ear folded sideways and one paw draped over the rim"
+   ],
+   "mustSee": [
+    "two thin closed eyelids",
+    "folded ear",
+    "open mail slot"
+   ],
+   "scale": "Desk model with a seven-stud-wide face, leaving room for a two-stud eyelid on each cheek.",
+   "silhouette": "A stepped black foot supports a tall red body. The badger rises from the flared top rim, with one ear upright and the other tipping out to the east.",
+   "palette": [
+    "Red for enamel",
+    "Black for the foot, nose and eyelids",
+    "White for cheeks and blaze",
+    "Dark Bluish Gray for fur",
+    "Dark Red for the recessed interior"
+   ],
+   "focalPoint": "The badger dozes with its muzzle just above the rim and one paw hanging beside the slot.",
+   "passes": [
+    "Build the foot, hollow pillar and upper rim.",
+    "Open the slot and add its hood and recessed back.",
+    "Shape the shoulders, striped face and draped paw.",
+    "Set the eyelids, nose and mismatched ears."
+   ]
+  },
+  "metrics": {
+   "pieces": 130,
+   "kit": 64.99,
+   "partsCost": 10.12,
+   "dims": {
+    "w": 11,
+    "d": 9,
+    "h": 15,
+    "hUnits": 14.33
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Plate Round 1 x 1"
+   ],
+   "looseRemoved": [
+    "1 part(s) of \"overhanging enamel lip\" near x10 y9 z6",
+    "1 part(s) of \"round black nose on the white muzzle\" near x5 y11 z7"
+   ],
+   "problems": [
+    "These parts could not attach and were removed: 1 part(s) of \"overhanging enamel lip\" near x10 y9 z6; 1 part(s) of \"round black nose on the white muzzle\" near x5 y11 z7. Each must sit on top of a brick or plate below it, overlapping by at least one stud. Parts only connect top-to-bottom: resting beside a wall, on a flower, on a round tile or on a fence does not hold."
+   ],
+   "messages": [
+    "Removed loose parts that could not attach: 1 part(s) of \"overhanging enamel lip\" near x10 y9 z6; 1 part(s) of \"round black nose on the white muzzle\" near x5 y11 z7."
+   ]
+  }
+ },
+ {
+  "prompt": "A low blue handcart in 45 pieces or fewer, with four rolling wheels and two upright milk cans over the rear axle. From the side I should see daylight beneath the deck between the axles.",
+  "slug": "a-low-blue-handcart-in-45-pieces-or-fewe",
+  "seconds": 58,
+  "revised": true,
+  "title": "Morning Milk Handcart",
+  "summary": "A recessed blue spine ties the front and rear deck sections together while leaving daylight beneath the cart between the axles. Two gray milk cans ride over the rear wheels, opposite the brown handgrip.",
+  "plan": {
+   "definingFeatures": [
+    "Low blue deck on four rolling wheels",
+    "Recessed blue spine with daylight beneath it",
+    "Two upright milk cans over the rear axle",
+    "Short drawbar with a brown handgrip"
+   ],
+   "mustSee": [
+    "milk can 1",
+    "milk can 2",
+    "drawbar"
+   ],
+   "scale": "Minifigure scale. The four-stud-wide deck leaves two studs of space between the cans.",
+   "silhouette": "The deck projects one stud past each side of the spine. From the side, a four-stud-long opening runs between the wheel pairs at ground level.",
+   "palette": [
+    "Blue for the deck, spine and drawbar",
+    "Black for the wheels",
+    "Dark Bluish Gray for axle hardware and lids",
+    "Light Bluish Gray for the cans",
+    "Reddish Brown for the handgrip"
+   ],
+   "focalPoint": "Two round, dark-lidded milk cans sit side by side above the rear wheels.",
+   "passes": [
+    "Set the wheel pairs and their short supports.",
+    "Bridge the middle of the deck with a four-stud spine underneath, then fit the drawbar.",
+    "Add the crosswise handgrip and the two lidded cans."
+   ]
+  },
+  "metrics": {
+   "pieces": 23,
+   "kit": 38.99,
+   "partsCost": 1.41,
+   "dims": {
+    "w": 4,
+    "d": 11,
+    "h": 5,
+    "hUnits": 4.33
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "fair",
+   "detailParts": [
+    "Plate 2 x 2 with Wheel Holders",
+    "Plate 2 x 2 with Wheel Holders",
+    "Tile Round 1 x 1",
+    "Tile Round 1 x 1"
+   ],
+   "looseRemoved": [],
+   "problems": [],
+   "messages": [
+    "Within the 45-piece limit: 23 pieces."
+   ]
+  }
+ },
+ {
+  "prompt": "A tiny watchmaker's window in 90 pieces or fewer, with two blue clocks behind clear glass. One is tall and one is wide, and both round faces must be visible from the street.",
+  "slug": "a-tiny-watchmaker-s-window-in-90-pieces",
+  "seconds": 89,
+  "revised": true,
+  "title": "The Watchmaker’s Window",
+  "summary": "A crowned blue clock and a wide blue mantel clock share a polished shelf, with each round white face one stud behind clear glass. The shop is a shallow façade with a low rear wall and a cornice confined to the doorway to save pieces and open the view from above.",
+  "plan": {
+   "definingFeatures": [
+    "Two blue clocks with round white dials facing the street",
+    "A tall clock with a narrow waist and a turned crown",
+    "A low mantel clock with a sweeping shoulder",
+    "Stepped clear glazing beside a dark-red four-pane door"
+   ],
+   "mustSee": [
+    "tall blue clock 1",
+    "wide blue clock 2"
+   ],
+   "scale": "Minifigure scale keeps the six-layer door and gives the clocks a seven-stud display with a stud of space between their cases.",
+   "silhouette": "The cornice projects above the doorway. The window steps down from the tall clock to the wide mantel clock and ends in a clear corner.",
+   "palette": [
+    "Blue for the clock cases",
+    "White for the dials",
+    "Reddish Brown for the shelf and window frames",
+    "Dark Red for the door and cornice",
+    "Tan for the plasterwork",
+    "Trans-Clear for the glass"
+   ],
+   "focalPoint": "Each white dial sits directly behind the left half of a clear pane, leaving glass to its right for the angled street view.",
+   "passes": [
+    "Build the shallow shopfront, low rear wall and display shelf.",
+    "Shape the two clocks and fit their street-facing dials.",
+    "Fit the stepped glazing and clear corner, then cap the doorway."
+   ]
+  },
+  "metrics": {
+   "pieces": 66,
+   "kit": 53.99,
+   "partsCost": 5.44,
+   "dims": {
+    "w": 13,
+    "d": 5,
+    "h": 9,
+    "hUnits": 7.67
+   },
+   "connected": true,
+   "components": 1,
+   "stability": "good",
+   "detailParts": [
+    "Window 1 x 2 x 2 Flat Front",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Brick 1 x 1 with Stud on 1 Side",
+    "Plate Round 1 x 1",
+    "Door Frame 1 x 4 x 6",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front",
+    "Window 1 x 2 x 2 Flat Front"
+   ],
+   "looseRemoved": [
+    "1 part(s) of \"flat entrance canopy\" near x1 y8 z2"
+   ],
+   "problems": [
+    "These parts could not attach and were removed: 1 part(s) of \"flat entrance canopy\" near x1 y8 z2. Each must sit on top of a brick or plate below it, overlapping by at least one stud. Parts only connect top-to-bottom: resting beside a wall, on a flower, on a round tile or on a fence does not hold.",
+    "\"wide blue clock 2\": wide blue clock 2 long mantel foot (2% visible, blocked by \"low outer pane at the mantel foot\" and \"clear pane at the lower dial\"), wide blue clock 2 sweeping shoulder (23% visible, blocked by \"clear pane at the sloping shoulder\" and \"clear pane at the lower dial\"), wide blue clock 2 round enamel face (28% visible, blocked by \"clear pane at the lower dial\" and \"clear pane at the sloping shoulder\"), wide blue clock 2 rounded end stop (0% visible, blocked by \"clear pane at the lower dial\" and \"clear corner return beside the mantel\") cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do."
+   ],
+   "messages": [
+    "Removed loose parts that could not attach: 1 part(s) of \"flat entrance canopy\" near x1 y8 z2.",
+    "Within the 90-piece limit: 66 pieces."
+   ]
+  }
  }
 ]

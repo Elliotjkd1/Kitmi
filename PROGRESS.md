@@ -74,3 +74,10 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Prompts: watchmaker's window (<=90), fox in a watering can, station trolley (<=65), camera shop regression. All connected, caps met. Codex: watchmaker 2/3/3/4, fox 3/3/3/5, trolley 5/4/4/5, camera shop 3/3/4/5 (up from 2/2/3/4).
 - Applied: must-see IDs ("camera 1 lens" matches only camera 1; "wheel pair" is not a count); visibility feedback names the parts in front ("blocked by ..."); window frames thinned to the real ~2 mm; revisions now ranked by hard problems, then must-see visibility, then other problems; display-window layout rule; tile_1x2 (3069b) part for eyelids, mouths and stripes; folded-ear guidance.
 - Not done: street-view / axle-height camera buttons and edit chips, see-through checks for loops and deck gaps, documented part/colour table.
+
+## Session 5e (2026-12-21): review round 5
+- Scores (recognisable/charm/detail/buildable): optician 2/2/3/3 (87 pieces against a hard limit of 75), badger 3/3/3/3, handcart 4/3/3/4, watchmaker 2/3/3/4.
+- Must-see: ops are grouped by instance ID ("pairs 1 ...", "pairs 2 ..."); unit words (pair/set) count; labels like "sill for two pairs" no longer match.
+- Hard piece limit: critique names the excess and the five largest piece groups; an over-cap result is infeasible and Order becomes "Trim to N pieces".
+- Prompt: construction pass (seams and frames outside focal marks), supported face marks, side_eye noses, shared instance IDs.
+- Next prompts (Codex round 5): footbridge with two arches, seal on a bucket, pottery-shop window.

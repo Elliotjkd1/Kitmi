@@ -407,3 +407,23 @@ describe('AI provider config', () => {
     expect(readAiConfig({ KW_AI_PROVIDER: 'ollama', KW_AI_FALLBACK: 'ollama' }).fallback).toBeUndefined();
   });
 });
+
+describe('review round 5 fixes', () => {
+  const box = (label: string, x: number, color = 'Red') => ({ op: 'box', x, y: 1, z: 0, w: 1, h: 1, d: 1, color, label }) as BuildOp;
+  const run = (ops: BuildOp[], mustSee: string[], maxPieces?: number) => {
+    const intent = { kind: 'script', script: { ops: [{ op: 'base', w: 12, d: 3, color: 'Tan', label: 'shared sill for two pairs of spectacles' } as BuildOp, ...ops], plan: { definingFeatures: [], mustSee } }, maxPieces } as unknown as DesignIntent;
+    return generateDesign(intent, emptyInventory(), DEFAULT_PRICING);
+  };
+  it('groups "pair 1"/"pair 2" ops into two instances and ignores "sill for two pairs"', () => {
+    const r = run([box('pairs 1 left rim', 1), box('pairs 1 right rim', 3), box('pairs 2 blue square left spectacle lens', 6, 'Blue'), box('pairs 2 bridge', 8, 'Blue')], ['two pairs of spectacles']);
+    expect(critique(r).join(' ')).not.toMatch(/asks for 2/);
+    const one = run([box('pairs 1 left rim', 1), box('pairs 1 right rim', 3)], ['two pairs of spectacles']);
+    expect(critique(one).join(' ')).toMatch(/asks for 2, but only 1/);
+  });
+  it('an over-cap result is infeasible, names the excess and the largest groups', () => {
+    const r = run([{ op: 'box', x: 0, y: 0, z: 0, w: 8, h: 3, d: 2, color: 'White', label: 'shop front' } as BuildOp], [], 2);
+    expect(r.status).toBe('infeasible');
+    expect(r.alternatives.some((a) => /Trim to 2 pieces/.test(a.label))).toBe(true);
+    expect(critique(r).join(' ')).toMatch(/remove at least \d+\. Largest piece groups: "/);
+  });
+});

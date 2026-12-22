@@ -120,6 +120,9 @@ SHOWING WHAT MATTERS
 - Display windows: place each identifying face immediately behind a clear pane and turn it toward the opening camera; line frame joints up with the gaps between subjects, never across a face. Fit the sill and lintel last. Keep enough body visible around each face to show its requested silhouette (tall, wide, sideways).
 - Composition first: lay out the focal subject and its opening together before sizing the shell. Put each identifying mark (eyes, ears, tail, goods, lenses) inside a clear sightline from the opening camera, which looks from the south-east and above. Leave visible space around ears, tails and merchandise. Lower a sill, planter, rail or counter when it crosses the subject. Glass (window parts) is see-through; frames and bricks are not.
 - Build the focal object at the smallest scale where its pose and outline are distinct, then size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, the gap around a handle. For display cases use window_small (clear glass) and keep the object right behind the glass, filling it.
+- Construction pass: build each focal silhouette and its identifying mark first, then place sills, frame edges, glazing courses and seams outside those marks as seen from the opening view, so no course line or frame bar crosses a rim, dial or face. When two objects contrast (round vs square, tall vs wide), both outlines must still read after the enclosure is added; prefer one wide clear opening over many small framed panes in front of them.
+- Faces: give every mark a supporting surface. A closed eyelid is a tile_1x2 lying flat on a brow ledge (a stud-height step in front of the face), long edge across the face, not a block sticking out. A nose facing the viewer is side_eye in black (a round tile on a side-stud brick). Keep eyes, nose and mouth inside the head outline, close together, with the eyes level.
+- Every op of one object carries the same instance ID in its label ("pair 1 left rim", "pair 1 bridge", "pair 2 lens"), so the checker knows which parts belong together.
 - Thin horizontal marks (closed eyelids, mouths, stripes, shelf edges): tile_1x2, a smooth plate-height tile with its long edge facing the viewer. A folded ear is a lower, outward shape (slope facing out), not just a colour change.
 - Eyes and lenses on a vertical face: side_eye (a round tile on a side stud, facing S or E). Eyes on top surfaces: round_tile.
 - Shape with slopes, not tall blocks: slope_1x2 / slope_2x2 make tapered ears, snouts, beaks and sign ends; round_tile makes eyes; round_plate makes noses and buttons.
@@ -233,7 +236,13 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
   if (t && (n < t * 0.75 || n > t * 1.25)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Consolidate hidden courses and repeated area first (keep the labelled focal features)'} to get closer.` });
-  if (r.intent.maxPieces && n > r.intent.maxPieces) out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}. Shrink hidden courses and filler first and keep the must-see features.` });
+  if (r.intent.maxPieces && n > r.intent.maxPieces) {
+    const per = new Map<string, number>();
+    for (const p of r.placements) per.set(p.feature, (per.get(p.feature) ?? 0) + 1);
+    const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, c]) => `"${f}" ${c}`).join(', ');
+    const extras = n - r.placements.length;
+    out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}, so remove at least ${n - r.intent.maxPieces}. Largest piece groups: ${top}${extras > 0 ? `; plus ${extras} pieces that come with windows, wheels or studs (panes, tyres, discs)` : ''}. Cut or shorten those that are not must-see first (shorter walls, fewer glazing courses, one sill instead of rests), and keep the must-see features.` });
+  }
   for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: f });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
@@ -296,6 +305,9 @@ export function visibility(placements: Placement[]): { solo: Map<string, number>
   return { solo, shown, pixels, owner };
 }
 
+/** Words that count a unit of something else ("two pairs of spectacles"). */
+const UNIT_WORDS = new Set(['pair', 'set', 'stack', 'row']);
+const instanceOf = (label: string, unit: string) => new RegExp(`\\b${unit}e?s? \\d+\\b`).test(label.toLowerCase());
 const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5 };
 export function hiddenMustSee(r: DesignResult): string[] { return mustSeeReport(r).messages; }
 
@@ -327,22 +339,29 @@ function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } 
     const count = Math.max(1, ...all.map((w, i) => NUMBER_WORDS[w] ?? (!isId(i) && Number(w) > 1 && Number(w) < 10 ? Number(w) : 1)));
     // whole-word match: the feature's noun (its last word) must be in the label; labels with every word win
     const stem = (w: string) => w.replace(/(es|s)$/, '');
-    const toks = (label: string) => new Set(label.split(/[^a-z0-9]+/).filter(Boolean).map(stem));
+    // "shared sill for two pairs of spectacles" is a sill, not a pair: only the words before for/between/behind name the part
+    const head = (label: string) => label.toLowerCase().split(/\b(?:for|between|behind|under|holding)\b/)[0];
+    const toks = (label: string) => new Set(head(label).split(/[^a-z0-9]+/).filter(Boolean).map(stem));
     const noun = stem([...words].reverse().find((w) => !/^\d+$/.test(w)) ?? '');
-    const cands = r.placements.filter((p) => toks(p.feature).has(noun));
+    // "two pairs of spectacles": a label may name the unit ("pair 1 left rim") instead of the noun
+    const units = words.map(stem).filter((w) => UNIT_WORDS.has(w));
+    const named = (p: Placement) => { const t = toks(p.feature); return t.has(noun) || units.some((u) => t.has(u) && instanceOf(p.feature, u)); };
+    const cands = r.placements.filter(named);
     const full = cands.filter((p) => words.every((w) => toks(p.feature).has(stem(w))));
+    // one object is often several ops ("pair 1 left rim", "pair 1 bridge"): group by its instance ID when it has one
+    const keyOf = (label: string) => { const m = head(label).match(/\b([a-z]+) (\d+)\b/); return m && (stem(m[1]) === noun || units.includes(stem(m[1])) || words.map(stem).includes(stem(m[1]))) ? `${stem(m[1])} ${m[2]}` : label; };
     const groups = new Map<string, Placement[]>();
-    for (const p of full.length ? full : cands) { const g = groups.get(p.feature) ?? []; g.push(p); groups.set(p.feature, g); }
+    for (const p of full.length ? full : cands) { const k = keyOf(p.feature); const g = groups.get(k) ?? []; g.push(p); groups.set(k, g); }
     // an opening (cut op) has no parts of its own to look at; its contents carry their own must-see entries
     if (!groups.size && r.intent.script.ops.some((o) => o.op === 'cut' && toks(String(o.label ?? '').toLowerCase()).has(noun))) continue;
     if (groups.size < count) {
       minPct = 0;
       out.push(groups.size === 0
         ? `"${f}" is a must-see feature but no op label contains that word. Label the ops that build it.`
-        : `"${f}" asks for ${count}, but only ${groups.size} separately labelled group(s) exist. Build each one with its own label (e.g. "${words[0] ?? 'item'} 1", "${words[0] ?? 'item'} 2").`);
+        : `"${f}" asks for ${count}, but only ${groups.size} separately labelled group(s) exist. Give every op of each one the same instance ID in its label (e.g. "${noun || 'item'} 1 left rim", "${noun || 'item'} 2 bridge").`);
       continue;
     }
-    const rated = [...groups.entries()].map(([name, g]) => ({ name, ...seen(g) }));
+    const rated = [...groups.entries()].map(([key, g]) => ({ name: new Set(g.map((p) => p.feature)).size === 1 ? g[0].feature : key, ...seen(g) }));
     const pcts = rated.map((h) => h.pct).sort((a, b) => b - a);
     minPct = Math.min(minPct, pcts[count - 1] ?? 0); // the count-th best shown instance
     const hidden = rated.filter((h) => !h.ok)
