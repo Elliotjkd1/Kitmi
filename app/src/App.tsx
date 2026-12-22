@@ -5,6 +5,7 @@ import Studio from './pages/Studio';
 import InventoryPage from './pages/InventoryPage';
 import ProjectsPage from './pages/ProjectsPage';
 import AboutPage from './pages/AboutPage';
+import UiPage from './pages/UiPage';
 
 export const BRAND = 'Kitmi';
 
@@ -44,6 +45,7 @@ function Header({ route }: { route: string }) {
 
 export default function App() {
   const route = useHashRoute();
+  if (route === 'ui') return <div className="k"><UiPage /></div>;
   return (
     <StoreProvider>
       <Header route={route} />

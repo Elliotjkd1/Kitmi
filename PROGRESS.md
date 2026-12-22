@@ -113,3 +113,7 @@ Live designs (all one assembly on the first try): signal box 51/50 → now 50 af
 - `repackToCap`: over a hard piece cap, re-cuts plain courses into fewer larger parts (never owned pieces), keeping changes only if they add no assembly or single-stud joint.
 - Prompt: posed-animal rule (face direction, exposed taper outline, daylight beside a hanging paw).
 Not done: counted-opening checks (two lens holes, flag through one window), plate-height thin trim courses, verified part-colour table, grip-point (lift by the trunk) check, feature-specific camera chips. `review/prompts.json` holds round 9's prompts.
+
+## Redesign (branch `redesign`, started 2026-12-22)
+Implements `redesign/IMPLEMENTATION_PROMPT.md` ("Order of work", 9 steps). To resume: find the last step marked done here, then do the next. Gate per step: `npm test`, `npm run build`, `npm run lint`, commit.
+- **Step 1 done:** tokens, self-hosted fonts, favicon, `src/styles/kitmi.css`, primitives in `src/ui/`, hidden `#/ui` page. Saved designer answers for the example builds are in `src/assets/ideas/`. Next: step 2 (Stage).
