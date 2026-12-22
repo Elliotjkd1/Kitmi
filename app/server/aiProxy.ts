@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { DESIGN_SCHEMA, buildDesignerPrompt } from '../src/engine/designer';
-import { callModel, friendlyError, providerLabelWithFallback, readAiConfig } from './providers';
+import { callModel, friendlyError, providerLabel, providerLabelWithFallback, readAiConfig, type AiConfig } from './providers';
 
 /**
  * Local AI proxy, mounted on the Vite dev/preview server at /api/ai/*.
@@ -31,13 +31,18 @@ function sameOrigin(req: IncomingMessage) {
   try { const u = new URL(o); return (u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.host === req.headers.host; } catch { return false; }
 }
 
+const SHORT: Record<string, string> = { codex: 'ChatGPT (Codex)', openai: 'OpenAI API', anthropic: 'Claude', ollama: 'Free local model' };
+const option = (c: AiConfig) => ({ id: c.provider, short: c.provider === 'ollama' ? `Free local (${c.model})` : SHORT[c.provider] ?? c.provider, label: providerLabel(c), billed: c.provider === 'anthropic' || c.provider === 'openai' });
+
 export function aiProxy(env: Env): Plugin {
   const cfg = readAiConfig(env);
+  // the designers the person can choose between in the app: the configured one and its free fallback
+  const choices: AiConfig[] = cfg.provider === 'off' ? [] : [cfg, ...(cfg.fallback ? [cfg.fallback] : [])];
   const handler = async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     if (!req.url?.startsWith('/api/ai/')) return next();
     if (!sameOrigin(req)) return send(res, 403, { error: 'Cross-origin requests are not allowed.' });
     if (req.url === '/api/ai/status' && req.method === 'GET') {
-      return send(res, 200, { provider: cfg.provider, model: cfg.provider === 'off' ? null : cfg.model, label: providerLabelWithFallback(cfg), billed: cfg.provider === 'anthropic' || cfg.provider === 'openai', maxPerHour: cfg.maxPerHour });
+      return send(res, 200, { provider: cfg.provider, model: cfg.provider === 'off' ? null : cfg.model, label: providerLabelWithFallback(cfg), billed: cfg.provider === 'anthropic' || cfg.provider === 'openai', maxPerHour: cfg.maxPerHour, options: choices.map(option) });
     }
     if (req.url === '/api/ai/design' && req.method === 'POST') {
       if (cfg.provider === 'off') return send(res, 409, { error: 'AI is not configured. See .env.example.' });
@@ -46,12 +51,14 @@ export function aiProxy(env: Env): Plugin {
       if (calls.length >= cfg.maxPerHour) return send(res, 429, { error: `Local safety cap reached (${cfg.maxPerHour} AI calls per hour). Change KW_AI_MAX_CALLS_PER_HOUR in .env.local.` });
       try {
         // the browser builds the designer message (request + current script + inventory summary + engine feedback)
-        const body = JSON.parse(await readBody(req)) as { message?: unknown };
+        const body = JSON.parse(await readBody(req)) as { message?: unknown; provider?: unknown };
+        // an explicit choice uses only that designer (no silent fallback); the default keeps its free fallback
+        const use = choices.find((c) => c.provider === body.provider && c !== cfg) ?? cfg;
         const message = typeof body.message === 'string' ? body.message.slice(0, 500_000) : '';
         if (!message.trim()) return send(res, 400, { error: 'Empty request.' });
         calls.push(now);
-        const out = await callModel(cfg, DESIGN_SYSTEM, message, DESIGN_SCHEMA as unknown as Record<string, unknown>);
-        return send(res, 200, { design: out.json, model: out.model, usage: out.usage, provider: cfg.provider });
+        const out = await callModel(use, DESIGN_SYSTEM, message, DESIGN_SCHEMA as unknown as Record<string, unknown>);
+        return send(res, 200, { design: out.json, model: out.model, usage: out.usage, provider: use.provider });
       } catch (e) {
         return send(res, 502, { error: friendlyError(e) });
       }

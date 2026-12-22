@@ -72,7 +72,7 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
           {r.intent.mode !== 'market' && <><span className="k">Saving vs complete kit</span><span className="v">{money(Math.max(0, r.quotes.kit.price - (r.quotes.missing.pieces ? r.quotes.missing.price : 0)))}</span></>}
           <span className="k">Digital instructions only</span><span className="v">{money(r.quotes.digital.price)}</span>
         </div>
-        <div className="tiny muted">Estimates from the configurable cost model ({SUPPLIERS[state.pricing.supplier].label}). Not live supplier quotes. <a href="#/about">How pricing works</a></div>
+        <div className="tiny muted">Bricks you don’t own come from <b>{SUPPLIERS[state.pricing.supplier].short}</b> (see Parts &amp; price). Estimates, not live supplier quotes. <a href="#/about">How pricing works</a></div>
       </div>
 
       <div>
@@ -130,13 +130,31 @@ export function OverviewPanel({ result, project, onApply, onRestore, onMode }: {
 }
 
 // ------------------------------------------------------------------ parts
+/** Where each brick comes from: the person's own collection, or the supplier the price is based on. */
+export function SourcingCard({ result }: { result: DesignResult }) {
+  const { state } = useStore();
+  const sup = SUPPLIERS[state.pricing.supplier];
+  const owned = result.bom.reduce((a, l) => a + l.owned, 0), buy = result.pieces - owned;
+  return (
+    <div className="card panel sourcing" style={{ padding: 14 }} data-testid="sourcing">
+      <div className="subhead">Where the bricks come from</div>
+      <div className="source-row"><span className="source-dot own" aria-hidden /><div><b>{owned} from your collection</b><div className="tiny muted">{owned ? 'Free: pieces you already own are never charged.' : 'Add bricks under My bricks to use your own.'}</div></div></div>
+      <div className="source-row"><span className="source-dot buy" aria-hidden /><div><b>{buy} to buy · {sup.short}</b></div></div>
+      <details className="tiny muted"><summary>More about where parts come from</summary>{sup.where} Every part is listed by its standard part number and colour, so you can also buy them yourself: export the wanted list below and upload it to BrickLink. Prices are estimates, not live quotes. Change the source under Customize.</details>
+    </div>
+  );
+}
+
 export function PartsPanel({ result, missingOnly, setMissingOnly, projectName }: { result: DesignResult; missingOnly: boolean; setMissingOnly: (b: boolean) => void; projectName: string }) {
   const [q, setQ] = useState('');
+  const { state } = useStore();
+  const sup = SUPPLIERS[state.pricing.supplier];
   const lines = result.bom.filter((l) => (!missingOnly || l.missing > 0) && (!q || `${partName(l.part)} ${l.part} ${colorName(l.color)}`.toLowerCase().includes(q.toLowerCase())));
   const slug = projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
   const totalQty = lines.reduce((a, l) => a + l.qty, 0);
   return (
     <>
+      <SourcingCard result={result} />
       <div className="row wrap">
         <div className="seg">
           <button className={!missingOnly ? 'on' : ''} onClick={() => setMissingOnly(false)}>All parts</button>
@@ -146,12 +164,14 @@ export function PartsPanel({ result, missingOnly, setMissingOnly, projectName }:
       </div>
       <div className="scroll-table" style={{ maxHeight: 'none' }}>
         <table className="data">
-          <thead><tr><th>Part</th><th className="num">Qty</th><th className="num">Own</th><th className="num">Miss</th><th className="num">Unit</th><th className="num">Subtotal</th></tr></thead>
+          <thead><tr><th>Part</th><th className="num">Qty</th><th className="num">Own</th><th className="num">Miss</th><th>Source</th><th className="num">Unit</th><th className="num">Subtotal</th></tr></thead>
           <tbody>
             {lines.map((l) => (
               <tr key={`${l.part}|${l.color}`} className={l.missing ? 'missing' : ''}>
                 <td><div className="row" style={{ gap: 6 }}><MiniBrick part={l.part} color={l.color} /><div><div>{partName(l.part)}</div><div className="tiny muted">{colorName(l.color)} · <span className="mono">{l.part}</span></div></div></div></td>
                 <td className="num">{l.qty}</td><td className="num">{l.owned}</td><td className="num">{l.missing}</td>
+                <td className="tiny" title={l.missing === 0 ? 'From your collection' : l.owned ? `${l.owned} from your collection, ${l.missing} from ${sup.short}` : `From ${sup.short}`}>
+                  <span className={`source-dot ${l.missing === 0 ? 'own' : 'buy'}`} style={{ display: 'inline-block', width: 9, height: 9, margin: '0 4px 0 0' }} aria-hidden />{l.missing === 0 ? 'Yours' : l.owned ? 'Mixed' : 'Buy'}</td>
                 <td className="num">{money(l.unitPrice)}</td><td className="num">{money(missingOnly ? l.missingSubtotal : l.subtotal)}</td>
               </tr>
             ))}

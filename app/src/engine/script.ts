@@ -86,7 +86,11 @@ export function buildScript(script: BuildScript): ScriptBuild {
         }
         break;
       }
-      case 'cylinder': cylinder(g, x, y, z, num(o.r, 0.5, S / 2, 1), h, color!, feature, { hollow: !!o.hollow }); break;
+      case 'cylinder': {
+        const st = String(o.style ?? '').toLowerCase();
+        cylinder(g, x, y, z, num(o.r, 0.5, S / 2, 1), h, color!, feature, { hollow: !!o.hollow, open: st === 'vessel' || st === 'cup' ? 'top' : st === 'ring' || st === 'open' ? 'both' : undefined });
+        break;
+      }
       case 'dome': { const r = num(o.r, 0.5, S / 2, 2); dome(g, x, y, z, r, r, Math.max(1, h), color!, feature); break; }
       case 'roof': {
         const st = String(o.style ?? '').toLowerCase();

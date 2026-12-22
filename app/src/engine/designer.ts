@@ -3,6 +3,7 @@ import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } fr
 import { layerOffsets, partHeight } from './heights';
 import type { Placement } from './types';
 import { LIMITS } from './script';
+import { components, connectionGraph } from './validate';
 import type { DesignResult } from './generate';
 import type { Stock } from './decompose';
 
@@ -103,7 +104,7 @@ GRID
 OPERATIONS (applied in order; later ops overwrite earlier cells). Every op has every field; unused fields are 0, "" or false.
 - box: solid cuboid at min corner (x,y,z), size w (x) by h (layers) by d (z). hollow=true gives 1-stud walls (use for rooms and buildings).
 - wall: 1-stud-thick straight wall from (x,z) to (x2,z2), from layer y, h layers tall (beams, garden walls, framing).
-- cylinder: vertical cylinder centred at (x,z), radius r, from layer y, h layers tall. hollow=true keeps a ring.
+- cylinder: vertical cylinder centred at (x,z), radius r, from layer y, h layers tall. hollow=true keeps a ring but closes the top and bottom (a tower). style "vessel" = open-topped container with a floor (bucket, cup, pot, can, watering can): the mouth stays empty. style "ring" = open ring on every layer, no floor (a rim, a tube, a wheel well).
 - roof: sloped roof over rectangle (x,z,w,d) from layer y. style gable_x (ridge along x), gable_z (ridge along z), hip, or flat. h = max layers (0 = until it closes). Becomes real 45° slopes. hollow=true recommended. Make roofs overhang the walls by 1 stud for depth.
 - dome: half-ellipsoid centred at (x,z) from layer y, radius r, h layers tall.
 - cut: removes cells in a box (recesses, archways, open fronts).
@@ -116,11 +117,17 @@ TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 - color2 mixes a second colour into about a third of that op's cells: shingled roofs (Red + Dark Red), weathered stone (Light Bluish Gray + Dark Bluish Gray), brick (Dark Red + Red), foliage (Green + Bright Green).
 - style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
 
+SPEND PIECES WHERE THEY SHOW (how official sets are designed)
+- Ground is one thin layer: the base op, plus at most one plate-height layer of accents on it (a path, a few tiles, flowers, a fence). Never stack grass, lawn or terrain boxes, and never fill a hill solid: a raised area is a hollow shell or a few steps.
+- At least 80% of the pieces go into the subject and its visible details (windows, doors, trims, roof texture, furniture, characters, little stories). Interiors no one can see stay hollow.
+- A bigger price must buy visible detail, not bulk: if the count is high, the extra pieces should be in things the buyer looks at.
+
 SHOWING WHAT MATTERS
 - Display windows: place each identifying face immediately behind a clear pane and turn it toward the opening camera; line frame joints up with the gaps between subjects, never across a face. Fit the sill and lintel last. Keep enough body visible around each face to show its requested silhouette (tall, wide, sideways).
 - Composition first: lay out the focal subject and its opening together before sizing the shell. Put each identifying mark (eyes, ears, tail, goods, lenses) inside a clear sightline from the opening camera, which looks from the south-east and above. Leave visible space around ears, tails and merchandise. Lower a sill, planter, rail or counter when it crosses the subject. Glass (window parts) is see-through; frames and bricks are not.
 - Build the focal object at the smallest scale where its pose and outline are distinct, then size its enclosure around it. Show the projection of an awning, the lip and foot of a vessel, the gap around a handle. For display cases use window_small (clear glass) and keep the object right behind the glass, filling it.
 - Construction pass: build each focal silhouette and its identifying mark first, then place sills, frame edges, glazing courses and seams outside those marks as seen from the opening view, so no course line or frame bar crosses a rim, dial or face. When two objects contrast (round vs square, tall vs wide), both outlines must still read after the enclosure is added; prefer one wide clear opening over many small framed panes in front of them.
+- Poses: block out the subject in profile before adding facial marks or accessories. For a resting pose show where the body tapers, where its weight rests, and which single limb crosses the supporting object, with a visible gap around that limb.
 - Faces: give every mark a supporting surface. A closed eyelid is a tile_1x2 lying flat on a brow ledge (a stud-height step in front of the face), long edge across the face, not a block sticking out. A nose facing the viewer is side_eye in black (a round tile on a side-stud brick). Keep eyes, nose and mouth inside the head outline, close together, with the eyes level.
 - Every op of one object carries the same instance ID in its label ("pair 1 left rim", "pair 1 bridge", "pair 2 lens"), so the checker knows which parts belong together.
 - Thin horizontal marks (closed eyelids, mouths, stripes, shelf edges): tile_1x2, a smooth plate-height tile with its long edge facing the viewer. A folded ear is a lower, outward shape (slope facing out), not just a colour change.
@@ -232,7 +239,17 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
     const where = [...new Set(r.placements.filter((p) => fl.has(p.uid)).map((p) => `"${p.feature}" near x${p.x} y${p.y} z${p.z}`))].slice(0, 5);
     out.push({ weight: 3, text: `${r.validation.floatingCount} parts are not connected by studs to the main model: ${where.join('; ')}. Overlap them onto a brick below by at least one stud.` });
   }
-  if (r.validation.componentCount > 1) out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side. Add a base op, or overlap the parts so it lifts as one build.` });
+  if (r.validation.componentCount > 1) {
+    // say where each piece of the split is, so the revision can bridge them
+    const parts = components(connectionGraph(r.placements)).sort((a, b) => b.length - a.length).slice(0, 4).map((ids) => {
+      const ps = r.placements.filter((p) => ids.includes(p.uid));
+      const per = new Map<string, number>(); for (const p of ps) per.set(p.feature, (per.get(p.feature) ?? 0) + 1);
+      const main = [...per.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '?';
+      const lo = (k: 'x' | 'y' | 'z') => Math.min(...ps.map((p) => p[k]));
+      return `"${main}" (${ps.length} parts, from x${lo('x')} y${lo('y')} z${lo('z')})`;
+    });
+    out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side: ${parts.join('; ')}. Join them: overlap a brick or plate across both by at least one stud, or put them on one base op.` });
+  }
   for (const i of r.script.issues.slice(0, 6)) out.push({ weight: 1, text: `Op ${i.op + 1} (${i.label}): ${i.message}.` });
   const t = r.intent.targetPieces;
   if (t && (n < t * 0.75 || n > t * 1.25)) out.push({ weight: 1, text: `The customer asked for about ${t} pieces; this produced ${n}. ${n < t ? 'Add meaningful detail (not bulk)' : 'Consolidate hidden courses and repeated area first (keep the labelled focal features)'} to get closer.` });
@@ -244,6 +261,8 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
     out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}, so remove at least ${n - r.intent.maxPieces}. Largest piece groups: ${top}${extras > 0 ? `; plus ${extras} pieces that come with windows, wheels or studs (panes, tyres, discs)` : ''}. Cut or shorten those that are not must-see first (shorter walls, fewer glazing courses, one sill instead of rests), and keep the must-see features.` });
   }
   for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: f });
+  const ground = groundReport(r);
+  if (ground) out.push({ weight: 1, text: ground });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
     if (price > r.intent.budget) out.push({ weight: 2, text: `Price is $${price.toFixed(2)}, over the $${r.intent.budget} budget. Make it smaller, keeping the defining details.` });
@@ -371,6 +390,23 @@ function mustSeeReport(r: DesignResult): { messages: string[]; minPct: number } 
     if (hidden.length) out.push(`"${f}": ${hidden.join(', ')} cannot be seen well from the opening view (south-east, above). Make it bigger or move it to the south or east side or the top, and open or lower what is in front of it. Window glass does not block the view; frames and bricks do.`);
   }
   return { messages: out, minPct };
+}
+
+// "ground storey" / "stone base course" are parts of a building, not terrain: only the display base itself and terrain words count
+const GROUND = /^base$|\b(grass|grassy|lawn|terrain|turf|yard|soil|dirt|field|meadow|landscape|landscaping|hill|hillside|mound|baseplate|garden bed|earth)\b|\bground\b(?! ?(floor|storey|story|level|corner|post|beam|window|door|room|wall|top))/;
+
+/** Too many pieces in the ground (stacked lawn layers, solid hills) instead of the subject. */
+export function groundReport(r: DesignResult): string | null {
+  const n = r.placements.length;
+  if (n < 40) return null;
+  const g = r.placements.filter((p) => GROUND.test(p.feature.toLowerCase()));
+  const layers = new Set(g.map((p) => p.y)).size;
+  if (g.length <= Math.max(12, n * 0.2) && layers <= 2) return null;
+  const pct = Math.round((100 * g.length) / n);
+  const per = new Map<string, number>();
+  for (const p of g) per.set(p.feature, (per.get(p.feature) ?? 0) + 1);
+  const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f, c]) => `"${f}" ${c}`).join(', ');
+  return `${g.length} of ${n} parts (${pct}%) are ground, stacked in ${layers} layer(s) (${top}). Ground adds little: keep one base layer and at most one plate layer of accents (path, tiles, flowers), make any raised ground hollow, and spend those pieces on visible detail in the subject.`;
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }

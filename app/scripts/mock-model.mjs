@@ -46,6 +46,7 @@ http.createServer((req, res) => {
     const j = JSON.parse(b);
     const user = j.messages?.find((m) => m.role === 'user')?.content ?? '';
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ message: { content: JSON.stringify(answer(user)) }, prompt_eval_count: 1, eval_count: 1 }));
+    const out = JSON.stringify({ message: { content: JSON.stringify(answer(user)) }, prompt_eval_count: 1, eval_count: 1 });
+    setTimeout(() => res.end(out), Number(process.env.MOCK_DELAY_MS ?? 0)); // MOCK_DELAY_MS lets QA see the loading screen
   });
 }).listen(11999, '127.0.0.1', () => console.log('mock designer on 11999'));

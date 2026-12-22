@@ -427,3 +427,24 @@ describe('review round 5 fixes', () => {
     expect(critique(r).join(' ')).toMatch(/remove at least \d+\. Largest piece groups: "/);
   });
 });
+
+describe('ground budget', () => {
+  it('flags stacked lawn layers that eat the piece count', () => {
+    const lawn = (y: number) => ({ op: 'box', x: 0, y, z: 0, w: 16, h: 1, d: 16, color: 'Green', label: `lawn layer ${y}` }) as BuildOp;
+    const intent = { kind: 'script', script: { ops: [{ op: 'base', w: 0, d: 0, color: 'Green', label: 'base' } as BuildOp, lawn(0), lawn(1), lawn(2), { op: 'box', x: 5, y: 3, z: 5, w: 4, h: 3, d: 4, color: 'White', label: 'cottage', hollow: true } as BuildOp], plan: { definingFeatures: [], mustSee: [] } } } as unknown as DesignIntent;
+    const r = generateDesign(intent, emptyInventory(), DEFAULT_PRICING);
+    expect(critique(r).join(' ')).toMatch(/are ground, stacked in \d+ layer/);
+  });
+});
+
+describe('review round 6 fixes', () => {
+  it('a vessel cylinder keeps an empty mouth; a tower stays closed', () => {
+    const run = (style?: string, hollow?: boolean) => buildScript({ ops: [{ op: 'cylinder', x: 6, y: 0, z: 6, r: 2.5, h: 4, color: 'Blue', label: 'bucket', style, hollow } as BuildOp] } as never);
+    // cells on the top layer: a ring for the vessel, a full disc for the closed tower
+    const top = (b: ReturnType<typeof buildScript>) => { const ys = [...b.grid.cells.keys()].map((k) => Number(k.split(',')[1])); const t = Math.max(...ys); return ys.filter((y) => y === t).length; };
+    const floor = (b: ReturnType<typeof buildScript>) => { const ys = [...b.grid.cells.keys()].map((k) => Number(k.split(',')[1])); const f = Math.min(...ys); return ys.filter((y) => y === f).length; };
+    expect(top(run('vessel'))).toBeLessThan(top(run(undefined, true)));
+    expect(floor(run('vessel'))).toBe(floor(run(undefined, true)));
+    expect(floor(run('ring'))).toBe(top(run('vessel')));
+  });
+});

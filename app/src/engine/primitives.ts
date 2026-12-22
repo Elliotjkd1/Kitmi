@@ -36,13 +36,15 @@ export function paint(g: VoxelGrid, x0: number, y0: number, z0: number, w: numbe
 
 /** Vertical cylinder approximated by stud cells; hollow keeps a 1-stud ring. */
 export function cylinder(g: VoxelGrid, cx: number, y0: number, cz: number, r: number, h: number,
-  color: ColorId, feature: string, opts: { hollow?: boolean } = {}) {
+  color: ColorId, feature: string, opts: { hollow?: boolean; open?: 'top' | 'both' } = {}) {
   const cells = disc(r);
   const ring = ringOf(cells);
   for (let y = y0; y < y0 + h; y++)
     for (const [dx, dz] of cells) {
       const isRing = ring.has(`${dx},${dz}`);
       if (opts.hollow && !isRing && y !== y0 && y !== y0 + h - 1) continue;
+      // open vessels: no lid (open 'top' keeps a floor; 'both' is a bare ring, e.g. a rim or a tube)
+      if (opts.open && !isRing && (opts.open === 'both' || y !== y0)) continue;
       g.set(cx + dx, y, cz + dz, color, feature);
     }
 }

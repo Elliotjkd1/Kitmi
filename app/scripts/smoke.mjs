@@ -49,7 +49,7 @@ try {
   const a = await statText();
   await shot('02-scenario-a-design');
   check('Scenario A: design generated with price', /pieces/.test(a) && /\$\d/.test(a), a.replace(/\n/g, ' | '));
-  check('Designer label names the connected designer', /mock-designer via Ollama/.test(await page.locator('.interp-note').innerText()));
+  check('Designer model button names the connected designer', /mock-designer/.test(`${await page.locator('.model-btn').innerText()} ${await page.locator('.model-btn').getAttribute('title')}`));
   check('Reply says which designer made it', /Designed by/.test(await page.locator('.chat').textContent()));
   const aPieces = Number((a.match(/(\d+)\s*pieces/) ?? [])[1]);
 

@@ -10,11 +10,11 @@ import { extraColor } from './details';
  */
 export type SupplierProfile = 'genuine-marketplace' | 'genuine-house-stock' | 'genuine-pab' | 'compatible';
 
-export const SUPPLIERS: Record<SupplierProfile, { label: string; multiplier: number; inboundPerOrder: number; note: string }> = {
-  'genuine-marketplace': { label: 'Genuine — marketplace (BrickLink/Brick Owl est.)', multiplier: 1.0, inboundPerOrder: 12, note: 'Parts bought per order from ~3–4 sellers; inbound shipping ~$3–5 per seller (estimate).' },
-  'genuine-house-stock': { label: 'Genuine — founder house stock (bulk est.)', multiplier: 0.7, inboundPerOrder: 0, note: 'Common parts pre-bought in bulk lots; requires upfront inventory.' },
-  'genuine-pab': { label: 'Genuine — LEGO Pick a Brick (est.)', multiplier: 1.5, inboundPerOrder: 0, note: 'Personal-use retail terms; NOT recommended for resale (see legal research).' },
-  'compatible': { label: 'Compatible bricks (supplier est., landed)', multiplier: 0.45, inboundPerOrder: 0, note: 'Third-party compatible elements; must be disclosed as not LEGO.' },
+export const SUPPLIERS: Record<SupplierProfile, { label: string; short: string; where: string; multiplier: number; inboundPerOrder: number; note: string }> = {
+  'genuine-marketplace': { label: 'Genuine — marketplace (BrickLink/Brick Owl est.)', short: 'BrickLink / Brick Owl sellers', where: 'Genuine LEGO® elements bought for each order from independent BrickLink and Brick Owl sellers (new or used, by part number and colour).', multiplier: 1.0, inboundPerOrder: 12, note: 'Parts bought per order from ~3–4 sellers; inbound shipping ~$3–5 per seller (estimate).' },
+  'genuine-house-stock': { label: 'Genuine — founder house stock (bulk est.)', short: 'Kitmi stock (planned)', where: 'Planned: packed from a Kitmi stock of genuine LEGO® elements bought in bulk lots from BrickLink sellers. This stock does not exist yet; until it does, parts would come from BrickLink / Brick Owl sellers.', multiplier: 0.7, inboundPerOrder: 0, note: 'Common parts pre-bought in bulk lots; requires upfront inventory.' },
+  'genuine-pab': { label: 'Genuine — LEGO Pick a Brick (est.)', short: 'LEGO® Pick a Brick', where: 'New genuine LEGO® elements from LEGO® Pick a Brick. Its terms are for personal use, so this suits building it yourself, not resale.', multiplier: 1.5, inboundPerOrder: 0, note: 'Personal-use retail terms; NOT recommended for resale (see legal research).' },
+  'compatible': { label: 'Compatible bricks (supplier est., landed)', short: 'Compatible-brick supplier', where: 'Third-party bricks that fit LEGO® bricks but are not made by the LEGO Group.', multiplier: 0.45, inboundPerOrder: 0, note: 'Third-party compatible elements; must be disclosed as not LEGO.' },
 };
 
 export interface PricingConfig {

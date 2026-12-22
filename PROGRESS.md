@@ -81,3 +81,13 @@ Founder: run `start.bat` and try creative requests. Engineering: tune the design
 - Hard piece limit: critique names the excess and the five largest piece groups; an over-cap result is infeasible and Order becomes "Trim to N pieces".
 - Prompt: construction pass (seams and frames outside focal marks), supported face marks, side_eye noses, shared instance IDs.
 - Next prompts (Codex round 5): footbridge with two arches, seal on a bucket, pottery-shop window.
+
+## Session 6 (2026-12-21): UI pass and review round 6
+- Loading screen: BuildLoader (stacking-brick animation, four friendly phases, tips, timer) replaces the raw status text; a small "Designing…" bubble shows in the chat.
+- The person's message appears immediately (also for follow-ups); the reply and version are added to the same project when done.
+- Model button in the composer: pick the configured designer or its free fallback (server /api/ai/status lists options; an explicit pick never falls back silently).
+- "Where the bricks come from" card and a Source column in Parts & price; supplier profiles say who sells the parts.
+- Ground budget: prompt rule (one ground layer, 80% of pieces in the subject) and a critique when ground is > 20% of parts or stacked.
+- Round 6 scores: footbridge 4/4/3/4, seal 2/3/2/2 (two assemblies; bucket built with a lid), pottery window 2/2/2/4.
+- Fixes: cylinder style "vessel" (open top with floor) and "ring"; split-assembly feedback names each part and where it is; Order becomes "Fix connection" when parts are separate; pose rule in the prompt.
+- QA: review/shoot-loader.mjs screenshots the loader and sourcing card (mock designer with MOCK_DELAY_MS).

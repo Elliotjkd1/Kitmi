@@ -1,0 +1,85 @@
+{
+  "overall": "The footbridge reads fastest. The duck’s orange bill, black eye and upturned tail give it character at just 39 pieces. Across all three builds, the engine is better at finding visible parts than checking the empty space that gives those parts meaning. The clearest failure is the seal’s bucket: the script asks for a hollow rim, but the engine builds a solid lid.",
+  "scores": [
+    {
+      "prompt": "Duck Rest Footbridge",
+      "recognisable": 4,
+      "charm": 4,
+      "detail": 3,
+      "buildable": 4,
+      "notes": "The duck sits clearly between three gray piers. Both gaps exist, but the high opening view emphasizes the flat deck and makes the stepped arches look like short rectangular spans. One connected assembly, fair estimated stability, 11 pieces under the cap."
+    },
+    {
+      "prompt": "Bucket Nap",
+      "recognisable": 2,
+      "charm": 3,
+      "detail": 2,
+      "buildable": 2,
+      "notes": "The two gray lids and forward-facing black nose give the face a sleepy expression. The square head hides the reclining silhouette, and the broad azure top makes the flipper look like a paw resting on a lid. The engine finds two assemblies despite the shared-base claim."
+    },
+    {
+      "prompt": "The Potter’s Window",
+      "recognisable": 2,
+      "charm": 2,
+      "detail": 2,
+      "buildable": 4,
+      "notes": "The yellow neck and low blue body establish a height difference. Through the stacked clear bricks, it is difficult to trace either handle or identify the pouring tip. The white frame draws the eye to the gap between the pots. Connected at exactly 65 pieces, with fair estimated stability."
+    }
+  ],
+  "changes": [
+    {
+      "priority": 1,
+      "area": "engine",
+      "files": ["app/src/engine/primitives.ts", "app/src/engine/script.ts", "app/src/engine/designer.ts"],
+      "change": "Add an explicit open-ring cylinder style that emits only perimeter cells on every layer. Document that a vessel uses a separate solid floor, open-ring walls and an open-ring lip. Test one- and two-layer rings for an empty center after compilation.",
+      "why": "The current hollow cylinder fills its first and last layers. That makes both the seal’s two-layer bucket wall and its one-layer rim solid, even though the designer explicitly requested a hollow shape."
+    },
+    {
+      "priority": 2,
+      "area": "validation",
+      "files": ["app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Track every explicit opening requirement separately from the three must-see labels. Record its bounds, viewing direction and whether a sightline should reach the background or a recessed floor. Sample the finished placements from that view and use the same view for the initial render and Reset view.",
+      "why": "Both bridge crowns can pass a visibility check even when the arches barely read. The pottery plan uses all three must-see slots without naming either handle, and the seal plan drops the bucket mouth. A side view, street view and view into a rim each require a different sightline."
+    },
+    {
+      "priority": 3,
+      "area": "engine",
+      "files": ["app/src/engine/generate.ts", "app/src/engine/designer.ts", "app/src/engine/validate.ts"],
+      "change": "After final detail placement and seam repair, report a representative feature and coordinates from each disconnected component. For a grounded split with a requested base, try retiling the base so a plate overlaps studs from both components. Keep the repair only if it reduces component count and respects inventory and piece limits.",
+      "why": "The seal already has a base op. Its revision feedback recommends adding one again, without identifying which two groups still need a physical connection."
+    },
+    {
+      "priority": 4,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/designer.ts", "app/src/components/Viewer3D.tsx"],
+      "change": "Add a single clear shopfront pane option sized for a multi-object display, using a verified frame, matching insert and supported colours. Expose its clear opening dimensions to the designer. Include studs and horizontal seams of stacked transparent bricks in the visibility estimate.",
+      "why": "The existing small window is frame 60592 with clear insert 60601. The larger 60594 option carries lattice inserts. The pottery script fills the frontage with transparent bricks and puts the small frame between the pots. The visibility code skips transparent bricks entirely, while their studs and seams dominate the render."
+    },
+    {
+      "priority": 5,
+      "area": "designer-prompt",
+      "files": ["app/src/engine/designer.ts"],
+      "change": "Add this construction instruction: “Block out the subject in profile before adding facial marks or accessories. For a resting pose, show where the body tapers, where its weight rests, and which single limb crosses the supporting object. Leave a visible break around that limb.”",
+      "why": "The seal already uses the prescribed eyelid tiles and round nose. Its identity is lost in the rectangular head and shoulders. A visible belly-to-tail taper and a distinct hooked limb would do more for recognition than another facial detail."
+    },
+    {
+      "priority": 6,
+      "area": "ui",
+      "files": ["app/src/pages/Studio.tsx", "app/src/components/StudioPanels.tsx"],
+      "change": "Use final connectivity for the result headline, chat summary and kit action. For the seal, show “2 separate assemblies” beside the piece count and replace “Order…” with “Repair connection,” passing the component locations into revision.",
+      "why": "The seal page simultaneously says “105 pieces, checks passed,” offers an order and reports the split below the price panel. The buyer should see the build failure where they decide whether to order."
+    },
+    {
+      "priority": 7,
+      "area": "parts-catalogue",
+      "files": ["app/src/engine/catalog.ts", "app/src/engine/details.ts", "app/src/engine/generate.ts"],
+      "change": "Replace COMMON-based colour assumptions with a versioned table of verified part/colour pairs. Check every final bill-of-materials row, including inserts and attached discs. Surface any substitution before offering the kit.",
+      "why": "The catalogue identifies real components such as side-stud brick 87087 and round tile 98138, but explicitly describes much of its colour availability as assumed. Connectivity and piece-count passes cannot establish that every selected lot can be sourced."
+    }
+  ],
+  "nextPrompts": [
+    "A little red cable car in 55 pieces or fewer. From the side, show daylight through two separate windows and one passenger waving through just the left one.",
+    "A sleepy otter draped over an open yellow canoe. Show its tapering tail, one paw hooked over the near gunwale, and the floor inside the canoe. I want to lift it as one build.",
+    "A tiny bakery display in 60 pieces or fewer. Behind one clear shop window, show a tall pretzel with two visible holes and a short iced bun. From the pavement I want to count the holes."
+  ]
+}
