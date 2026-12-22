@@ -80,6 +80,10 @@ export class Stage {
   private sel: string | null = null;
   private visible = true;
   private dead = false;
+  /** No graphics chip, or a very slow one: a plain, still picture so the rest of the page stays quick. */
+  private slow = false;
+  private gaps: number[] = [];
+  private drew = false;
   private ro: ResizeObserver;
   private io: IntersectionObserver;
 
@@ -88,16 +92,20 @@ export class Stage {
     this.el = el; this.opt = opt; this.maxN = opt.samples ?? 72;
     const r = this.r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.canvas = r.domElement;
+    const gl = r.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    this.slow = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''));
     r.setPixelRatio(opt.dpr ?? Math.min(window.devicePixelRatio || 1, 2));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.setClearColor(0, 0);
     this.canvas.style.cssText = 'display:block;width:100%;height:100%;outline:none';
     el.appendChild(this.canvas);
 
-    const pm = new THREE.PMREMGenerator(r);
-    this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
-    this.scene.environmentIntensity = 0.28;
-    pm.dispose();
-    const map = opt.shadow ?? 1536;
+    if (!this.slow) {
+      const pm = new THREE.PMREMGenerator(r);
+      this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
+      this.scene.environmentIntensity = 0.28;
+      pm.dispose();
+    }
+    const map = this.slow ? 512 : opt.shadow ?? 1536;
     for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(map, map); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03; this.scene.add(l, l.target); }
     this.scene.add(this.hemi);
     // the bench itself is CSS; this only catches the shadow
@@ -105,7 +113,7 @@ export class Stage {
     this.ground.rotation.x = -Math.PI / 2; this.ground.position.y = -0.01; this.ground.receiveShadow = true;
     this.scene.add(this.ground, this.group, this.lines);
 
-    const o = { type: THREE.HalfFloatType, samples: 4, colorSpace: THREE.LinearSRGBColorSpace };
+    const o = { type: THREE.HalfFloatType, samples: this.slow ? 0 : 4, colorSpace: THREE.LinearSRGBColorSpace };
     this.rtA = new THREE.WebGLRenderTarget(4, 4, o);
     this.rtB = new THREE.WebGLRenderTarget(4, 4, { ...o, samples: 0, depthBuffer: false, type: THREE.FloatType });
     this.mOut = new THREE.ShaderMaterial({ vertexShader: quadVS, fragmentShader: outFS, uniforms: { a: { value: this.rtA.texture }, b: { value: this.rtB.texture }, k: { value: 0 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
@@ -134,6 +142,7 @@ export class Stage {
     });
     this.canvas.addEventListener('webglcontextrestored', () => this.touch());
 
+    if (this.slow) this.goSlow();
     this.ro = new ResizeObserver(() => this.resize());
     this.io = new IntersectionObserver((x) => { this.visible = x[x.length - 1].isIntersecting; });
     if (!opt.manual) { this.ro.observe(el); this.io.observe(el); }
@@ -209,7 +218,13 @@ export class Stage {
     this.canvas.style.touchAction = pageScroll ? 'pan-y' : 'none';
   }
 
-  spin(v = 0.18) { this.spinSpeed = reducedMotion() ? 0 : v; }
+  spin(v = 0.18) { this.spinSpeed = reducedMotion() || this.slow ? 0 : v; }
+
+  private goSlow() {
+    this.slow = true; this.maxN = 0; this.spinSpeed = 0;
+    if (!this.opt.manual) this.r.setPixelRatio(0.75);
+    this.rtA.samples = 0; this.rtA.dispose();
+  }
   setGround(on: boolean) { this.ground.visible = on; }
 
   // ------------------------------------------------------------------ model
@@ -296,7 +311,11 @@ export class Stage {
   /** The chosen bricks fall in and seat, one after another. */
   private drop(which: (i: Item) => boolean, each: number, gap: number, done?: () => void) {
     const L = this.items.filter(which);
-    if (!L.length || reducedMotion()) { done?.(); return; }
+    if (!L.length || reducedMotion() || this.slow) {
+      const m = new THREE.Matrix4(); // in case they were lifted away before
+      for (const it of L) { it.mesh.setMatrixAt(it.i, m.makeTranslation(it.base.x, it.base.y, it.base.z)); it.mesh.instanceMatrix.needsUpdate = true; }
+      this.touch(); done?.(); return;
+    }
     const rank = new Map([...new Set(L.map((i) => i.order))].sort((a, b) => a - b).map((o, i) => [o, i]));
     const m = new THREE.Matrix4();
     for (const l of this.lines.children) l.visible = false;
@@ -320,7 +339,7 @@ export class Stage {
 
   /** Bricks lift away, top first. The model stays hidden until the next load or assemble. */
   lift(ms = 480, done?: () => void) {
-    if (reducedMotion() || !this.items.length) { done?.(); return; }
+    if (reducedMotion() || this.slow || !this.items.length) { done?.(); return; }
     const N = this.count, m = new THREE.Matrix4();
     for (const l of this.lines.children) l.visible = false;
     this.run((t) => {
@@ -363,7 +382,13 @@ export class Stage {
   }
 
   private tick(t: number) {
-    const dt = Math.min(50, t - (this.last || t)); this.last = t;
+    const gap = t - (this.last || t), dt = Math.min(50, gap); this.last = t;
+    // the last 12 drawn frames: four long ones mean a slow card (they come in bursts); one is only a hidden tab or a load
+    if (this.drew && !this.slow) {
+      this.gaps.push(gap); if (this.gaps.length > 12) this.gaps.shift();
+      if (this.gaps.filter((x) => x > 150).length >= 4) { this.goSlow(); this.resize(); }
+    }
+    this.drew = false;
     const f = this.frameNow, g = this.frameTo;
     if (Math.abs(f.cx - g.cx) + Math.abs(f.cy - g.cy) + Math.abs(f.fill - g.fill) > 0.001) {
       const e = 1 - Math.exp(-dt / 110);
@@ -378,15 +403,17 @@ export class Stage {
     }
     this.ctl.update();
     if (this.anim) { this.animT0 ||= t; const run = this.anim; if (!run(t - this.animT0) && this.anim === run) this.anim = null; this.touch(); }
-    if (this.dirty) { this.pass(0, false); this.blit(0); this.dirty = false; this.n = 0; this.calm = 0; return; }
+    if (this.dirty) { this.drew = true; this.pass(0, false); this.blit(0); this.dirty = false; this.n = 0; this.calm = 0; return; }
     if (++this.calm < 8 || this.n >= this.maxN) return;
     // the photo "develops" while nothing moves: soft area shadows and contact shade, then the loop goes quiet
+    this.drew = true;
     this.pass(this.n, true); this.accumulate(this.n); this.n++;
     if (this.n >= 10) { this.pass(0, false); this.blit(clamp((this.n - 9) / Math.max(1, Math.min(16, this.maxN - 10)))); }
   }
 
   /** A finished picture with a transparent background, drawn now. */
   still(samples = 24): Promise<Blob | null> {
+    if (this.slow) samples = 4;
     for (let i = 0; i < samples; i++) { this.pass(i, true); this.accumulate(i); }
     this.blit(1);
     return new Promise((res) => this.canvas.toBlob(res, 'image/webp', 0.86));

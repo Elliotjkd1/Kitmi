@@ -17,8 +17,8 @@ if (status.provider !== 'ollama') { console.log('Refusing to run: the test serve
 const OUT = new URL('../../docs/testing/screenshots/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
 const exe = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
-// the graphics chip when there is one, otherwise software 3D (slower, same checks)
-const browser = await chromium.launch({ executablePath: exe, headless: true, args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// the graphics chip when there is one, otherwise software 3D (QA_SOFTWARE_3D=1 forces it; same checks)
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: [...(process.env.QA_SOFTWARE_3D ? ['--use-angle=swiftshader'] : process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 const watch = (p) => { p.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); p.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`)); };
