@@ -29,20 +29,40 @@ let bench: { size: string; stage: Stage } | null = null;
 let idle = 0;
 let line: Promise<unknown> = Promise.resolve();
 const closeBench = () => { bench?.stage.dispose(); bench = null; };
-async function draw(w: number, h: number, setup: (s: Stage) => void): Promise<Blob | null> {
+async function draw(w: number, h: number, setup: (s: Stage) => boolean | void): Promise<Blob | null> {
   const run = line.then(async () => {
     await new Promise((r) => setTimeout(r, 0)); // let the page breathe between pictures
     clearTimeout(idle);
     try {
       const { Stage } = await import('../stage/stage');
       if (bench?.size !== `${w}x${h}`) { closeBench(); bench = { size: `${w}x${h}`, stage: new Stage(document.createElement('div'), { manual: true, interactive: false, dpr: 1, shadow: 1024, size: [w, h] }) }; }
-      setup(bench.stage);
+      if (setup(bench.stage) === false) return null;
       return await bench.stage.still(24);
     } catch { return null; } // no WebGL
     finally { idle = window.setTimeout(closeBench, 4000); }
   });
   line = run;
   return run;
+}
+
+/** Fade the faint outer shadow (it would end in a straight edge) and cut the empty space around the build. */
+async function trim(blob: Blob): Promise<Blob | null> {
+  const img = await createImageBitmap(blob), w = img.width, h = img.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, w, h), a = px.data;
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4 + 3, v = Math.max(0, (a[i] - 26) * (255 / 229));
+    a[i] = v;
+    if (v > 14) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  if (x1 <= x0 || y1 <= y0) return blob;
+  g.putImageData(px, 0, 0);
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d')!.drawImage(c, -x0, -y0);
+  return new Promise((res) => o.toBlob(res, 'image/webp', 0.86));
 }
 
 function picture(key: string, make: (() => Promise<Blob | null>) | null): Promise<string | null> {
@@ -81,13 +101,16 @@ export function piecePicture(part: PartId, color: ColorId): Promise<string | nul
 
 /** The picture of a saved version. Without `placements` it only looks for one drawn earlier. */
 export function versionPicture(versionId: string, placements?: () => { placements: Placement[]; view: ViewName }): Promise<string | null> {
-  return picture(`version:${versionId}`, placements ? () => {
-    const m = placements();
-    return m.placements.length ? draw(640, 520, (s) => {
+  // the model is built inside the queue, one at a time, so a full shelf does not freeze the page
+  return picture(`version:${versionId}`, placements ? async () => {
+    const raw = await draw(720, 620, (s) => {
+      const m = placements();
+      if (!m.placements.length) return false;
       s.setGround(true);
-      s.frame({ cx: 0.5, cy: 0.52, fill: 0.98 }, true);
+      s.frame({ cx: 0.5, cy: 0.5, fill: 0.92 }, true);
       s.load(m.placements, { view: m.view });
-    }) : Promise.resolve(null);
+    });
+    return raw && trim(raw);
   } : null);
 }
 

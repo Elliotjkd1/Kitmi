@@ -16,6 +16,7 @@ import { Making, StuckScreen } from './Making';
 import StudioView, { type DrawerId } from './StudioView';
 
 const HOME = [{ cx: 0.72, cy: 0.46, fill: 0.72, hz: '58%' }, { cx: 0.5, cy: 0.57, fill: 0.9, hz: '61%' }];
+const HOME_TYPING = { cx: 0.5, cy: 0.515, fill: 0.72, hz: '61%' }; // phones: a long idea and its pieces need the bench
 const MAKING = [{ cx: 0.5, cy: 0.42, fill: 0.5, hz: '25%' }, { cx: 0.5, cy: 0.42, fill: 0.5, hz: '24%' }];
 const STUDIO = [{ cx: 0.52, cy: 0.4, fill: 0.6, hz: '43%' }, { cx: 0.45, cy: 0.52, fill: 0.92, hz: '56%' }];
 const DRAWER = [{ cx: 0.5, cy: 0.295, fill: 0.43, hz: '34%' }, { cx: 0.42, cy: 0.29, fill: 0.5, hz: '31%' }];
@@ -89,7 +90,7 @@ export default function Room({ page }: { page: Page }) {
     stage.current?.assemble(1700, () => { if (entry.startsWith('home')) setTurning(true); });
   }, [entry]);
 
-  const g = home ? HOME[n] : !shown ? MAKING[n] : drawer ? DRAWER[n] : STUDIO[n];
+  const g = home ? (narrow && text.trim() ? HOME_TYPING : HOME[n]) : !shown ? MAKING[n] : drawer ? DRAWER[n] : STUDIO[n];
   const title = home ? example.intent.title : project?.name ?? '';
   const version = project?.versions[project.versions.length - 1]?.id;
   return (

@@ -3,9 +3,10 @@ import { go, useRoute } from './lib/route';
 import { StoreProvider } from './state/store';
 import Header from './components/Header';
 import Room from './room/Room';
-import InventoryPage from './pages/InventoryPage';
-import ProjectsPage from './pages/ProjectsPage';
-import AboutPage from './pages/AboutPage';
+import BricksPage from './pages/BricksPage';
+import HelloPage from './pages/HelloPage';
+import PricesPage from './pages/PricesPage';
+import ShelfPage from './pages/ShelfPage';
 import UiPage from './pages/UiPage';
 
 export { go };
@@ -24,7 +25,7 @@ function Pages({ page }: { page: ReturnType<typeof useRoute> }) {
     <>
       {room && <Room page={page} />}
       {!inRoom && <Header page={page} />}
-      {page === 'bricks' ? <InventoryPage /> : page === 'shelf' ? <ProjectsPage /> : page === 'prices' ? <AboutPage /> : null}
+      {page === 'bricks' ? <BricksPage /> : page === 'shelf' ? <ShelfPage /> : page === 'prices' ? <PricesPage /> : page === 'hello' ? <HelloPage /> : null}
     </>
   );
 }
