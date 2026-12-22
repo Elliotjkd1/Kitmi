@@ -116,4 +116,5 @@ Not done: counted-opening checks (two lens holes, flag through one window), plat
 
 ## Redesign (branch `redesign`, started 2026-12-22)
 Implements `redesign/IMPLEMENTATION_PROMPT.md` ("Order of work", 9 steps). To resume: find the last step marked done here, then do the next. Gate per step: `npm test`, `npm run build`, `npm run lint`, commit.
-- **Step 1 done:** tokens, self-hosted fonts, favicon, `src/styles/kitmi.css`, primitives in `src/ui/`, hidden `#/ui` page. Saved designer answers for the example builds are in `src/assets/ideas/`. Next: step 2 (Stage).
+- **Step 1 done:** tokens, self-hosted fonts, favicon, `src/styles/kitmi.css`, primitives in `src/ui/`, hidden `#/ui` page. Saved designer answers for the example builds are in `src/assets/ideas/`.
+- **Step 2 done:** `src/stage/stage.ts` (engine) and `src/ui/Stage.tsx` (React wrapper), bevelled `brickGeometry.ts`, `src/lib/pictures.ts` (pictures drawn once, kept in IndexedDB), `src/lib/ideas.ts` (real saved Codex answers rebuilt by the engine; counts are tested). The opening camera uses the engine's `VIEW_DIRS`, as the handoff asks. Next: step 3 (room and Home).

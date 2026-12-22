@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { ColorId, Placement } from '../engine/types';
 import { extraColor } from '../engine/details';
 import { PART_BY_ID } from '../engine/catalog';
@@ -11,14 +12,20 @@ const GAP = 0.03;
 const geoCache = new Map<string, THREE.BufferGeometry>();
 const edgeCache = new Map<string, THREE.EdgesGeometry>();
 
-function studAt(x: number, z: number, y: number) {
-  const g = new THREE.CylinderGeometry(0.3, 0.3, 0.18, 16);
-  g.translate(x, y + 0.09, z);
+const BEV = 0.045;
+function lathe(r: number, h: number, b: number, seg: number) {
+  const pts = [new THREE.Vector2(r, 0), new THREE.Vector2(r, h - b), new THREE.Vector2(r - b * 0.3, h - b * 0.3), new THREE.Vector2(r - b, h), new THREE.Vector2(0.0001, h)];
+  const g = new THREE.LatheGeometry(pts, seg);
   return g;
 }
-
-const boxAt = (x0: number, y0: number, z0: number, w: number, h: number, d: number) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x0 + w / 2, y0 + h / 2, z0 + d / 2); return g.toNonIndexed(); };
-const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 20) => { const g = new THREE.CylinderGeometry(r, r, h, seg); g.translate(cx, y0 + h / 2, cz); return g.toNonIndexed(); };
+function studAt(x: number, z: number, y: number) {
+  const g = lathe(0.3, 0.2, 0.045, 20); g.translate(x, y, z); return g;
+}
+const boxAt = (x0: number, y0: number, z0: number, w: number, h: number, d: number) => {
+  const m = Math.min(w, h, d);
+  const g = m > 0.2 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(BEV, m * 0.2)) : new THREE.BoxGeometry(w, h, d);
+  g.translate(x0 + w / 2, y0 + h / 2, z0 + d / 2); return g.index ? g.toNonIndexed() : g; };
+const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 24) => { const g = lathe(r, h, Math.min(0.045, h * 0.3), seg); g.translate(cx, y0, cz); return g.toNonIndexed(); };
 
 /**
  * Special parts, modelled in a canonical orientation (facing +z / south, width along x, depth 1) then turned to
@@ -110,11 +117,10 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
 }
 
 function orient(parts: THREE.BufferGeometry[], p: Placement, w: number, d = 1) {
-  const merged = mergeGeometries(parts.map((g) => { if (g.getAttribute('uv')) g.deleteAttribute('uv'); if (g.getAttribute('normal')) g.deleteAttribute('normal'); return g; }))!;
+  const merged = mergeGeometries(parts.map((g) => { if (g.getAttribute('uv')) g.deleteAttribute('uv'); return g; }))!;
   merged.translate(-w / 2, 0, -d / 2);
   merged.rotateY({ S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[p.facing ?? 'S']);
   merged.translate(p.w / 2, 0, p.d / 2);
-  merged.computeVertexNormals();
   return merged;
 }
 
@@ -158,26 +164,24 @@ export function geometryFor(p: Placement): THREE.BufferGeometry {
     // profile in (along-facing, height): inner stud half full height, outer half slopes down
     const s = new THREE.Shape();
     s.moveTo(GAP / 2, 0); s.lineTo(2 - GAP / 2, 0); s.lineTo(2 - GAP / 2, 0.22); s.lineTo(1, H - GAP); s.lineTo(GAP / 2, H - GAP); s.lineTo(GAP / 2, 0);
-    const ex = new THREE.ExtrudeGeometry(s, { depth: lateral - GAP, bevelEnabled: false });
+    const ex = new THREE.ExtrudeGeometry(s, { depth: lateral - GAP, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelOffset: -0.03, bevelSegments: 1 });
     ex.rotateY(-Math.PI / 2); // shape-x -> +z (descends towards +z = S), extrusion -> -x
     ex.translate(lateral - GAP / 2, 0, 0);
-    parts.push(ex.toNonIndexed());
-    for (let i = 0; i < lateral; i++) parts.push(studAt(i + 0.5, 0.5, H - GAP).toNonIndexed());
+    { const e2 = ex.index ? ex.toNonIndexed() : ex; e2.deleteAttribute('uv'); parts.push(e2); }
+    for (let i = 0; i < lateral; i++) { const t = studAt(i + 0.5, 0.5, H - GAP).toNonIndexed(); t.deleteAttribute('uv'); parts.push(t); }
     // centre, rotate to facing, move to min corner
     const merged = mergeGeometries(parts)!;
     merged.translate(-lateral / 2, 0, -1);
     const ang = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[p.facing];
     merged.rotateY(ang);
     merged.translate(p.w / 2, 0, p.d / 2);
-    merged.computeVertexNormals();
     geoCache.set(key, merged);
     return merged;
   }
   const round = def?.kind === 'round';
   const bh = def?.kind === 'tile' || def?.kind === 'plate' ? H / 3 - GAP : H - GAP; // plates and tiles are a third of a brick tall
-  const body = round ? new THREE.CylinderGeometry(0.48, 0.48, bh, 20) : new THREE.BoxGeometry(p.w - GAP, bh, p.d - GAP);
-  body.translate(p.w / 2, bh / 2, p.d / 2);
-  parts.push(body.toNonIndexed());
+  const body = round ? cylAt(p.w / 2, 0, p.d / 2, 0.48, bh) : boxAt(GAP / 2, 0, GAP / 2, p.w - GAP, bh, p.d - GAP);
+  parts.push(body);
   for (const [x, z] of studCells({ ...p, x: 0, z: 0 })) parts.push(studAt(x + 0.5, z + 0.5, bh).toNonIndexed());
   const merged = mergeGeometries(parts.map((g) => { g.deleteAttribute('uv'); return g; }))!;
   geoCache.set(key, merged);

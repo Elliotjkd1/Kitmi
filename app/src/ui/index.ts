@@ -7,3 +7,4 @@ export * from './Drawer';
 export * from './Mark';
 export * from './Modal';
 export * from './Piece';
+export * from './Stage';

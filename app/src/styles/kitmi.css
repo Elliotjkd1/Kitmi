@@ -165,3 +165,13 @@ body{margin:0;background:var(--paper)}
 .k-btn[aria-busy=true]{cursor:progress}
 .k-icon{width:22px;height:22px;flex:none}
 .k-page{padding:26px clamp(14px,4vw,64px) 90px;max-width:1440px;margin:0 auto;box-sizing:border-box}
+.k-bench{position:absolute;inset:0;background:var(--peri-300);transition:top var(--room)}
+.k-roomy{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--paper);height:100vh;height:100dvh;min-height:660px}
+.k-roomy.is-home{height:min(100vh,940px)}
+.k-roomy[hidden]{display:none}
+.k-roomy>.k-top{flex:none;width:100%}
+.k-stand{border:0;background:none;cursor:pointer;display:grid;place-items:end center}
+.k-stand>img{width:100%;object-fit:contain;object-position:50% 100%;margin-bottom:-16px}
+.k-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}
+.k-dots>span{aspect-ratio:1;border-radius:50%;transition:background .25s}
+@media (max-width:760px){.k-roomy{min-height:640px}.k-credit{text-align:right;flex:1;min-width:0}}
