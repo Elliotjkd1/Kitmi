@@ -16,14 +16,13 @@ for (const [name, file] of pairs) {
   const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
-    await page.goto('http://127.0.0.1:5199/#/studio');
-    await page.fill('#composer', 'replay');
-    await page.click('button[type=submit]:has-text("Send")');
-    await page.waitForSelector('.stage canvas', { timeout: 60000 });
-    await page.waitForSelector('.busy', { state: 'detached', timeout: 60000 }).catch(() => {});
+    await page.goto('http://127.0.0.1:5199/');
+    await page.fill('#idea', 'replay');
+    await page.click('button[type=submit]:has-text("Build it")');
+    await page.waitForSelector('[data-testid=facts]', { timeout: 60000 });
     await page.waitForTimeout(2500);
-    await page.locator('.stage').screenshot({ path: `${OUT}${name}.png` });
-    await page.screenshot({ path: `${OUT}${name}-page.png` }); // whole studio: chat, overview, checks
+    await page.locator('.k-stage').screenshot({ path: `${OUT}${name}.png` });
+    await page.screenshot({ path: `${OUT}${name}-page.png` }); // whole studio
     console.log('saved', name);
   } finally {
     await browser.close();

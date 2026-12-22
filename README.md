@@ -63,7 +63,7 @@ Display bases are built from thin plates (1/3 of a brick tall) instead of bricks
 
 ## Smooth tiled tops (optional finish)
 
-Say "give it a smooth tiled finish" (or tick *Smooth tiled tops* under Customize) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.
+Say "give it a smooth tiled finish" (or switch on *Smooth tops* under Tweak) to cap exposed top surfaces with flat tiles, so the model looks less studded. Display bases keep their studs. It adds pieces: about +6 on the small house, +42 on the castle ($59.99 → $69.99). In owned-only mode, a surface is tiled only where you own a suitable tile. Say "show the studs again" to remove it.
 
 ## Design first, with real detail parts
 
@@ -86,7 +86,7 @@ The designer is required. Settings live in `app\.env.local` (git-ignored; copy `
 - **Claude:** `ant auth login` (or `ANTHROPIC_API_KEY`) and `KW_AI_PROVIDER=anthropic`. Billed to your Anthropic Console account.
 - **Free local open-source model:** install Ollama, `ollama pull qwen3:8b`, `KW_AI_PROVIDER=ollama`. Small local models may struggle to write good scripts.
 
-Restart `start.bat` after changing settings. The label under the message box shows the connected designer.
+Restart `start.bat` after changing settings. The Prices page (*Get it* → *How prices work*, or `#/prices`) shows the connected designer under “Who designs”.
 
 ## Try these
 

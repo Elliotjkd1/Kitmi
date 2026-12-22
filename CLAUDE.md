@@ -16,7 +16,7 @@ Kitmi (renamed from "Kitwright"; folder `Kitmi`, formerly `LegoAI`; repo github.
 `npm run dev` · `npm test` · `npm run build` · `npm run lint` · `npm run qa:browser` (needs the dev server) · `npm run qa:dashboard`
 
 ## Architecture in one breath
-`src/engine/` is pure TypeScript with no DOM: `designer.ts` (prompt, strict JSON schema, `responseToIntent`, `critique`) → `script.ts` (BuildScript ops → `VoxelGrid`; clamps, removes floating cells, hollow roofs, two-layer ceilings and plate bases) → `generate.ts` (`generateDesign`, owned/budget handling) → `decompose.ts` (voxels → real parts, inventory-aware, bricks ≤4 studs unless `partSize: 'mixed'`, seam repair) → `validate.ts` → `instructions.ts` → `pricing.ts`. Providers: `server/providers.ts` (codex, openai, anthropic, ollama) behind `server/aiProxy.ts` (`/api/ai/design`). UI: `state/store.tsx` (localStorage key `kitmi:v2`), `components/Viewer3D.tsx`, `pages/Studio.tsx` (design → critique → one revision).
+`src/engine/` is pure TypeScript with no DOM: `designer.ts` (prompt, strict JSON schema, `responseToIntent`, `critique`) → `script.ts` (BuildScript ops → `VoxelGrid`; clamps, removes floating cells, hollow roofs, two-layer ceilings and plate bases) → `generate.ts` (`generateDesign`, owned/budget handling) → `decompose.ts` (voxels → real parts, inventory-aware, bricks ≤4 studs unless `partSize: 'mixed'`, seam repair) → `validate.ts` → `instructions.ts` → `pricing.ts`. Providers: `server/providers.ts` (codex, openai, anthropic, ollama) behind `server/aiProxy.ts` (`/api/ai/design`). UI: `state/store.tsx` (localStorage key `kitmi:v2`), `state/useDesigner.ts` (design → critique → one revision), `room/Room.tsx` (Home, designing and the studio share one 3D stage, `stage/stage.ts`), `ui/` (shared parts, seen on `#/ui`), `styles/` (tokens and classes), `pages/` (My bricks, Shelf, Prices, first question).
 
 Coordinates: x/z in studs, y in brick layers (1 layer = 1.2 stud units = 9.6 mm).
 
@@ -24,5 +24,6 @@ Coordinates: x/z in studs, y in brick layers (1 layer = 1.2 stud units = 9.6 mm)
 - Windows PowerShell 5.1 `Get-Content`/`Set-Content` mangles UTF-8 (em dashes become `â€”`). Use the Edit/Write tools or Node for file edits. `core.autocrlf=false` is set locally.
 - three is pinned to 0.187.0 (the 0.188 tarball returned 404).
 - The example Tudor script must stay one connected build: `engine.test.ts` checks it. Run `npm test` after touching `script.ts` or the decomposer. `npm run qa:browser` starts its own server on 5199 with the mock designer; it never uses the founder's ChatGPT allowance.
-- `Viewer3D` must reset its fit key on mount (React StrictMode double-mounts); otherwise the camera sits at the origin.
+- `Room` stays mounted but hidden while another page is open, so the 3D model is not reloaded. Browser scripts must therefore click the visible header (`.k-logo >> visible=true`).
+- One butter-yellow button per screen; studs only mean "these connect". See `redesign/IMPLEMENTATION_HANDOFF.md`.
 - The Chrome extension may not be connected. The headless QA scripts use the installed Edge via playwright-core instead.

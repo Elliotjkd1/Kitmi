@@ -26,7 +26,7 @@ text ──► parser.interpret ──► DesignIntent (JSON, versioned per proj
           pricing.buildBom / quote(kit | missing | digital) ◄── PricingConfig (supplier profile, labour, fees, CAC, margin)
                                    │
                                    ▼
-                         DesignResult ──► UI (Viewer3D, panels, checkout)
+                         DesignResult ──► UI (stage, drawers, practice order)
 ```
 
 `generateDesign` wraps this in search loops:
@@ -52,9 +52,12 @@ text ──► parser.interpret ──► DesignIntent (JSON, versioned per proj
 
 ## UI (`app/src/`)
 - `state/store.tsx`: a reducer plus debounced localStorage (`kitmi:v1`). Holds inventory, projects (versions of `DesignIntent` with chat), pricing config and simulated orders.
-- `components/Viewer3D.tsx`: three.js renderer. Geometry is cached per part, footprint and facing; one `InstancedMesh` per geometry and colour. Step mode lightens earlier steps and outlines the current one. Click picking maps instance IDs to placement UIDs. Falls back to a message without WebGL.
-- `pages/Studio.tsx`: chat + 3D stage + tabs (Overview, Parts & price, Instructions, Customize). Regenerates from the current intent whenever inventory or pricing changes.
-- `pages/InventoryPage.tsx`, `ProjectsPage.tsx`, `AboutPage.tsx` (pricing transparency and editable assumptions), `components/CheckoutModal.tsx` (simulated).
+- `stage/stage.ts`: the one three.js stage. One `InstancedMesh` per geometry and colour, step mode, click picking (instance ID → placement UID), assemble and lift. It stops drawing once the picture has settled.
+- `room/Room.tsx`: Home, designing and the studio on that stage, with four drawers in `room/drawers/` (Steps, Pieces, Get it, Tweak) plus the build story, and `room/OrderModal.tsx` (simulated). Without WebGL it shows kept pictures instead.
+- `state/useDesigner.ts`: one design or change, from request to saved version. Regenerates from the current intent whenever inventory or pricing changes.
+- `pages/BricksPage.tsx`, `ShelfPage.tsx`, `PricesPage.tsx` (editable assumptions, exact formula, designer choice), `HelloPage.tsx`.
+- `lib/pictures.ts`: pictures of pieces and saved versions, kept in IndexedDB (`kitmi-pictures`). They can be deleted at any time; they are drawn again.
+- `ui/` and `styles/`: shared parts and design tokens. `#/ui` shows all of them.
 
 ## Coordinates and units
 x/z in studs, y in brick layers. One layer is 1.2 stud units in the viewer (stud pitch 8 mm, brick height 9.6 mm). Slopes carry a `facing` (direction of descent).

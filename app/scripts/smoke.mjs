@@ -2,7 +2,8 @@
 // Self-contained and free: starts the mock designer (scripts/mock-model.mjs, not a model) and its own dev server on
 // port 5199 wired to it, so no AI account is used. Usage: npm run qa:browser
 import { chromium } from 'playwright-core';
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 
 const BASE = 'http://127.0.0.1:5199/';
@@ -16,170 +17,297 @@ if (status.provider !== 'ollama') { console.log('Refusing to run: the test serve
 const OUT = new URL('../../docs/testing/screenshots/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
 const exe = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
-const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// the graphics chip when there is one, otherwise software 3D (slower, same checks)
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+const watch = (p) => { p.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); p.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`)); };
+watch(page);
 const results = [];
-const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`); };
-const shot = (n) => page.screenshot({ path: new URL(`${n}.png`, OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
-const send = async (text) => {
-  await page.fill('#composer', text);
-  await page.click('button[type=submit]:has-text("Send")');
-  await page.waitForTimeout(400);
-  await page.waitForSelector('.busy', { state: 'detached', timeout: 20000 }).catch(() => {});
-  await page.waitForTimeout(600);
-};
-const statText = () => page.locator('.stage-stats').innerText().catch(() => '');
+const began = Date.now();
+const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  [${Math.round((Date.now() - began) / 1000)}s] ${name}${detail ? ' — ' + detail : ''}`); };
+const shot = (n, p = page) => p.screenshot({ path: fileURLToPath(new URL(`${n}.png`, OUT)) });
 
-try {
+const settled = async (p = page) => {
+  await p.waitForTimeout(400);
+  await p.waitForSelector('[aria-label="Progress"]', { state: 'detached', timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(600);
+};
+/** Ask for a change to the open build. */
+const send = async (text) => { await page.fill('#change', text); await page.click('button[type=submit]:has-text("Change it")'); await settled(); };
+/** Start a new build from Home. */
+const sendNew = async (text) => { await page.click('.k-logo >> visible=true'); await page.fill('#idea', text); await page.click('button[type=submit]:has-text("Build it")'); await settled(); };
+/** The facts line, plus the live notes on the drawer fronts (pieces you have, price). */
+const statText = async (p = page) => [await p.locator('[data-testid=facts]').innerText().catch(() => ''), ...(await p.locator('.k-dfront i').allInnerTexts())].join('\n');
+const pieces = async (p = page) => Number(((await statText(p)).match(/(\d+)\s*pieces/) ?? [])[1]);
+const drawer = async (name) => { await page.click(`.k-dfront:has-text("${name}")`); await page.waitForTimeout(400); };
+const shut = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(300); };
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const axe = async (where, p = page) => {
+  await p.waitForTimeout(500); // let the drawer finish sliding
+  if (!(await p.evaluate(() => 'axe' in window))) await p.evaluate(AXE);
+  const bad = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`));
+  check(`Accessibility: no serious issues (${where})`, bad.length === 0, bad.join(' | '));
+};
+
+/** Saved data from before, broken data, phones and every width, then an idle stage. Own browser storage. */
+const otherSizes = async () => {
+  const phone = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(phone);
+  await phone.goto(BASE);
+
+  // a project saved by the app before the redesign (scripts/fixtures: written by that version, not by hand)
+  const old = readFileSync(new URL('./fixtures/saved-before-redesign.json', import.meta.url), 'utf8');
+  await phone.goto(BASE + 'favicon.svg'); // put it there before the app starts, as in a real update
+  await phone.evaluate((s) => localStorage.setItem('kitmi:v2', s), old);
+  await phone.goto(BASE + '#/studio');
+  await phone.waitForSelector('[data-testid=facts]', { timeout: 15000 }).catch(() => {});
+  const was = JSON.parse(old), openOld = was.projects.find((p) => p.id === was.currentId), lastOld = openOld.versions.at(-1);
+  await phone.waitForTimeout(500);
+  const kept = await phone.evaluate(() => JSON.parse(localStorage.getItem('kitmi:v2')));
+  check('A project saved before the redesign opens unchanged', (await phone.locator('h1').innerText()) === openOld.name && await pieces(phone) === lastOld.pieces && JSON.stringify(kept) === JSON.stringify(was), `${openOld.name}, ${await pieces(phone)} pieces, ${openOld.versions.length} versions`);
+
+  // corrupted storage must not crash the app
+  await phone.goto(BASE + 'favicon.svg');
+  await phone.evaluate(() => localStorage.setItem('kitmi:v2', JSON.stringify({ projects: 'oops', inventory: 5 })));
+  await phone.goto(BASE);
+  await phone.waitForTimeout(500);
+  check('Survives malformed saved state', (await phone.locator('.k-top').count()) === 1 && await phone.locator('#idea').count() === 1);
+
+  // mobile
+  await phone.setViewportSize({ width: 390, height: 844 });
+  await phone.goto(BASE);
+  await phone.waitForTimeout(1200);
+  await shot('13-mobile-landing', phone);
+  await phone.fill('#idea', 'A small cottage'); // the keyboard alone, from here to the last check
+  await phone.press('#idea', 'Enter');
+  await phone.waitForSelector('[data-testid=facts]', { timeout: 20000 });
+  await phone.waitForTimeout(2500);
+  await shot('14-mobile-studio', phone);
+  const wide = [];
+  for (const hash of ['#/', '#/studio', '#/hello', '#/inventory', '#/projects', '#/about']) {
+    await phone.goto(BASE + hash);
+    await phone.waitForTimeout(250);
+    for (const w of [360, 390, 768, 1024, 1440, 1920]) { await phone.setViewportSize({ width: w, height: 844 }); await phone.waitForTimeout(60); if (await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(`${hash} at ${w}`); }
+  }
+  check('No sideways scrolling from 360 to 1920 px', wide.length === 0, wide.join(', '));
+
+  // the stage must cost nothing once the picture has settled
+  await phone.setViewportSize({ width: 390, height: 640 });
+  await phone.goto(BASE + '#/studio');
+  let last = -1, still = false;
+  for (let i = 0; i < 30 && !still; i++) { const n = await phone.evaluate(() => window.__kitmiStage.draws); still = n === last; last = n; await phone.waitForTimeout(1500); }
+  check('The stage stops drawing after settling', still && last > 0, `${last} frames`);
+  await phone.close();
+};
+
+const noWebGL = async () => {
+  // without WebGL the rest of the app still works
+  const plain = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  watch(plain);
+  await plain.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...r) { return /webgl/.test(t) ? null : get.call(this, t, ...r); }; });
+  await plain.goto(BASE);
+  const picture = await plain.locator('.k-roomy > img').count();
+  await plain.fill('#idea', 'A small cottage');
+  await plain.press('#idea', 'Enter');
+  await plain.waitForSelector('[data-testid=facts]', { timeout: 20000 }).catch(() => {});
+  check('Works without WebGL', picture === 1 && await plain.locator('text=3D is not available').count() === 1 && await plain.locator('.k-dfront').count() === 4);
+  await plain.close();
+};
+
+const journey = async () => {
   await page.goto(BASE);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.waitForSelector('.hero-viewer canvas', { timeout: 20000 });
+  await page.waitForSelector('.k-roomy.is-home .k-stage canvas', { timeout: 20000 });
   await page.waitForTimeout(1500);
   await shot('01-landing');
-  check('Landing renders 3D showcase', await page.locator('.hero-viewer canvas').count() === 1);
+  check('Landing renders 3D showcase', await page.locator('.k-roomy.is-home .k-stage canvas').count() === 1);
+  await axe('Home');
 
   // Scenario A: a new design from the designer
-  await page.click('.chip >> nth=0');
-  await page.waitForSelector('.stage canvas', { timeout: 30000 });
-  await page.waitForTimeout(1500);
+  await page.click('text=Show me an idea');
+  await page.click('button[type=submit]:has-text("Build it")');
+  await page.waitForSelector('[data-testid=facts]', { timeout: 30000 });
+  await page.waitForTimeout(2500);
   const a = await statText();
   await shot('02-scenario-a-design');
   check('Scenario A: design generated with price', /pieces/.test(a) && /\$\d/.test(a), a.replace(/\n/g, ' | '));
-  check('Designer model button names the connected designer', /mock-designer/.test(`${await page.locator('.model-btn').innerText()} ${await page.locator('.model-btn').getAttribute('title')}`));
-  check('Reply says which designer made it', /Designed by/.test(await page.locator('.chat').textContent()));
+  check('The canvas is kept between Home and the studio', await page.locator('.k-stage canvas').count() === 1 && await page.evaluate(() => window.__kitmiStage.canvas.isConnected));
+  await axe('Studio');
+  await page.click('.k-link:has-text("Checked")');
+  await page.waitForTimeout(400);
+  check('Reply says which designer made it', /Designed by/.test(await page.locator('[data-testid=chat]').textContent()));
+  await axe('Story');
+  await shut();
+  await page.goto(BASE + '#/about');
+  await page.waitForSelector('[role=radio][aria-checked=true]');
+  check('Designer model button names the connected designer', /mock-designer/.test(await page.locator('[aria-label="Designer"] [role=radio][aria-checked=true]').innerText()));
+  await shot('15-prices');
+  await axe('Prices');
+  await page.click('.k-nav a:has-text("Build") >> visible=true');
+  await page.waitForSelector('[data-testid=facts]');
   const aPieces = Number((a.match(/(\d+)\s*pieces/) ?? [])[1]);
 
   // Scenario B: edits
   await send('Change the roof to red');
-  check('Edit keeps the design (same piece count after a colour change)', Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]) === aPieces);
+  check('Edit keeps the design (same piece count after a colour change)', await pieces() === aPieces);
   await send('Make it taller');
-  const b = await statText();
-  const bPieces = Number((b.match(/(\d+)\s*pieces/) ?? [])[1]);
+  const bPieces = await pieces();
+  await page.waitForTimeout(2000);
   await shot('03-scenario-b-modified');
   check('Scenario B: modification changes piece count', bPieces !== aPieces && bPieces > 0, `${aPieces} → ${bPieces}`);
 
   // smooth tiled tops on, then off again (later checks expect the plain model)
   await send('Give it a smooth tiled finish');
-  const tPieces = Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]);
+  const tPieces = await pieces();
+  await page.waitForTimeout(2000);
   await shot('03b-smooth-tiles');
   check('Smooth tiled tops add tile pieces', tPieces > bPieces, `${bPieces} → ${tPieces}`);
   await send('Show the studs again');
-  check('Tiles removed on request', Number(((await statText()).match(/(\d+)\s*pieces/) ?? [])[1]) === bPieces);
+  check('Tiles removed on request', await pieces() === bPieces);
 
-  // parts tab + instructions
-  await page.click('.tab:has-text("Parts")');
+  // versions: bring back the first design, then the latest one
+  await page.click('.k-link:has-text("Checked")');
   await page.waitForTimeout(300);
-  const rows = await page.locator('table.data tbody tr').count();
+  await page.locator('[aria-label="Versions"] [role=radio]').last().click();
+  await page.waitForTimeout(2500);
+  const nVersions = await page.locator('[aria-label="Versions"] [role=radio]').count();
+  check('Restoring a version brings its design back as a new version', await pieces() === aPieces && nVersions === 6, `${await pieces()} pieces, ${nVersions} versions`);
+  await page.locator('[aria-label="Versions"] [role=radio]').nth(1).click();
+  await page.waitForTimeout(2500);
+  await shut();
+
+  // parts list + instructions
+  await drawer('Pieces');
+  await axe('Pieces');
+  await page.click('text=Show part numbers');
+  await page.waitForTimeout(300);
+  const rows = await page.locator('table.k-table tbody tr').count();
   await shot('04-parts');
   check('Parts list shows rows', rows > 0, `${rows} lots`);
-  await page.click('.tab:has-text("Instructions")');
-  await page.waitForTimeout(500);
-  await page.click('button:has-text("Next ›")');
-  await page.click('button:has-text("Next ›")');
-  await page.waitForTimeout(500);
+  await page.click('text=Save the list');
+  const files = [];
+  for (const b of ['All pieces, CSV', 'Missing pieces, CSV', 'BrickLink wanted list']) {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click(`button:has-text("${b}")`)]);
+    files.push(readFileSync(await d.path(), 'utf8'));
+  }
+  const listed = files[0].trim().split('\n').slice(1).reduce((n, l) => n + Number(l.split(',')[2]), 0);
+  check('Three part-list exports download with every piece', listed === bPieces && /Part,Color/.test(files[1]) && /<ITEMID>/.test(files[2]), `${listed} pieces in the CSV`);
+  await drawer('Steps');
+  await axe('Steps');
+  await page.click('.k-steps button:has-text("Next")');
+  await page.click('.k-steps button:has-text("Next")');
+  await page.waitForTimeout(700);
   await shot('05-instructions-step3');
-  check('Instructions step navigation', /3/.test(await page.locator('.tab-body .price-big').first().innerText()));
+  check('Instructions step navigation', /^3$/.test((await page.locator('[data-testid=step]').innerText()).trim()));
   // printable manual with one rendered picture per step
   {
-    const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('button:has-text("Printable instructions")')]);
+    const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('button:has-text("Print them all") >> visible=true')]);
     await popup.waitForSelector('.step img', { timeout: 60000 }).catch(() => {});
     const imgs = await popup.locator('.step img').count();
     const stepsN = await popup.locator('.step').count();
     await popup.setViewportSize({ width: 1200, height: 900 });
     await popup.locator('.step >> nth=4').scrollIntoViewIfNeeded();
-    await popup.screenshot({ path: new URL('05b-printable-instructions.png', OUT).pathname.replace(/^\/([A-Z]:)/, '$1') });
+    await popup.screenshot({ path: fileURLToPath(new URL('05b-printable-instructions.png', OUT)) });
     check('Printable instructions have a picture per step', stepsN > 0 && imgs === stepsN, `${imgs} pictures / ${stepsN} steps`);
     await popup.close();
   }
-
-  // Customize
-  await page.click('.tab:has-text("Customize")');
+  await page.locator('.k-stack input').focus();
+  await page.keyboard.press('End');
+  await page.click('.k-steps button:has-text("Finish")');
   await page.waitForTimeout(300);
+  check('Finishing the last step says "You built it!"', (await page.locator('h1').innerText()) === 'You built it!');
+
+  // settings
+  await drawer('Tweak');
   await shot('06-customize');
+  await axe('Tweak');
+  const kitPrice = async () => (await page.locator('.k-dfront:has-text("Get it") i').innerText()).trim();
+  const before = await kitPrice();
+  await page.locator('select').selectOption('compatible');
+  await page.waitForTimeout(600);
+  const cheap = await kitPrice();
+  await page.locator('select').selectOption('genuine-house-stock');
+  await page.waitForTimeout(600);
+  check('Changing the supplier prices the open build again', cheap !== before && await kitPrice() === before, `${before} → ${cheap}`);
 
   // checkout
-  await page.click('button:has-text("Order…")');
-  await page.waitForSelector('.modal');
+  await drawer('Get it');
+  await axe('Get it');
+  await page.click('button:has-text("Review order")');
+  await page.waitForSelector('.k-modal');
+  await page.waitForTimeout(400);
   await shot('07-checkout');
-  await page.click('button:has-text("Place simulated order")');
+  await axe('Order');
+  await page.click('button:has-text("Place practice order")');
   await page.waitForTimeout(300);
-  check('Simulated checkout completes', await page.locator('text=Simulated order').count() > 0);
-  await page.click('.modal button:has-text("Done")');
+  check('Simulated checkout completes', await page.locator('.k-modal:has-text("Practice order placed")').count() > 0);
+  await page.click('.k-modal button:has-text("Done")');
 
   // Inventory: Scenario C/D
   await page.goto(BASE + '#/inventory');
+  await page.click('button:has-text("Add bricks")');
   await page.click('button:has-text("Sample starter tub")');
   await page.waitForTimeout(300);
   await shot('08-inventory');
-  check('Inventory shows sample collection', (await page.locator('table.data').count()) > 0);
+  check('Inventory shows sample collection', (await page.locator('.k-cells .k-cell').count()) > 0);
+  await axe('My bricks');
 
-  await page.goto(BASE + '#/studio');
-  await page.click('button:has-text("New")');
-  await send('Create something using only the pieces I already own');
-  await page.waitForTimeout(800);
+  await sendNew('Create something using only the pieces I already own');
+  await page.waitForTimeout(1500);
   const c = await statText();
   await shot('09-scenario-c-owned');
-  check('Scenario C: owned-only build has 0 missing', /\b0 missing/.test(c) || /Missing parts \$0/.test(c), c.replace(/\n/g, ' | '));
+  const own = c.match(/You have (\d+) of (\d+)/) ?? [];
+  check('Scenario C: owned-only build has 0 missing', own[1] !== undefined && own[1] === own[2] && /You have every piece/.test(c), c.replace(/\n/g, ' | '));
 
-  await page.click('button:has-text("New")');
-  await send('A small red house, use my bricks and buy the rest');
+  await sendNew('A small red house, use my bricks and buy the rest');
+  await page.waitForTimeout(1500);
   const d = await statText();
   await shot('10-scenario-d-hybrid');
-  check('Scenario D: hybrid shows missing count', /missing/.test(d), d.replace(/\n/g, ' | '));
+  check('Scenario D: hybrid shows missing count', /You have \d+ of \d+/.test(d) && /Missing pieces \$\d/.test(d), d.replace(/\n/g, ' | '));
 
   // Scenario E: an unclear request gets a question, not a made-up design
-  await page.click('button:has-text("New")');
-  await send('asdf');
-  check('Scenario E: unclear request gets a question', /What would you like me to build/.test(await page.locator('.chat').innerText()));
+  await sendNew('asdf');
+  check('Scenario E: unclear request gets a question', /What would you like me to build/.test(await page.locator('main').innerText()) && await page.locator('[data-testid=facts]').count() === 0);
 
   // Scenario F
-  await page.click('button:has-text("New")');
-  await send('A big cottage for under $5');
-  await page.click('.tab:has-text("Overview")');
-  await page.waitForTimeout(300);
+  await sendNew('A big cottage for under $5');
+  await page.waitForTimeout(2500);
   await shot('12-scenario-f-impossible');
-  check('Scenario F: impossible budget disclosed', (await page.locator('text=Constraint not met').count()) > 0);
+  check('Scenario F: impossible budget disclosed', (await page.locator('text=Not everything fits yet').count()) > 0 && /over your \$5 budget/.test(await page.locator('main').innerText()));
 
   // brick selection
-  const canvas = page.locator('.stage canvas');
-  const box = await canvas.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const box = await page.locator('.k-stage canvas').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.4);
   await page.waitForTimeout(400);
-  check('Clicking the model selects a brick', (await page.locator('.brick-info').count()) > 0);
+  check('Clicking the model selects a brick', (await page.locator('[data-testid=brick]').count()) > 0);
 
   // persistence + inventory never consumed by previews/orders
   await page.waitForTimeout(400); // debounced save
   await page.goto(BASE + '#/projects');
   await page.reload();
-  await page.waitForSelector('.project-row', { timeout: 5000 }).catch(() => {});
-  const nProjects = await page.locator('.project-row').count();
+  await page.waitForSelector('[data-testid=project]', { timeout: 5000 }).catch(() => {});
+  const nProjects = await page.locator('[data-testid=project]').count();
   check('Projects persist across reload', nProjects >= 5, `${nProjects} projects`);
-  check('Simulated order listed', (await page.locator('text=Simulated orders').count()) > 0);
+  check('Simulated order listed', (await page.locator('text=Practice orders').count()) > 0 && (await page.locator('.k-table tbody tr:has-text("SIM-")').count()) === 1);
+  await page.waitForSelector('[data-testid=project] img', { timeout: 30000 }).catch(() => {});
+  await shot('11-shelf');
+  await axe('Shelf');
   await page.goto(BASE + '#/inventory');
-  const invTotal = await page.locator('.page-head .price-big').innerText();
+  const invTotal = await page.locator('[data-testid=brick-count]').innerText();
   check('Inventory unchanged after designing (358 pieces)', /^358\b/.test(invTotal.trim()), invTotal.replace(/\n/g, ' '));
-  // corrupted storage must not crash the app
-  await page.evaluate(() => localStorage.setItem('kitmi:v2', JSON.stringify({ projects: 'oops', inventory: 5 })));
-  await page.reload();
-  await page.waitForTimeout(500);
-  check('Survives malformed saved state', (await page.locator('.topbar').count()) === 1);
 
-  // mobile
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(BASE);
-  await page.waitForTimeout(1200);
-  await shot('13-mobile-landing');
-  await page.goto(BASE + '#/studio');
-  await page.waitForTimeout(1500);
-  await shot('14-mobile-studio');
-} catch (e) {
-  check('Walkthrough completed without exceptions', false, String(e).slice(0, 300));
+};
+
+// three separate browser sessions, so they can run at the same time
+const part = (name, fn) => fn().catch((e) => check('Walkthrough completed without exceptions', false, `${name}: ${String(e).slice(0, 1500)}`));
+try {
+  await Promise.all([part('journey', journey), part('other sizes', otherSizes), part('no WebGL', noWebGL)]);
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools|GPU stall|WebGL/i.test(e));
+  const skipped = errors.filter((e) => !relevant.includes(e));
+  if (skipped.length) console.log('ignored:', [...new Set(skipped)].join(' || ').slice(0, 600));
   check('No console errors', relevant.length === 0, relevant.slice(0, 5).join(' || '));
   await browser.close();
   // kill whole process trees first (on Windows the shell wrapper's children would otherwise be orphaned)
