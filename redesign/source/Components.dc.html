@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Working parts</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./kitmi/kitmi.css">
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Onest:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#FAF9F5}
+a{color:#3F3594}a:hover{color:#2B2456}
+</style>
+</helmet>
+<div class="k" style="min-height: 1130px; box-sizing: border-box; padding: 64px 72px; display: flex; flex-direction: column; gap: 40px"><div><h1 class="k-d2">Try the parts</h1><p style="margin-top: 12px; font-size: 19px; max-width: 900px">Everything here works. Press, drag, type.</p></div><div style="display: grid; grid-template-columns: 300px 1fr 1fr; gap: 56px">
+<div><h2 class="k-h3">The Stack</h2><p class="k-sm" style="margin: 4px 0 18px">Kitmi’s signature control. One plate per step, floor at the bottom. Drag it, or use the arrow keys.</p><div style="display: flex; gap: 22px; height: 420px"><div class="k-stack"><sc-for list="{{ stack }}" as="s" hint-placeholder-count="26"><i class="{{ s.c }}"></i></sc-for><input type="range" min="1" max="26" value="{{ step }}" onChange="{{ onStep }}" aria-label="Step"></div><p style="align-self: center"><span class="k-num" style="font-size: 72px; line-height: 1">{{ step }}</span><br>of 26</p></div></div>
+<div style="display: grid; gap: 34px; align-content: start"><div><h2 class="k-h3" style="margin-bottom: 14px">Words become pieces</h2><div class="k-heard" style="padding: 0 10px; min-height: 44px"><sc-for list="{{ words }}" as="w" hint-placeholder-count="2"><span class="k-word {{ w.c }}">{{ w.t }}</span></sc-for></div><div class="k-tray k-prompt"><textarea rows="1" aria-label="Your idea" value="{{ text }}" onChange="{{ onText }}"></textarea></div><p class="k-sm" style="margin-top: 8px">Type a size, a budget or “my bricks” and it snaps on.</p></div>
+<div><h2 class="k-h3" style="margin-bottom: 14px">Rail</h2><div class="k-pick"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.go }}" aria-pressed="{{ m.on }}">{{ m.t }}</button></sc-for></div></div>
+<div><h2 class="k-h3">Slider</h2><input class="k-range" type="range" min="40" max="800" step="20" value="{{ size }}" onChange="{{ onSize }}" aria-label="Pieces"><p><span class="k-num">{{ size }}</span> pieces</p></div></div>
+<div style="display: grid; gap: 34px; align-content: start"><div><h2 class="k-h3" style="margin-bottom: 8px">Stud switch</h2><label class="k-tog"><input type="checkbox" checked="{{ a }}" onChange="{{ ta }}"><span class="t"></span><b>Smooth tops</b></label><label class="k-tog"><input type="checkbox" checked="{{ b }}" onChange="{{ tb }}"><span class="t"></span><b>Color swaps</b></label></div>
+<div><h2 class="k-h3" style="margin-bottom: 14px">Loader</h2><div style="background: #AFA8F5; border-radius: 10px; padding: 34px; display: grid; place-items: center"><svg class="k-mark" data-s="{{ shape }}" viewBox="0 0 4 4" width="130" height="130" aria-hidden="true"><g class="a"><rect x="-.56" y="-.95" width="1.12" height="1.9" rx=".14" fill="#5548BD"></rect><circle r=".27" fill="#AFA8F5"></circle></g><g class="b"><rect x="-.56" y="-.95" width="1.12" height="1.9" rx=".14" fill="#5548BD"></rect><circle r=".27" fill="#AFA8F5"></circle></g><g class="c"><path d="M-.87-.87H.72L-.87.72Z" fill="#FFE174" stroke="#FFE174" stroke-width=".16" stroke-linejoin="round"></path></g><g class="d"><path d="M-.87-.87H.72L-.87.72Z" fill="#FAF9F5" stroke="#FAF9F5" stroke-width=".16" stroke-linejoin="round"></path></g></svg></div><p class="k-sm" style="margin-top: 8px">The mark tries ideas while the designer works.</p></div></div></div>
+<div><h2 class="k-h3" style="margin-bottom: 12px">Drawers</h2><div class="k-lip"></div><div class="k-drawers"><sc-for list="{{ drawers }}" as="d" hint-placeholder-count="4"><button class="k-dfront" onClick="{{ d.go }}" aria-expanded="{{ d.on }}"><span><b>{{ d.t }}</b><i>{{ d.s }}</i></span></button></sc-for></div><sc-if value="{{ open }}" hint-placeholder-val="{{ true }}"><div class="k-open" style="--dh: 150px; padding: 24px"><p class="k-h3">{{ open }}</p><p style="margin-top: 6px">Drawers push the bench up. The build shrinks to stay in view and nothing covers it.</p></div></sc-if></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1130}}'>
+class Component extends DCLogic {
+  state = { step: 14, text: 'a lighthouse, 150 pieces, under $60', m: 1, size: 160, a: true, b: false, d: 0, sh: 0 };
+  componentDidMount(){ const q = matchMedia('(prefers-reduced-motion: reduce)'); this.t = setInterval(() => { if (!q.matches) this.setState(s => ({sh:(s.sh+1)%4})); }, 1200); }
+  componentWillUnmount(){ clearInterval(this.t); }
+  renderVals(){ const s=this.state, set=o=>this.setState(o), t=s.text, w=[]; const a=t.match(/(\d{2,4})\s*(pieces?|bricks)/i), b=t.match(/\$\s?(\d+)/); const n=t.split(/,|about|under|using/)[0].trim(); if(n) w.push({t:n.slice(0,24),c:''}); if(a) w.push({t:a[1]+' pieces',c:'b'}); if(/my|own/i.test(t)) w.push({t:'my bricks first',c:'b'}); if(b) w.push({t:'up to $'+b[1],c:'b'});
+    const D=[['Steps','26, one at a time'],['Pieces','102 in 24 kinds'],['Get it','Full kit $59.99'],['Tweak','Bricks, size, finish']];
+    return { step:s.step, onStep:e=>set({step:+e.target.value}), stack:Array.from({length:26},(_,i)=>({c:i+1===+s.step?'now':i+1<s.step?'on':''})), text:t, onText:e=>set({text:e.target.value}), words:w, modes:['All new','Mine + new','Only mine'].map((x,i)=>({t:x,on:s.m===i?'true':'false',go:()=>set({m:i})})), size:s.size, onSize:e=>set({size:+e.target.value}), a:s.a, b:s.b, ta:()=>set({a:!s.a}), tb:()=>set({b:!s.b}), shape:['k','fox','house','bridge'][s.sh], open:s.d==null?'':D[s.d][0], drawers:D.map((d,i)=>({t:d[0],s:d[1],on:s.d===i?'true':'false',go:()=>set({d:s.d===i?null:i})})) }; }
+}
+</script>
+</body>
+</html>
