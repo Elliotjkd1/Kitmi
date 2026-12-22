@@ -73,9 +73,10 @@ export default function StudioView(p: StudioProps) {
               {!(narrow && drawer) && <p data-testid="facts" style={{ marginTop: 10, fontWeight: 500 }}>{factsLine(result)}</p>}
               {!stop && !drawer && (
                 <>
-                  {infeasible && <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>Not everything fits yet</b><br /><span className="k-sm">{result.messages[0]}</span><br /><button type="button" className="k-link" style={{ padding: 0 }} onClick={() => setDrawer('price')}>See other ways</button></div>}
+                  {infeasible && <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>Not everything fits yet</b><br />{!narrow && <><span className="k-sm">{result.messages[0]}</span><br /></>}<button type="button" className="k-link" style={{ padding: 0 }} onClick={() => setDrawer('price')}>See other ways</button></div>}
                   <div style={{ marginTop: 14 }}><Button tone="go" size="lg" onClick={() => setStep(1)}>Start building</Button></div>
-                  <button type="button" className="k-link" style={wobbly ? { color: 'var(--warn)', textDecorationColor: 'currentColor' } : undefined} onClick={() => setDrawer('story')}>{wobbly ? 'Checked: may be wobbly' : 'Checked: every piece connects'}</button>
+                  {/* phones: keep the model clear of text; the checks are also in the Story */}
+                  {!(narrow && infeasible && !wobbly) && <button type="button" className="k-link" style={wobbly ? { color: 'var(--warn)', textDecorationColor: 'currentColor' } : undefined} onClick={() => setDrawer('story')}>{wobbly ? 'Checked: may be wobbly' : 'Checked: every piece connects'}</button>}
                 </>
               )}
               {stop && !(narrow && drawer) && (

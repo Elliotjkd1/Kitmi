@@ -11,7 +11,7 @@ export default function GetIt({ result, product, setProduct, onApply, onOrder }:
   const { state: { pricing } } = useStore();
   const { quotes, intent, alternatives } = result;
   const buy = toBuy(result), mine = have(result), q = quotes[product], sup = SUPPLIERS[pricing.supplier];
-  const rows = costRows(q), widest = Math.max(...rows.map((r) => r.amount), 0.01);
+  const rows = costRows(q), widest = Math.max(...rows.map((r) => r.amount).filter(Number.isFinite), 0.01);
   const stop = blocker(result);
   const saved = quotes.kit.price - (buy ? quotes.missing.price : 0);
   const price = (n: number) => <span className="k-num" style={{ fontSize: 26 }}>{n ? money(n) : '$0'}</span>;
@@ -36,7 +36,7 @@ export default function GetIt({ result, product, setProduct, onApply, onOrder }:
         <h2 className="k-h" data-testid="price">{money(q.price)}</h2>
         <p className="k-sm k-mut" style={{ margin: '4px 0 12px' }}>Estimate, not a live quote.{product !== 'digital' && ` Pieces from ${sup.short}.`}{intent.budget !== undefined && ` Your limit is $${intent.budget}${intent.budgetScope === 'additional' ? ' for new pieces' : ''}.`}</p>
         <div style={{ display: 'grid', gap: 3 }}>{rows.map((c) => (
-          <div key={c.label} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15 }}><span aria-hidden="true" style={{ flex: 'none', width: Math.round((c.amount / widest) * 130), minWidth: 4, height: 16, borderRadius: 3, background: c.color }} /><span className="k-grow">{c.label}</span><b>{money(c.amount)}</b></div>))}</div>
+          <div key={c.label} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15 }}><span aria-hidden="true" style={{ flex: 'none', width: Math.round(((c.amount || 0) / widest) * 130), minWidth: 4, height: 16, borderRadius: 3, background: c.color }} /><span className="k-grow">{c.label}</span><b>{money(c.amount)}</b></div>))}</div>
         <div className="k-row k-wrap" style={{ marginTop: 18 }}>
           <Button tone={stop ? undefined : 'go'} size="lg" disabled={!!stop || !Number.isFinite(q.price)} onClick={onOrder}>Review order</Button>
           <button type="button" className="k-link" onClick={() => go('about')}>How prices work</button>
