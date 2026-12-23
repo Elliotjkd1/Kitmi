@@ -1,5 +1,5 @@
 import type { Cell, ColorId, InventoryMode, PartDef, PartId, Placement } from './types';
-import { PART_BY_ID, RECT_BRICKS, RECT_PLATES, colorDistance, isAvailable } from './catalog';
+import { BACKING_PLATES, PART_BY_ID, RECT_BRICKS, RECT_PLATES, colorDistance, isAvailable } from './catalog';
 import { FACING_VEC } from './primitives';
 import { VoxelGrid } from './voxel';
 
@@ -10,6 +10,7 @@ export interface DecomposeOptions {
   mode: InventoryMode;
   stock: Stock | null; // owned inventory (copied; never mutated)
   allowColorSubstitution: boolean;
+  bigPlates?: boolean; // flat pictures: large backing plates hold the layers together
   variant: number; // alters orientation preference / scan order to explore alternative layouts
   maxLen?: number; // longest part allowed (studs); 4 gives realistic, detailed builds
 }
@@ -85,7 +86,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
     const parity = (y + opts.variant) % 2;
     const plateLayer = grid.plates.has(y);
     // a plate layer uses plates only (slope cells become plates too); maxLen keeps parts small for detail
-    const RECTS = plateLayer ? RECT_PLATES : RECT_BRICKS.filter((p) => Math.max(p.w, p.d) <= (opts.maxLen ?? 99)); // plates may stay long
+    const RECTS = plateLayer ? (opts.bigPlates ? BACKING_PLATES : RECT_PLATES) : RECT_BRICKS.filter((p) => Math.max(p.w, p.d) <= (opts.maxLen ?? 99)); // plates may stay long
     const cellAt = (x: number, z: number) => grid.get(x, y, z);
     const free = (x: number, z: number) => { const c = grid.get(x, y, z); return !!c && c.kind !== 'detail' && c.kind !== 'reserved' && !assigned.has(VoxelGrid.key(x, y, z)); };
 
@@ -107,6 +108,21 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
         continue;
       }
       if (usable('3040', c.color)) place('3040', c.color, x0, y, z0, fx === 0 ? 1 : 2, fx === 0 ? 2 : 1, fx === 0 ? 0 : 90, c.feature, c.color, c.facing);
+    }
+
+    // ---- 1b. the backing of a flat picture: big plates on a grid that shifts half a plate on every other layer, so no
+    // seam runs through both layers
+    if (opts.bigPlates && plateLayer) {
+      const off = y % 2 === 0 ? 0 : 4;
+      for (const part of RECTS.filter((p) => p.w >= 4 && p.d >= 4)) for (const [w, d, rot] of (part.w === part.d ? [[part.w, part.d, 0]] : [[part.w, part.d, 0], [part.d, part.w, 90]]) as [number, number, 0 | 90][]) {
+        const step = part.w === 8 && part.d === 8 ? 8 : 4;
+        for (const [x, z, c] of cells) {
+          if ((x - off) % step || (z - off) % step || !usable(part.id, c.color)) continue;
+          let fits = true;
+          for (let i = 0; i < w && fits; i++) for (let j = 0; j < d; j++) if (!free(x + i, z + j) || cellAt(x + i, z + j)!.color !== c.color) { fits = false; break; }
+          if (fits) place(part.id, c.color, x, y, z, w, d, rot, c.feature, c.color);
+        }
+      }
     }
 
     // ---- 2. rectangular bricks
@@ -168,7 +184,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
       const axisX = runX >= runZ;
       const runStart = axisX ? !sameAt(x - dir, z) : !sameAt(x, z - dir);
       const bridgesAvailable = geo.some((cd) => { const [x0, z0] = originOf(cd); return distinctBelow(x0, y, z0, cd.w, cd.d) >= 2; });
-      if (parity === 1 && runStart && Math.max(runX, runZ) >= 4 && !bridgesAvailable) {
+      if (!(opts.bigPlates && plateLayer) && parity === 1 && runStart && Math.max(runX, runZ) >= 4 && !bridgesAvailable) {
         const short = geo.filter((cd) => (axisX ? cd.w : cd.d) <= 2);
         if (short.length) geo = short;
       }

@@ -4,6 +4,8 @@ import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } fr
 import { layerOffsets, partHeight } from './heights';
 import type { Placement } from './types';
 import { LIMITS } from './script';
+import { letterMap, qualityReport } from './quality';
+import { gapText } from './sourcing';
 import { components, connectionGraph } from './validate';
 import type { DesignResult } from './generate';
 import type { Stock } from './decompose';
@@ -15,14 +17,14 @@ import type { Stock } from './decompose';
  * Nothing here pretends to be a model: this file only defines the prompt, the answer format and the checks.
  */
 
-const OP_FIELDS = ['op', 'x', 'y', 'z', 'w', 'h', 'd', 'x2', 'z2', 'r', 'color', 'color2', 'part', 'style', 'hollow', 'label'] as const;
+const OP_FIELDS = ['op', 'x', 'y', 'z', 'w', 'h', 'd', 'x2', 'z2', 'r', 'color', 'color2', 'part', 'style', 'points', 'hollow', 'label'] as const;
 
 const OP_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: [...OP_FIELDS],
   properties: {
-    op: { type: 'string', enum: ['box', 'wall', 'cylinder', 'roof', 'dome', 'cut', 'paint', 'part', 'base'] },
+    op: { type: 'string', enum: ['box', 'wall', 'cylinder', 'roof', 'dome', 'cut', 'paint', 'part', 'base', 'relief'] },
     x: { type: 'integer' }, y: { type: 'integer' }, z: { type: 'integer' },
     w: { type: 'integer' }, h: { type: 'integer' }, d: { type: 'integer' },
     x2: { type: 'integer' }, z2: { type: 'integer' },
@@ -31,6 +33,7 @@ const OP_SCHEMA = {
     color2: { type: 'string' },
     part: { type: 'string' },
     style: { type: 'string' },
+    points: { type: 'array', items: { type: 'number' } },
     hollow: { type: 'boolean' },
     label: { type: 'string' },
   },
@@ -44,12 +47,16 @@ export const DESIGN_SCHEMA = {
     reply: { type: 'string', description: 'Empty when you produced a design. A short question when the request is unclear or not buildable (then ops is empty).' },
     plan: {
       type: 'object', additionalProperties: false,
-      required: ['definingFeatures', 'mustSee', 'view', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
+      required: ['readAs', 'kind', 'known', 'landmarks', 'definingFeatures', 'mustSee', 'view', 'scale', 'silhouette', 'palette', 'focalPoint', 'passes'],
       description: 'Your design plan, written BEFORE the ops. Keep it short.',
       properties: {
+        readAs: { type: 'string', description: 'What the customer means, in your own words. Resolve typing and dictation mistakes to the real subject they most likely mean ("house of arteries from dune" = House Atreides of Dune).' },
+        kind: { type: 'string', enum: ['object', 'creature', 'character', 'building', 'vehicle', 'scene', 'emblem'], description: '"emblem" for any logo, crest, badge, flag, symbol, sign, lettering or flat picture.' },
+        known: { type: 'string', description: 'What the real subject looks like, from what you know: outline, proportions (as ratios), pose, colours, and what sets it apart from its nearest lookalike.' },
+        landmarks: { type: 'array', items: { type: 'string' }, description: '4-8 separate parts someone would need to see to name the subject without being told ("hooked beak", "spread wing feathers", "fanned tail"). Each is built by its own ops and its words appear in their labels.' },
         definingFeatures: { type: 'array', items: { type: 'string' }, description: '3-6 features that make the subject instantly recognisable and charming.' },
         mustSee: { type: 'array', items: { type: 'string' }, description: 'Up to 3 features a buyer must see in the opening front view. Each must be a word or phrase that appears in the labels of the ops that build it (e.g. "fox", "awning"). When the customer asks for several of something ("two fish"), say the number ("two fish") and give each one its own ops with distinct labels ("fish 1", "fish 2").' },
-        view: { type: 'string', enum: ['three-quarter', 'front', 'side'], description: 'The opening camera. "front" looks square at the south (+z) face from near eye level, "side" at the east (+x) face; use one of them when the customer asks to see something from the pavement, the street, track level or the side, and put those features on that face. Otherwise "three-quarter" (south-east, above).' },
+        view: { type: 'string', enum: ['three-quarter', 'front', 'side', 'top'], description: 'The opening camera. "top" looks down on a flat picture (always use it for an emblem). "front" looks square at the south (+z) face from near eye level, "side" at the east (+x) face; use one of them when the customer asks to see something from the pavement, the street, track level or the side, and put those features on that face. Otherwise "three-quarter" (south-east, above).' },
         scale: { type: 'string', description: 'Chosen scale and why it fits those features (e.g. "minifigure scale: door 4 wide x 6 tall").' },
         silhouette: { type: 'string', description: 'Main volumes and outline seen from the front and side.' },
         palette: { type: 'array', items: { type: 'string' }, description: '3-6 catalogue colours with their roles.' },
@@ -70,7 +77,7 @@ export const DESIGN_SCHEMA = {
   },
 } as const;
 
-export interface DesignPlan { definingFeatures: string[]; mustSee: string[]; view: ViewName; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
+export interface DesignPlan { readAs: string; kind: string; known: string; landmarks: string[]; definingFeatures: string[]; mustSee: string[]; view: ViewName; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] }
 
 export interface DesignResponse {
   reply: string; plan: DesignPlan; title: string; summary: string; mode: InventoryMode; budget: number; budgetScope: 'total' | 'additional';
@@ -87,7 +94,16 @@ DESIGN QUALITY COMES BEFORE SIZE — ALWAYS
 - Cute and charming beats realistic and massive: chunky friendly proportions, a warm palette with one or two accent colours, little stories (a cat on the step, flower boxes, a lantern, a bench, a mailbox).
 - Treat an approximate piece count as guidance only. Honour explicit limits (budget, "under N pieces", owned bricks only). When they conflict with the design, keep the design and say what you traded in summary. Cut hidden filler and repetitive area first, never the details.
 
+THE HOUSE STANDARD: A SET A SHOP WOULD SELL
+Every design must hold up next to an official boxed set. Before you answer, picture it on a shop shelf: if a buyer would say "that is just stacked blocks", redesign it.
+- Shape the form with the part that has that form. Curves are curve_*, arches are arch_*, tapers are wedges and slopes, columns are round_2x2, points are cone or cheese, vents are grille. Plain cubes are for what is truly square.
+- Use many different kinds of piece: at least 5 kinds of shaped or special part in a design over 100 pieces and 8 over 250, each where the form asks for it, never scattered as decoration.
+- No empty walls: a surface larger than about 8 x 8 studs gets depth, trim, texture, an opening or a second tone.
+- Layer it: a main volume, a secondary volume, then surface relief one plate or one stud deep, then small accents.
+- Recognizable first: someone who has not read the request must be able to name the subject from the finished model.
+
 PLAN FIRST (fill "plan" before writing ops)
+0. Understand: write readAs, kind, known and landmarks first. Recall the real subject before you draw anything; a generic version ("a bird", "a car") is a failure when a specific one was asked for.
 1. Defining features: what makes this subject recognisable and lovable? 3-6 of them.
 2. Scale: pick the scale that lets those features read. Minifigure scale for buildings and vehicles (door 4 wide x 6 tall, a storey 6-8 layers); smaller "micro" scale only when asked.
 3. Silhouette and major volumes: avoid a single box. Use offsets, a projecting bay or porch, intersecting roofs, a tower, a lean-to, overhangs, steps up and down.
@@ -113,11 +129,21 @@ OPERATIONS (applied in order; later ops overwrite earlier cells). Every op has e
 - paint: recolours existing cells in a box (timber framing, trim, stripes, signs). Never creates cells.
 - part: places ONE real special part whole at min corner (x,y,z). part = its name below; style = the direction it faces: S (front, default), N, E or W; color = main colour; color2 = second colour where noted. It replaces wall cells where it sits, so put windows and doors straight into walls, no cut needed. It must rest on something (a wall course or the ground) and anything above it rests on its top.
 ${parts}
+- relief: one flat shape in a picture that lies on the table, drawn as an outline seen from above. points = [x1, z1, x2, z2, ...] in studs, in order around the shape, not closed (or points [] with centre x, z and radius r for a disc; hollow = true with w = band width makes a ring). y = first plate layer (0 = lowest), h = how many plate layers. style "mirror" also draws the shape flipped across the vertical line x = x2. The top of the picture is north (small z). Real wedge and round-corner plates are fitted along the edges.
 - base: display base under the whole model; w = margin in studs (0-4).
 
 TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
 - color2 mixes a second colour into about a third of that op's cells: shingled roofs (Red + Dark Red), weathered stone (Light Bluish Gray + Dark Bluish Gray), brick (Dark Red + Red), foliage (Green + Bright Green).
 - style "masonry" (box, wall, cylinder) builds visible 1x2 bricks as masonry-profile bricks: chimneys, stone bases, garden walls.
+
+EMBLEMS, LOGOS, CRESTS, SIGNS, FLAT PICTURES (plan.kind "emblem", plan.view "top")
+- Build them only from relief ops, plus small parts on top (round_tile, round_tile_2x2, tile_1x2, cheese). No boxes, no base op.
+- Size 28 to 44 studs across. Thinner than 2 studs disappears, so scale up until the finest line is 2 studs wide.
+- Layers: a backing shape first (y 0, h 2: a shield, disc or the subject's own outline 2 studs bigger all round). Then the main figure at y 2 in a colour that contrasts strongly with the backing. Then inner drawing at y 3 (feathers, folds, face planes), then marks at y 4 (eye, beak edge, highlights). Every shape must lie over a shape one layer below.
+- Contrast carries the picture: neighbouring shapes differ in colour, or leave a gap at least 1 stud wide that shows the layer below. Separate feathers, fingers and folds by such gaps.
+- Draw like a logo designer: 12 to 40 shapes, long confident straight edges at slopes of 1:1, 1:2, 1:3 and 1:4 (real wedge plates follow those exactly), corners on whole studs, tapering points, a clear centre line. Use style "mirror" for symmetrical figures so both halves match.
+- A bird of prey, for example: wings as 4-7 separate long tapering feathers each, stepped in length, rising or sweeping from the shoulder; a broad chest that narrows down; a small head turned in profile with a flat brow and a hooked beak that overhangs; a fanned tail in 3-5 blades; talons if the pose shows them. Not a cross, not a plane, not a block with two arms.
+- Fictional houses, teams and clubs: capture what everyone knows the emblem by (its animal or object, pose, frame, mood and the asked colours) in an original drawing at full detail. Do not trace one particular official artwork, and say in summary that it is an original crest inspired by the subject. A real company's registered logo: do not copy it; make a sign about what the company or product is, and say so.
 
 SPEND PIECES WHERE THEY SHOW (how official sets are designed)
 - Ground is one thin layer: the base op, plus at most one plate-height layer of accents on it (a path, a few tiles, flowers, a fence). Never stack grass, lawn or terrain boxes, and never fill a hill solid: a raised area is a hollow shell or a few steps.
@@ -143,7 +169,7 @@ SHOWING WHAT MATTERS
 - Vehicles: use wheel_pair for every axle (real wheels and tyres), with the body on the holder's middle columns and wheel arches left empty above the wheels.
 
 REAL PARTS ONLY
-- Everything becomes genuine catalogue parts: bricks up to 1x4 (small parts) or larger when the customer wants the fewest pieces, plates, 45° slopes, tiles, round bricks and the special parts above. Never describe parts that are not in this list. If the subject needs a mechanism (hinges, wheels that turn, opening doors), design the look and say in summary that the mechanism is not modelled.
+- Everything becomes real catalogue parts: bricks up to 1x4 (small parts) or larger when the customer wants the fewest pieces, plates, 45° slopes, tiles, round bricks and the special parts above. Never describe parts that are not in this list. If the subject needs a mechanism (hinges, wheels that turn, opening doors), design the look and say in summary that the mechanism is not modelled.
 
 COLOURS (use these names exactly): ${colors}.
 
@@ -199,7 +225,7 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
     const op = (o && typeof o === 'object' ? o : {}) as Partial<BuildOp>;
     return {
       op: str(op.op, 12) as BuildOp['op'], x: n0(op.x), y: n0(op.y), z: n0(op.z), w: n0(op.w), h: n0(op.h), d: n0(op.d),
-      x2: n0(op.x2), z2: n0(op.z2), r: n0(op.r), color: str(op.color, 40), color2: str(op.color2, 40), part: str(op.part, 24), style: str(op.style, 12), hollow: !!op.hollow, label: str(op.label, 40),
+      x2: n0(op.x2), z2: n0(op.z2), r: n0(op.r), color: str(op.color, 40), color2: str(op.color2, 40), part: str(op.part, 24), style: str(op.style, 12), ...(op.op === 'relief' ? { points: (Array.isArray(op.points) ? op.points : []).slice(0, 160).map(n0) } : {}), hollow: !!op.hollow, label: str(op.label, 40),
     };
   });
   const reply = str(r.reply, 600).trim();
@@ -208,7 +234,7 @@ export function responseToIntent(raw: unknown, current: DesignIntent | null): { 
   const budget = n0(r.budget) > 0 ? Math.round(n0(r.budget) * 100) / 100 : undefined;
   const pl = (r.plan && typeof r.plan === 'object' ? r.plan : {}) as Partial<DesignPlan>;
   const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 8).map((x) => str(x, 160)).filter(Boolean) : []);
-  const plan: DesignPlan = { definingFeatures: list(pl.definingFeatures), mustSee: list(pl.mustSee).slice(0, 3), view: viewOf(pl.view), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
+  const plan: DesignPlan = { readAs: str(pl.readAs, 200), kind: str(pl.kind, 20), known: str(pl.known, 500), landmarks: list(pl.landmarks), definingFeatures: list(pl.definingFeatures), mustSee: list(pl.mustSee).slice(0, 3), view: viewOf(pl.view), scale: str(pl.scale, 200), silhouette: str(pl.silhouette, 300), palette: list(pl.palette), focalPoint: str(pl.focalPoint, 200), passes: list(pl.passes) };
   const script: BuildScript = { title: str(r.title, 80) || current?.title || 'Untitled design', summary: str(r.summary, 400), ops, plan };
   return {
     reply,
@@ -286,7 +312,11 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   if (roofs && !r.placements.some((p) => PART_BY_ID[p.part]?.look === 'door' || PART_BY_ID[p.part]?.look?.includes('window')))
     out.push({ weight: 1, text: 'This building has no real door or windows. Add door and window parts into the walls.' });
   else if (n > 60 && details === 0) out.push({ weight: 1, text: 'No special detail parts were used. Add a few (windows, door, flowers, round tiles, a figure) where they suit the subject.' });
-  if (r.dims.h <= 2 && n > 20) out.push({ weight: 1, text: 'The model is almost flat. Give it height and depth.' });
+  const relief = r.intent.script.ops.some((o) => o.op === 'relief');
+  if (!relief && r.dims.h <= 2 && n > 20) out.push({ weight: 1, text: 'The model is almost flat. Give it height and depth.' });
+  const gaps = gapText(r.sourcing);
+  if (gaps) out.push({ weight: 2, text: gaps });
+  for (const text of qualityReport(r)) out.push({ weight: 1, text });
   return out;
 }
 
@@ -422,6 +452,12 @@ export function groundReport(r: DesignResult): string | null {
   for (const p of g) per.set(p.feature, (per.get(p.feature) ?? 0) + 1);
   const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f, c]) => `"${f}" ${c}`).join(', ');
   return `${g.length} of ${n} parts (${pct}%) are ground, stacked in ${layers} layer(s) (${top}). Ground adds little: keep one base layer and at most one plate layer of accents (path, tiles, flowers), make any raised ground hollow, and spend those pieces on visible detail in the subject.`;
+}
+
+/** Everything the designer gets back for a revision: its script, what is wrong, and what the result looks like. */
+export function revisionNotes(r: DesignResult, problems: string[]): string {
+  const map = letterMap(r);
+  return `Your script:\n${JSON.stringify(r.intent.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}${map ? `\n\nWhat your build looks like now, one letter per stud. Compare it with "known" and "landmarks" in your plan, and redraw what does not read:\n${map}` : ''}`;
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }

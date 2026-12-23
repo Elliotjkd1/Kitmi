@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { critique, preferRevision } from '../engine/designer';
+import { critique, preferRevision, revisionNotes } from '../engine/designer';
 import { generateDesign, type DesignResult } from '../engine/generate';
 import { effectiveStock } from '../engine/inventory';
 import type { DesignIntent } from '../engine/types';
@@ -177,19 +177,19 @@ export function useDesigner() {
       const one = build(chosen);
       let problems = critique(one);
       const notes = [`Designed by ${first.model || use.label}.`];
-      // round 2: send the engine's findings back for one revision, keep whichever result checks out better
-      if (problems.length) {
+      // rounds 2 and 3: send the engine's findings back, keep whichever result checks out better, stop when nothing is
+      // left to improve or a revision did not help
+      for (let round = 0, best = one; round < 2 && problems.length; round++) {
         at('fix', `The check found ${problems.length} thing${problems.length === 1 ? '' : 's'} to improve; the designer is reworking ${problems.length === 1 ? 'it' : 'them'}.`);
         try {
-          const second = await aiDesign(text, current, have, `Your script:\n${JSON.stringify(chosen.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}`, use.id, ctl.signal);
-          if (second.intent) {
-            const two = build(second.intent);
-            if (preferRevision(one, two)) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; problems = critique(two); }
-            else notes.push('A revision was tried but checked out worse, so the first version is shown.');
-          }
-        } catch (e) { if (ctl.signal.aborted) throw e; notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
-        if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);
+          const second = await aiDesign(text, current, have, revisionNotes(best, problems), use.id, ctl.signal);
+          if (!second.intent) break;
+          const two = build(second.intent);
+          if (!preferRevision(best, two)) { notes.push('A revision was tried but checked out worse, so the version before it is shown.'); break; }
+          notes.push(`Revised after the engine found: ${problems.join(' ')}`); chosen = second.intent; best = two; problems = critique(two);
+        } catch (e) { if (ctl.signal.aborted) throw e; notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the version before it.`); break; }
       }
+      if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);
       at('finish');
       await pause(30);
       ctl.signal.throwIfAborted();

@@ -10,6 +10,7 @@ import { decompose, repairSeams, type Shortfall, type Stock } from './decompose'
 import { components, connectionGraph, validate } from './validate';
 import { assignSteps, verifySteps, type Step } from './instructions';
 import { buildBom, isPremiumColor, ownedValue, quote, sellsNewOnly, type PricingConfig, type Quote } from './pricing';
+import { knit } from './knit';
 import { effectiveStock, totalPieces } from './inventory';
 import { sourceLots, type Sourcing } from './sourcing';
 
@@ -33,7 +34,7 @@ export interface DesignResult {
   substitutions: { from: number; to: number; count: number }[];
   alternatives: Alternative[];
   dims: { w: number; d: number; h: number; hUnits: number }; // h = layers; hUnits = height in brick heights (plates count 1/3)
-  script: { issues: ScriptBuild['issues']; floatingRemoved: number; floatingNear: string[]; loosePartsRemoved: string[] };
+  script: { issues: ScriptBuild['issues']; floatingRemoved: number; floatingNear: string[]; loosePartsRemoved: string[]; reliefMismatch?: number };
 }
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -70,6 +71,9 @@ export function bridgeGroundLayer(placements: Placement[], maxLen = 99, extraAll
   const bottom = placements.filter((p) => p.y === 0 && flat(p));
   if (bottom.length < 2) return placements;
   const comps = components(connectionGraph(placements));
+  // only assemblies that stand on the ground can be joined there
+  const onGround = new Set(bottom.map((p) => p.uid));
+  if (comps.filter((c) => c.some((u) => onGround.has(u))).length < 2) return placements;
   const compOf = new Map<string, number>(); comps.forEach((c, i) => c.forEach((u) => compOf.set(u, i)));
   // which assembly owns each cell of the layer above
   const above = new Map<string, number>();
@@ -172,7 +176,7 @@ export function repackToCap(placements: Placement[], piecesOf: (ps: Placement[])
 }
 
 function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig, economy = false): Pass {
-  const build = buildScript(intent.script);
+  const build = buildScript(intent.script, intent.mode !== 'owned');
   const grid = build.grid;
   // a colour the supplier has no small plain pieces in (Pearl Gold bricks, say) is swapped for the nearest one it has
   const swapped = new Map<string, { from: number; to: number; count: number }>();
@@ -187,20 +191,21 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
   const maxLen = intent.partSize === 'mixed' ? 99 : 4;
   const own = intent.mode === 'market' ? null : stock;
   let best: ReturnType<typeof decompose> | null = null;
-  let bestScore = Infinity;
+  let bestScore = Infinity, bestPlates = grid.plates;
   // owned/hybrid: also try without plate layers (bricks instead), since collections often lack plates
   const plateLayers = new Set(grid.plates);
-  const plateOpts = intent.mode === 'market' || !plateLayers.size ? [true] : [true, false];
-  const variants = grid.size > 6000 ? [0, 1] : [0, 1, 2, 3, 4, 5]; // fewer layout variants for very large models (speed)
+  const plateOpts = build.relief || intent.mode === 'market' || !plateLayers.size ? [true] : [true, false];
+  const variants = build.relief ? [0, 1, 2] : grid.size > 6000 ? [0, 1] : [0, 1, 2, 3, 4, 5]; // fewer layout variants for very large models (speed)
   for (const usePlates of plateOpts) for (const variant of variants) {
     grid.plates = usePlates ? new Set(plateLayers) : new Set();
-    const r = decompose(grid, { mode: intent.mode, stock: own, allowColorSubstitution: intent.allowColorSubstitution, variant, maxLen });
+    const r = decompose(grid, { mode: intent.mode, stock: own, allowColorSubstitution: intent.allowColorSubstitution, variant, maxLen, bigPlates: !!build.relief });
     const v = validate(r.placements.map((p) => ({ ...p, step: 1 })), own);
     const sf = r.shortfalls.reduce((a, s) => a + s.cells, 0);
     const purchased = r.placements.filter((p) => p.source === 'purchase').length;
     const score = sf * 1e6 + v.floatingCount * 1e4 + (v.componentCount - 1) * 5e3 + v.weakConnections * 50 + purchased * 3 + r.placements.length;
-    if (score < bestScore) { bestScore = score; best = r; }
+    if (score < bestScore) { bestScore = score; best = r; bestPlates = grid.plates; }
   }
+  grid.plates = bestPlates;
   let placements = applyMasonry(grid, best!.placements);
   // special parts go in after the plain bricks around them; the stock they use is what the bricks left over
   const used = new Map<string, number>();
@@ -217,8 +222,9 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     const det = new Set(ps.filter((p) => !main.has(p.uid)).map((p) => p.uid));
     return { count: det.size, detached: det };
   };
-  if (detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
-  if (intent.mode !== 'owned') placements = bridgeGroundLayer(placements, maxLen, intent.maxPieces ? Math.max(0, intent.maxPieces - placements.length) : Infinity);
+  if (!build.relief && detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
+  if (build.relief && intent.mode !== 'owned') placements = knit(placements);
+  if (intent.mode !== 'owned' && !build.relief) placements = bridgeGroundLayer(placements, maxLen, intent.maxPieces ? Math.max(0, intent.maxPieces - placements.length) : Infinity);
   // last resort: a tiny group that still floats (e.g. a roof edge resting only on a flower or beside a wall) is removed and
   // reported, so the model is always one build; the designer is told where it was
   const pruned: string[] = [];
@@ -235,7 +241,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     }
     if (drop.size) placements = placements.filter((p) => !drop.has(p.uid));
   }
-  if (intent.smoothTops) placements = [...placements, ...tileCaps(placements, intent.mode, own).tiles];
+  if (intent.smoothTops) placements = [...placements, ...tileCaps(placements, intent.mode, own, !!build.relief).tiles];
   if (intent.maxPieces && intent.mode !== 'owned') placements = repackToCap(placements, (ps) => buildBom(ps, cfg).reduce((a, l) => a + l.qty, 0), intent.maxPieces, maxLen);
   const steps = assignSteps(placements);
   const validation = validate(placements, own);
@@ -340,6 +346,6 @@ function finish(cfg: PricingConfig, intent: DesignIntent, p: Pass, status: Desig
   return {
     intent, placements: p.placements, pieces: p.bom.reduce((a, l) => a + l.qty, 0), steps: p.steps, bom: p.bom, sourcing: sourceLots(p.bom, cfg.supplier), validation: p.validation, quotes: p.quotes, ownedValue: ownedValue(p.bom),
     status, messages, shortfalls: p.shortfalls, substitutions: p.substitutions, alternatives, dims: p.dims,
-    script: { issues: p.build.issues, floatingRemoved: p.build.floating.cells, floatingNear: p.build.floating.near, loosePartsRemoved: p.pruned },
+    script: { issues: p.build.issues, floatingRemoved: p.build.floating.cells, floatingNear: p.build.floating.near, loosePartsRemoved: p.pruned, reliefMismatch: p.build.relief?.mismatch },
   };
 }

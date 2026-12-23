@@ -462,6 +462,17 @@ const journey = async () => {
   check('“Only what I need to buy” shows how many to buy', shown === Number(counted[2]) - Number(counted[1]), `${shown} pieces`);
   await shut();
 
+  // a flat picture: opens from above, drawn with wedge plates, one connected build
+  await sendNew('A hawk crest in off white, mithril green and black');
+  await page.waitForTimeout(3000);
+  await shot('19-crest');
+  check('A crest is one connected flat picture with wedge plates', await page.locator('.k-link:has-text("every piece connects")').count() === 1 && await page.locator('button:has-text("Corner view")').count() === 1);
+  await drawer('Pieces');
+  check('The crest uses shaped pieces', await page.locator('.k-cells .k-cell:has-text("Wedge Plate")').count() >= 8, `${await page.locator('.k-cells .k-cell:has-text("Wedge Plate")').count()} kinds of wedge plate`);
+  await page.waitForTimeout(1500);
+  await shot('19b-crest-pieces');
+  await shut();
+
   // Scenario E: an unclear request gets a question, not a made-up design
   await sendNew('asdf');
   check('Scenario E: unclear request gets a question', /What would you like me to build/.test(await page.locator('main').innerText()) && await page.locator('[data-testid=facts]').count() === 0);

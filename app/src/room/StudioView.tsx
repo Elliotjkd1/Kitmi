@@ -108,7 +108,7 @@ export default function StudioView(p: StudioProps) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12, pointerEvents: 'auto', minHeight: 0, flex: 'none' }}>
           <div className="k-row" style={{ gap: 10 }}>
-            {p.planView !== 'three-quarter' && <Button size="s" onClick={p.onOtherView}>{p.view !== 'three-quarter' ? 'Corner view' : p.planView === 'front' ? 'Front view' : 'Side view'}</Button>}
+            {p.planView !== 'three-quarter' && <Button size="s" onClick={p.onOtherView}>{p.view !== 'three-quarter' ? 'Corner view' : { top: 'Top view', front: 'Front view', side: 'Side view', 'three-quarter': '' }[p.planView]}</Button>}
             {p.onUndo && !drawer && !p.done && <Button size="s" onClick={p.onUndo}>{narrow ? 'Undo' : 'Undo last change'}</Button>}
             {(drawer || step !== null) && !narrow && <Button size="s" onClick={close}>Whole build</Button>}
             <Button size="s" aria-label="Reset view" onClick={p.onReset}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10a6 6 0 1 1 2 4.5M4 16v-3.500h3.500" /></svg><b className="k-hide-s">Reset view</b></Button>

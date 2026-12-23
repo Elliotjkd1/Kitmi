@@ -14,7 +14,7 @@ const SKIP = /(^|:)(base|scene-base|stand)$|-mount$/;
  * Tiles sit on layer y+1 of the brick below (they are the topmost element of that column, so nothing rests on them).
  * Purely decorative: in owned mode a cell is only tiled if a suitable owned tile exists; otherwise it keeps its studs.
  */
-export function tileCaps(placements: Placement[], mode: InventoryMode, stock: Stock | null): { tiles: Placement[]; skipped: number } {
+export function tileCaps(placements: Placement[], mode: InventoryMode, stock: Stock | null, flatPicture = false): { tiles: Placement[]; skipped: number } {
   const remaining: Stock | null = stock ? new Map(stock) : null;
   if (remaining) for (const p of placements) if (p.source === 'owned') { const k = stockKey(p.part, p.color); remaining.set(k, (remaining.get(k) ?? 0) - 1); }
   const owned = (part: string, color: ColorId) => (remaining?.get(stockKey(part, color)) ?? 0) > 0;
@@ -25,7 +25,8 @@ export function tileCaps(placements: Placement[], mode: InventoryMode, stock: St
   // candidate cells: top-exposed cells of plain bricks, keyed by the layer the tile would occupy
   const cand = new Map<string, { color: ColorId; feature: string }>();
   for (const p of placements) {
-    if (PART_BY_ID[p.part]?.kind !== 'brick' || SKIP.test(p.feature)) continue;
+    const kind = PART_BY_ID[p.part]?.kind;
+    if (kind !== 'brick' && !(flatPicture && kind === 'plate') || SKIP.test(p.feature)) continue;
     // skip cells under an overhang (something one layer higher): a tile there would be wedged into the gap
     for (const [x, z] of footprint(p)) if (!occupied.has(`${x},${p.y + 1},${z}`) && !occupied.has(`${x},${p.y + 2},${z}`)) cand.set(`${x},${p.y + 1},${z}`, { color: p.color, feature: p.feature });
   }

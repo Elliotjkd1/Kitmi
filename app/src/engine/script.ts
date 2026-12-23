@@ -2,6 +2,7 @@ import type { BuildOp, BuildScript, ColorId, Facing, PartId } from './types';
 import { COLORS, COLOR_WORDS, DETAIL_PARTS, PART_BY_ID } from './catalog';
 import { carve, cylinder, dome, plinth, rect, roof } from './primitives';
 import { VoxelGrid } from './voxel';
+import { buildRelief, circlePts, type ReliefShape } from './relief';
 
 /**
  * Turns an AI-written BuildScript into voxels. The script is untrusted: every number is clamped, unknown
@@ -14,7 +15,7 @@ export const LIMITS = { span: 64, height: 60, ops: 400, cells: 60_000 };
 export interface ScriptIssue { op: number; label: string; message: string }
 /** A real special part placed whole (window, door, flower...). Its cells in the grid are 'detail'/'reserved'. */
 export interface Detail { part: PartId; color: ColorId; color2?: ColorId; facing: Facing; w: number; d: number; layers: number; feature: string; op: number }
-export interface ScriptBuild { grid: VoxelGrid; issues: ScriptIssue[]; floating: { cells: number; near: string[] }; details: Detail[] }
+export interface ScriptBuild { grid: VoxelGrid; issues: ScriptIssue[]; floating: { cells: number; near: string[] }; details: Detail[]; relief?: { mismatch: number } }
 
 export function colorByName(name: string): ColorId | undefined {
   const n = (name ?? '').trim().toLowerCase();
@@ -26,7 +27,8 @@ export function colorByName(name: string): ColorId | undefined {
 const int = (v: unknown, lo: number, hi: number, dflt = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
 const num = (v: unknown, lo: number, hi: number, dflt = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
 
-export function buildScript(script: BuildScript): ScriptBuild {
+/** @param wedges fit wedge plates along the edges of flat pictures (off when only owned bricks may be used) */
+export function buildScript(script: BuildScript, wedges = true): ScriptBuild {
   const g = new VoxelGrid();
   const issues: ScriptIssue[] = [];
   const S = LIMITS.span, H = LIMITS.height;
@@ -35,9 +37,11 @@ export function buildScript(script: BuildScript): ScriptBuild {
   let base: { color: ColorId; pad: number } | null = null;
   const hasBase = ops.some((o) => o?.op === 'base');
   const details: Detail[] = [];
+  const shapes: ReliefShape[] = [], later: (() => void)[] = []; // flat pictures are worked out together, then special parts go on top
   const isDetailCell = (k: string) => { const c = g.cells.get(k); return c?.kind === 'detail' || c?.kind === 'reserved'; };
 
-  ops.forEach((raw: BuildOp, i) => {
+  const flat = ops.some((o) => o?.op === 'relief');
+  const apply = (raw: BuildOp, i: number) => {
     const o = raw ?? ({} as BuildOp);
     const label = String(o.label ?? '').slice(0, 40) || `${o.op} ${i + 1}`;
     const feature = label.replace(/[^\w -]/g, '').trim().toLowerCase() || `op${i + 1}`;
@@ -73,6 +77,11 @@ export function buildScript(script: BuildScript): ScriptBuild {
         details.push({ part: spec.id, color: color!, color2, facing, w: pw, d: pd, layers, feature, op: i });
         for (let yy = y; yy < y + layers; yy++) for (let xx = x; xx < x + pw; xx++) for (let zz = z; zz < z + pd; zz++)
           g.cells.set(VoxelGrid.key(xx, yy, zz), { color: color!, feature, kind: xx === x && yy === y && zz === z ? 'detail' : 'reserved', detail: idx });
+        break;
+      }
+      case 'relief': {
+        const shape = reliefShape(o, y, Math.min(h, 6), color!, feature, i);
+        if (shape) shapes.push(shape); else issues.push({ op: i, label, message: 'a relief needs at least three points (x1, z1, x2, z2, ...) or a radius r; skipped' });
         break;
       }
       case 'cut': carve(g, x, y, z, w, h, d); break;
@@ -114,7 +123,19 @@ export function buildScript(script: BuildScript): ScriptBuild {
       }
     }
     if (g.size > LIMITS.cells) { issues.push({ op: i, label, message: 'model too large; later operations ignored' }); ops.length = i + 1; }
-  });
+  };
+  ops.forEach((o, i) => { if (flat && o?.op === 'part') later.push(() => apply(o, i)); else apply(o, i); });
+  const relief = flat ? buildRelief(shapes, wedges, S) : undefined;
+  if (relief) {
+    for (const c of relief.cells) g.set(c.x, c.y, c.z, c.color, c.feature);
+    for (const y of relief.layers) g.plates.add(y);
+    for (const p of relief.parts) {
+      const idx = details.length;
+      details.push({ part: p.part, color: p.color, facing: p.facing, w: p.w, d: p.d, layers: 1, feature: p.feature, op: p.op });
+      for (let xx = p.x; xx < p.x + p.w; xx++) for (let zz = p.z; zz < p.z + p.d; zz++) g.cells.set(VoxelGrid.key(xx, p.y, zz), { color: p.color, feature: p.feature, kind: xx === p.x && zz === p.z ? 'detail' : 'reserved', detail: idx });
+    }
+    later.forEach((f) => f());
+  }
 
   // display base: everything moves up one layer and a footprint-shaped base goes underneath
   // two staggered plate layers, as real display bases use, so every base plate interlocks with its neighbours
@@ -124,7 +145,7 @@ export function buildScript(script: BuildScript): ScriptBuild {
     shifted.merge(g, 0, 2, 0);
     plinth(shifted, b.color, 'base', b.pad, 1);
     plinth(shifted, b.color, 'base', 0, 0);
-    g.cells = shifted.cells;
+    g.cells = shifted.cells; g.plates = shifted.plates;
   }
   g.normalize();
   // a special part whose cells were later overwritten or cut is dropped, with a note
@@ -133,7 +154,21 @@ export function buildScript(script: BuildScript): ScriptBuild {
   intact.forEach((ok, idx) => { if (!ok) issues.push({ op: details[idx].op, label: details[idx].feature, message: 'special part was overwritten or cut by a later operation; removed' }); });
   const floating = removeFloating(g);
   markBasePlates(g);
-  return { grid: g, issues, floating, details };
+  return { grid: g, issues, floating, details, relief: relief && { mismatch: relief.mismatch } };
+}
+
+/** An outline from untrusted numbers: a polygon, a disc or a ring, mirrored across x = x2 when asked. */
+function reliefShape(o: BuildOp, y: number, layers: number, color: ColorId, feature: string, op: number): ReliefShape | null {
+  const S = LIMITS.span, raw = (Array.isArray(o.points) ? o.points : []).slice(0, 160).map((v) => num(v, -S, S));
+  const pts: [number, number][] = [];
+  for (let i = 0; i + 1 < raw.length; i += 2) pts.push([raw[i], raw[i + 1]]);
+  const r = num(o.r, 0, S / 2), cx = num(o.x, -S, S), cz = num(o.z, -S, S);
+  const outline = pts.length >= 3 ? pts : r >= 0.5 ? circlePts(cx, cz, r) : null;
+  if (!outline) return null;
+  const hole = pts.length < 3 && o.hollow && r > 1.5 ? circlePts(cx, cz, r - Math.min(r - 0.5, Math.max(1, num(o.w, 1, S, 1)))) : undefined;
+  const ax = num(o.x2, -S, S);
+  const outlines = String(o.style ?? '').toLowerCase() === 'mirror' ? [outline, outline.map(([a, b]): [number, number] => [2 * ax - a, b])] : [outline];
+  return { y, layers, color, feature, op, outlines, hole };
 }
 
 /**

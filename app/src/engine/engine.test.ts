@@ -513,7 +513,7 @@ describe('review round 8 fixes', () => {
   });
   it('the plan view is part of the schema and steers the visibility message', async () => {
     const { VIEW_DIRS } = await import('./view');
-    expect(Object.keys(VIEW_DIRS)).toEqual(['three-quarter', 'front', 'side']);
+    expect(Object.keys(VIEW_DIRS)).toEqual(['three-quarter', 'front', 'side', 'top']);
     const plan = (DESIGN_SCHEMA as unknown as { properties: { plan: { required: string[] } } }).properties.plan;
     expect(plan.required).toContain('view');
     const intent = responseToIntent({ title: 'Shop', summary: '', plan: { definingFeatures: [], mustSee: ['lamp'], view: 'front', scale: '', silhouette: '', palette: [], focalPoint: '', passes: [] }, ops: [

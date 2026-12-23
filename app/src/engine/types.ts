@@ -76,7 +76,7 @@ export interface Placement {
  * 1 stud = 8 mm). Every field is always present (strict-schema friendly); fields an op does not use are 0 / "".
  */
 export interface BuildOp {
-  op: 'box' | 'wall' | 'cylinder' | 'roof' | 'dome' | 'cut' | 'paint' | 'part' | 'base';
+  op: 'box' | 'wall' | 'cylinder' | 'roof' | 'dome' | 'cut' | 'paint' | 'part' | 'base' | 'relief';
   x: number; y: number; z: number; // min corner (box/roof/cut/paint), centre (cylinder/dome), start point (wall)
   w: number; h: number; d: number; // size in studs (w along x, d along z) and layers (h)
   x2: number; z2: number;          // wall end point
@@ -85,6 +85,7 @@ export interface BuildOp {
   color2: string;                  // optional second colour: mixed in (shingles, stone) or a part's second colour
   part: string;                    // op "part": which real special part (see DETAIL_PARTS)
   style: string;                   // roof: gable_x | gable_z | hip | pyramid | flat ; others: ""
+  points?: number[];               // relief: outline seen from above, x1, z1, x2, z2, ... in studs
   hollow: boolean;                 // box/cylinder: 1-stud shell
   label: string;                   // what this part is ("north wall", "chimney"): used in instructions and feedback
 }
@@ -92,7 +93,7 @@ export interface BuildOp {
 export interface BuildScript {
   title: string; summary: string; ops: BuildOp[];
   /** The designer's plan, kept so edits preserve the design decisions. */
-  plan?: { definingFeatures: string[]; mustSee?: string[]; view?: string; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
+  plan?: { readAs?: string; kind?: string; known?: string; landmarks?: string[]; definingFeatures: string[]; mustSee?: string[]; view?: string; scale: string; silhouette: string; palette: string[]; focalPoint: string; passes: string[] };
 }
 
 export type InventoryMode = 'market' | 'owned' | 'hybrid';

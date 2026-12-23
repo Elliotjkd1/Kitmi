@@ -4,6 +4,7 @@
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 // MOCK_DESIGN_FILE=path replays a saved designer answer (e.g. a real model's output) for every new request.
+const CREST = JSON.parse(readFileSync(new URL('./fixtures/emblem.json', import.meta.url), 'utf8')); // a hand-drawn test crest (fixtures/make-emblem.mjs)
 const REPLAY = process.env.MOCK_DESIGN_FILE ? JSON.parse(readFileSync(process.env.MOCK_DESIGN_FILE, 'utf8')) : null;
 
 const O = (op, label, color, x, y, z, w = 1, h = 1, d = 1, extra = {}) => ({ op, x, y, z, w, h, d, x2: 0, z2: 0, r: 0, color, color2: '', part: '', style: '', hollow: false, label, ...extra });
@@ -30,6 +31,7 @@ function answer(user) {
   if (/what is love|asdf/.test(req)) return design({ reply: 'What would you like me to build?', ops: [] });
   if (/only the (pieces|bricks) i (already )?own|only my bricks/.test(req)) return design({ title: 'Mock owned build', mode: 'owned', ops: [O('box', 'small wall', 'Red', 0, 0, 0, 4, 2, 2)] });
   if (/buy the rest|plus missing/.test(req)) return design({ mode: 'hybrid' });
+  if (!cur && /crest|emblem|logo/.test(req)) return CREST;
   const budget = req.match(/under \$(\d+)/);
   if (budget) return design({ budget: Number(budget[1]) });
   if (cur && /smooth|tiled/.test(req)) return { ...design(), ...cur, smoothTops: true };
