@@ -3,7 +3,7 @@ import { stopWork, type Phase, type Stuck, type Work } from '../state/useDesigne
 import { BusyMark, Button, Mark } from '../ui';
 
 const PHASES: { id: Phase; label: string }[] = [
-  { id: 'design', label: 'Sketching your idea' }, { id: 'build', label: 'Snapping real bricks together' },
+  { id: 'design', label: 'Sketching your idea' }, { id: 'build', label: 'Finding real pieces for it' },
   { id: 'fix', label: 'Fixing anything wobbly' }, { id: 'finish', label: 'Counting pieces, writing steps' },
 ];
 const CHANGES: typeof PHASES = [

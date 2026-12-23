@@ -15,7 +15,13 @@ export interface PartDef {
   h: number; // layers (1 for every non-detail part)
   basePrice: number; // USD, configurable sample estimate (genuine, marketplace average)
   hp?: number; // detail parts: height in plates (a brick is 3 plates)
-  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'wheels' | 'side-stud' | 'extra';
+  look?: 'window' | 'lattice-window' | 'door' | 'fence' | 'flower' | 'round-plate' | 'round-tile' | 'figure' | 'wheels' | 'side-stud' | 'shape' | 'cone' | 'extra';
+  // shaped parts, in their own frame (facing south): seen from above, from the side (z, height) or from the front (x, height)
+  outline?: [number, number][];
+  side?: [number, number][];
+  front?: [number, number][];
+  grille?: boolean;
+  bottomMask?: [number, number][]; // cells that grip the studs below, when not all of them (arches, inverted slopes)
   studMask?: [number, number][]; // detail parts: cells (canonical orientation) that carry top studs, when not all of them
   topStuds?: boolean; // detail parts: carries studs that other parts can connect to
   extras?: { part: PartId; color: 'glass' | 'second' | 'skin' | 'wheel' | 'tyre'; qty: number }[]; // separate elements that complete it (glass, door, head...)
@@ -59,6 +65,7 @@ export interface Placement {
   feature: string;
   step: number; // assembly step (1-based)
   source: 'owned' | 'purchase';
+  flat?: boolean; // a special part inside a plate layer: its studs line up with the plates around it
   substitutedFrom?: ColorId; // original requested color when a color substitution was made
 }
 

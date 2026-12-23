@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import type { DesignIntent, Inventory } from '../engine/types';
 import { emptyInventory } from '../engine/inventory';
-import { DEFAULT_PRICING, type PricingConfig } from '../engine/pricing';
+import { DEFAULT_PRICING, SUPPLIERS, type PricingConfig } from '../engine/pricing';
 
 export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; bullets?: string[]; details?: string[]; tone?: 'info' | 'warn' | 'error'; at: number }
 export interface Version { id: string; at: number; intent: DesignIntent; summary: string; price?: number; pieces?: number; back?: string /* the version Undo returns to; '' = none */ }
@@ -34,6 +34,12 @@ const KEY = 'kitmi:v2';
 
 const initial = (): AppState => ({ inventory: emptyInventory(), projects: [], currentId: null, pricing: DEFAULT_PRICING, orders: [] });
 
+/** Prices saved while Kitmi still planned a stock of its own move to today's defaults for the things that changed. */
+function loadPricing(p: Partial<PricingConfig> | undefined): PricingConfig {
+  const all = { ...DEFAULT_PRICING, ...(p ?? {}) };
+  return all.supplier in SUPPLIERS ? all : { ...all, supplier: DEFAULT_PRICING.supplier, instructionsPrint: DEFAULT_PRICING.instructionsPrint };
+}
+
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -46,7 +52,7 @@ function load(): AppState {
       ...base, inventory: inv, projects,
       currentId: projects.some((p) => p.id === s.currentId) ? s.currentId! : null,
       orders: Array.isArray(s.orders) ? s.orders : [],
-      pricing: { ...DEFAULT_PRICING, ...(s.pricing ?? {}) },
+      pricing: loadPricing(s.pricing),
     };
   } catch { return initial(); }
 }

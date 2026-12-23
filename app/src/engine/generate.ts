@@ -1,5 +1,5 @@
 import type { BomLine, DesignIntent, Inventory, Placement, ValidationReport } from './types';
-import { COLOR_BY_ID, PART_BY_ID, RECT_BRICKS, RECT_PLATES, colorDistance, colorName, isAvailable } from './catalog';
+import { COLOR_BY_ID, PART_BY_ID, RECT_BRICKS, RECT_PLATES, buyingNew, colorDistance, colorName, isAvailable } from './catalog';
 import { VoxelGrid } from './voxel';
 import { tileCaps } from './tiles';
 import { heightUnits } from './heights';
@@ -9,8 +9,9 @@ import { stockKey } from './decompose';
 import { decompose, repairSeams, type Shortfall, type Stock } from './decompose';
 import { components, connectionGraph, validate } from './validate';
 import { assignSteps, verifySteps, type Step } from './instructions';
-import { buildBom, isPremiumColor, ownedValue, quote, type PricingConfig, type Quote } from './pricing';
+import { buildBom, isPremiumColor, ownedValue, quote, sellsNewOnly, type PricingConfig, type Quote } from './pricing';
 import { effectiveStock, totalPieces } from './inventory';
+import { sourceLots, type Sourcing } from './sourcing';
 
 export interface Alternative { label: string; detail: string; intent?: DesignIntent }
 
@@ -21,6 +22,8 @@ export interface DesignResult {
   pieces: number;
   steps: Step[];
   bom: BomLine[];
+  /** Where the pieces to buy would come from (a dated record, not live stock). */
+  sourcing: Sourcing;
   validation: ValidationReport;
   quotes: { kit: Quote; missing: Quote; digital: Quote };
   ownedValue: number;
@@ -171,6 +174,15 @@ export function repackToCap(placements: Placement[], piecesOf: (ps: Placement[])
 function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig, economy = false): Pass {
   const build = buildScript(intent.script);
   const grid = build.grid;
+  // a colour the supplier has no small plain pieces in (Pearl Gold bricks, say) is swapped for the nearest one it has
+  const swapped = new Map<string, { from: number; to: number; count: number }>();
+  if (intent.mode !== 'owned') for (const [, y, , c] of grid.entries()) {
+    const unit = grid.plates.has(y) ? '3024' : '3005';
+    if (c.kind === 'detail' || c.kind === 'reserved' || isAvailable(unit, c.color)) continue;
+    const to = Object.values(COLOR_BY_ID).filter((k) => !k.trans && isAvailable(unit, k.id)).reduce((b, k) => (colorDistance(c.color, k.id) < colorDistance(c.color, b) ? k.id : b), 15);
+    const e = swapped.get(`${c.color}>${to}`) ?? { from: c.color, to, count: 0 }; e.count++; swapped.set(`${c.color}>${to}`, e);
+    c.color = to;
+  }
   const economized = economy ? economize(grid) : 0;
   const maxLen = intent.partSize === 'mixed' ? 99 : 4;
   const own = intent.mode === 'market' ? null : stock;
@@ -196,7 +208,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
   const det = placeDetails(grid, build.details, intent.mode, own, used);
   placements = [...placements, ...det.placements];
   const shortfalls = [...best!.shortfalls, ...det.shortfalls];
-  const substitutions = [...best!.substitutions, ...det.substitutions];
+  const substitutions = [...swapped.values(), ...best!.substitutions, ...det.substitutions];
   const detached = (ps: Placement[]) => {
     const g = connectionGraph(ps);
     const comps = components(g);
@@ -247,7 +259,12 @@ export function budgetPrice(r: { intent: DesignIntent; quotes: DesignResult['quo
 
 // ------------------------------------------------------------------ main entry
 
+/** Turn a design into real pieces the chosen supplier could send, and check it. */
 export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: PricingConfig): DesignResult {
+  return buyingNew(sellsNewOnly(cfg.supplier), () => generate(input, inventory, cfg));
+}
+
+function generate(input: DesignIntent, inventory: Inventory, cfg: PricingConfig): DesignResult {
   const intent = clone(input);
   intent.notes ??= [];
   const messages: string[] = [];
@@ -260,7 +277,7 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     messages.push('Your inventory is empty, so every piece is priced as a purchase. Add sets or pieces on the My bricks page.');
     if (intent.mode === 'owned') {
       const p = buildPass({ ...intent, mode: 'market' }, null, cfg);
-      return finish({ ...intent, mode: 'market' }, p, 'infeasible', [...messages, 'An only-my-bricks build is impossible with no inventory.'], alternatives);
+      return finish(cfg, { ...intent, mode: 'market' }, p, 'infeasible', [...messages, 'An only-my-bricks build is impossible with no inventory.'], alternatives);
     }
   }
 
@@ -274,7 +291,7 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     pass = buildPass(hybrid, stock, cfg);
     messages.push(`This design needs about ${missingCells} brick positions your collection can't cover. Shown as your bricks plus ${pass.quotes.missing.pieces} pieces to buy (≈$${pass.quotes.missing.partsCost.toFixed(2)} in parts). Ask for a smaller or simpler version to fit your bricks exactly.`);
     alternatives.push({ label: 'Buy only the missing pieces', detail: `${pass.quotes.missing.pieces} pieces, missing-parts order ≈ $${pass.quotes.missing.price.toFixed(2)}.`, intent: hybrid });
-    return finish(hybrid, pass, status, messages, alternatives);
+    return finish(cfg, hybrid, pass, status, messages, alternatives);
   }
 
   // ---- budget: first swap premium colours; otherwise report honestly (the designer is asked to resize)
@@ -316,12 +333,12 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     messages.push(`Piece target ${intent.targetPieces} (a guide, design comes first): built ${n} (${diff >= 0 ? '+' : ''}${diff}%).`);
   }
   messages.push(...intent.notes);
-  return finish(intent, pass, status, messages, alternatives);
+  return finish(cfg, intent, pass, status, messages, alternatives);
 }
 
-function finish(intent: DesignIntent, p: Pass, status: DesignResult['status'], messages: string[], alternatives: Alternative[]): DesignResult {
+function finish(cfg: PricingConfig, intent: DesignIntent, p: Pass, status: DesignResult['status'], messages: string[], alternatives: Alternative[]): DesignResult {
   return {
-    intent, placements: p.placements, pieces: p.bom.reduce((a, l) => a + l.qty, 0), steps: p.steps, bom: p.bom, validation: p.validation, quotes: p.quotes, ownedValue: ownedValue(p.bom),
+    intent, placements: p.placements, pieces: p.bom.reduce((a, l) => a + l.qty, 0), steps: p.steps, bom: p.bom, sourcing: sourceLots(p.bom, cfg.supplier), validation: p.validation, quotes: p.quotes, ownedValue: ownedValue(p.bom),
     status, messages, shortfalls: p.shortfalls, substitutions: p.substitutions, alternatives, dims: p.dims,
     script: { issues: p.build.issues, floatingRemoved: p.build.floating.cells, floatingNear: p.build.floating.near, loosePartsRemoved: p.pruned },
   };

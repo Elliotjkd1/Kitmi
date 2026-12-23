@@ -30,7 +30,7 @@ function ThreeWays() {
   const buy = r ? (mode === 'market' ? r.pieces : r.quotes.missing.pieces) : 0;
   const all = r?.pieces ?? IDEAS[0].pieces, mine = r ? all - buy : 0;
   const text = !r ? 'Counting the pieces.'
-    : mode === 'market' ? `All ${all} pieces, sorted and boxed.`
+    : mode === 'market' ? `All ${all} pieces, sent to you by the supplier.`
     : mode === 'hybrid' ? `With a ${tub}-piece sample tub, you already have ${mine}. Buy the other ${buy}.`
     : buy ? `Your ${mine} matching pieces are not enough for this one. Ask for a smaller truck, or buy the missing ${buy}.` : 'You have every piece.';
   const price = !r ? '' : mode === 'owned' ? '$0' : money(mode === 'market' ? r.quotes.kit.price : r.quotes.missing.price);

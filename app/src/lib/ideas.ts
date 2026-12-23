@@ -27,10 +27,10 @@ import vanImg from '../assets/ideas/van.webp';
 export interface Idea { id: string; prompt: string; pieces: number; picture: string; answer: unknown }
 export const IDEAS_DESIGNER = 'ChatGPT (Codex)';
 export const IDEAS: Idea[] = [
-  { id: 'foxtruck', prompt: 'A cute food truck run by a fox, selling ice cream', pieces: 159, picture: foxtruckImg, answer: foxtruck },
-  { id: 'redpandalog', prompt: 'A sleepy red panda peeking out of a hollow log', pieces: 311, picture: redpandalogImg, answer: redpandalog },
-  { id: 'bakery', prompt: 'A cozy corner bakery with a striped awning and flower boxes', pieces: 372, picture: bakeryImg, answer: bakery },
-  { id: 'tudor', prompt: 'A 600 piece Tudor style home with a tall brick chimney', pieces: 564, picture: tudorImg, answer: tudor },
+  { id: 'foxtruck', prompt: 'A cute food truck run by a fox, selling ice cream', pieces: 155, picture: foxtruckImg, answer: foxtruck },
+  { id: 'redpandalog', prompt: 'A sleepy red panda peeking out of a hollow log', pieces: 318, picture: redpandalogImg, answer: redpandalog },
+  { id: 'bakery', prompt: 'A cozy corner bakery with a striped awning and flower boxes', pieces: 366, picture: bakeryImg, answer: bakery },
+  { id: 'tudor', prompt: 'A 600 piece Tudor style home with a tall brick chimney', pieces: 602, picture: tudorImg, answer: tudor },
   { id: 'van', prompt: 'A lemon yellow delivery van that rolls, with an open hatch', pieces: 89, picture: vanImg, answer: van },
   { id: 'otter', prompt: 'A sleepy otter draped over an open yellow canoe', pieces: 134, picture: otterImg, answer: otter },
   { id: 'tractor', prompt: 'A small red tractor on a farm patch with a scarecrow', pieces: 142, picture: tractorImg, answer: tractor },

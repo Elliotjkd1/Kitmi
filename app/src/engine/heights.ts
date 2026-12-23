@@ -19,7 +19,7 @@ export function partHeight(p: Placement): number {
 export function layerOffsets(ps: Placement[]): (y: number) => number {
   const plate = new Set<number>();
   let maxY = 0;
-  for (const p of ps) { if (PART_BY_ID[p.part]?.kind === 'plate') plate.add(p.y); maxY = Math.max(maxY, p.y); }
+  for (const p of ps) { if (p.flat || PART_BY_ID[p.part]?.kind === 'plate') plate.add(p.y); maxY = Math.max(maxY, p.y); }
   const off = [0];
   for (let y = 0; y <= maxY; y++) off.push(off[y] + (plate.has(y) ? PLATE_H : 1));
   return (y: number) => (y < off.length ? off[Math.max(0, y)] : off[off.length - 1] + (y - off.length + 1));

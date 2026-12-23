@@ -19,7 +19,7 @@ import OrderModal from './OrderModal';
 
 export type DrawerId = 'steps' | 'pieces' | 'price' | 'tweak' | 'story';
 const LABEL: Record<DrawerId, string> = { steps: 'Steps', pieces: 'Pieces', price: 'Get it', tweak: 'Tweak', story: 'Story' };
-const IDEAS = ['Make it yellow with a red awning', 'Make it taller', 'Add more detail', 'Make it cheaper'];
+const IDEAS = ['Add more detail', 'Make it taller', 'Make it smaller', 'Make it cheaper'];
 
 export interface StudioProps {
   result: DesignResult; project: Project; intent: DesignIntent; narrow: boolean;
@@ -63,7 +63,7 @@ export default function StudioView(p: StudioProps) {
     { id: 'steps' as const, title: 'Steps', note: `${steps}, one at a time` },
     { id: 'pieces' as const, title: 'Pieces', note: mine ? `You have ${mine} of ${result.pieces}` : `${result.pieces} in ${result.bom.length} kinds` },
     { id: 'price' as const, title: 'Get it', note: getItNote(result) },
-    { id: 'tweak' as const, title: 'Tweak', note: 'Bricks, size, finish' },
+    { id: 'tweak' as const, title: 'Tweak', note: 'Colors, size, finish' },
   ];
   const height = narrow ? '50vh' : '340px'; // the same for all, so moving between them moves nothing else
   const infeasible = !stop && result.status === 'infeasible';
@@ -122,7 +122,7 @@ export default function StudioView(p: StudioProps) {
       {!drawer && (
         <div style={{ pointerEvents: 'auto', padding: '0 clamp(12px,3vw,40px) 18px' }}>
           <Prompt id="change" label="What should change?" value={p.edit} onChange={p.setEdit} onSubmit={() => p.onAsk(p.edit)} action="Change it" tone="dark" busy={!!p.waitFor} style={{ maxWidth: 820, margin: '0 auto' }}
-            placeholder={narrow ? 'Make it yellow' : 'What should change? Try “make it yellow with a red awning”'} />
+            placeholder={narrow ? 'Add more detail' : 'What should change? Say it like you would to a friend'} />
           {p.stopped && <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: 8 }}>{STOPPED}</p>}
           {p.waitFor ? <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: narrow ? 0 : 6, overflowWrap: 'anywhere' }}>Kitmi is still working on “{displayName(p.waitFor)}”.{!narrow && ' You can change this one after that.'} <button type="button" className="k-link" style={{ color: 'var(--ink)', textDecorationColor: 'var(--peri-500)' }} onClick={() => p.onWatch(p.waitFor!.id)}>Watch it</button></p>
           : <div className="k-row k-wrap k-hide-s" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>{IDEAS.map((t) => <button type="button" key={t} className="k-slot" onClick={() => p.onAsk(t)}>{t}</button>)}</div>}
@@ -134,8 +134,8 @@ export default function StudioView(p: StudioProps) {
         <Drawer id={drawer} label={LABEL[drawer]} height={height} onClose={close}>
           {drawer === 'steps' ? <Steps result={result} step={at} name={project.name} onStep={setStep} onFinish={p.onFinish} />
             : drawer === 'pieces' ? <Pieces result={result} name={project.name} picked={selected ? `${selected.part}|${selected.color}` : null} onPick={(part, color) => p.onSelect(findPiece(result.placements, part, color)?.uid ?? null)} />
-            : drawer === 'price' ? <GetIt result={result} boxed={boxed} product={product} setProduct={(x) => setPicked({ mode: result.intent.mode, product: x })} onApply={p.onApply} onOrder={() => setOrdering(true)} />
-            : drawer === 'tweak' ? <Tweak result={result} intent={p.intent} onChange={p.onApply} />
+            : drawer === 'price' ? <GetIt result={result} name={project.name} boxed={boxed} product={product} setProduct={(x) => setPicked({ mode: result.intent.mode, product: x })} onApply={p.onApply} onOrder={() => setOrdering(true)} />
+            : drawer === 'tweak' ? <Tweak result={result} intent={p.intent} boxed={boxed} busy={!!p.waitFor} onChange={p.onApply} onAsk={p.onAsk} />
             : <Story result={result} project={project} onRestore={p.onRestore} />}
         </Drawer>
       )}

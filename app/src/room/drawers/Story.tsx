@@ -2,7 +2,7 @@ import type { DesignResult } from '../../engine/generate';
 import type { DesignIntent } from '../../engine/types';
 import { designedBy, specialParts } from '../../lib/facts';
 import { cm, cmH } from '../../lib/util';
-import type { Project } from '../../state/store';
+import type { ChatMessage, Project } from '../../state/store';
 import { OptionGroup } from '../../ui';
 
 const BUBBLE = { warn: 'var(--warn-bg)', error: 'var(--bad-bg)', info: 'var(--paper)' };
@@ -21,12 +21,14 @@ export default function Story({ result, project, onRestore }: { result: DesignRe
   ];
   const by = designedBy(project), special = specialParts(result);
   const parts = [...new Set(script.ops.map((o) => o.label).filter(Boolean))].slice(0, 24).join(', ');
-  const how: string[] = [
-    ...(by ? [`Designed by ${by}.`] : []), ...result.messages,
+  // the newest reply's own notes are part of the one list below, so nothing is explained twice
+  const latest = [...project.chat].reverse().find((c) => c.bullets?.length || c.details?.length) as ChatMessage | undefined;
+  const how = [...new Set([
+    ...(by ? [`Designed by ${by}.`] : []), ...(latest?.details ?? []), ...result.messages,
     ...(plan?.definingFeatures.length ? [`What matters most: ${plan.definingFeatures.join('; ')}.`] : []),
     ...(plan?.focalPoint ? [`Look here first: ${plan.focalPoint}`] : []), ...(plan?.scale ? [`Scale: ${plan.scale}`] : []), ...(plan?.palette.length ? [`Colors: ${plan.palette.join('; ')}`] : []),
     ...(special ? [`Special pieces: ${special}.`] : []), `Made in ${script.ops.length} building moves${parts ? `: ${parts}` : ''}.`,
-  ];
+  ])];
   const versions = project.versions.map((ver, i) => ({ id: ver.id, left: <b className="k-num" style={{ fontSize: 20 }}>{i + 1}</b>, title: <span className="k-sm">{ver.summary}</span>, right: <span className="k-sm k-mut">{ver.pieces ?? ''}</span> })).reverse();
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: '24px 48px', padding: '22px clamp(14px,3vw,40px) 26px' }}>
@@ -35,11 +37,11 @@ export default function Story({ result, project, onRestore }: { result: DesignRe
         <div style={{ display: 'grid', gap: 10 }} aria-live="polite" data-testid="chat">{project.chat.map((c) => (
           <div key={c.id} data-role={c.role} style={{ padding: '12px 14px', borderRadius: 6, overflowWrap: 'anywhere', ...(c.role === 'user' ? { background: 'var(--peri-100)', marginLeft: 32 } : { background: BUBBLE[c.tone ?? 'info'], marginRight: 32 }) }}>
             <p>{c.text}</p>
-            {!!(c.bullets?.length || c.details?.length) && (
-              <details className="k-sm"><summary style={summary}>How it was built and checked</summary><ul style={{ display: 'grid', gap: 6 }}>{[...(c.bullets ?? []), ...(c.details ?? [])].map((b, i) => <li key={i}>{b}</li>)}</ul></details>
+            {c !== latest && !!(c.bullets?.length || c.details?.length) && (
+              <details className="k-sm"><summary style={summary}>How this version was built</summary><ul style={{ display: 'grid', gap: 6 }}>{[...(c.bullets ?? []), ...(c.details ?? [])].map((b, i) => <li key={i}>{b}</li>)}</ul></details>
             )}
           </div>))}</div>
-        <details className="k-sm" style={{ marginTop: 10 }} data-testid="design-plan"><summary style={summary}>How it was built</summary><ul style={{ display: 'grid', gap: 6 }}>{how.map((h, i) => <li key={i}>{h}</li>)}</ul></details>
+        <details className="k-sm" style={{ marginTop: 10 }} data-testid="design-plan"><summary style={summary}>How it was built and checked</summary><ul style={{ display: 'grid', gap: 6 }}>{how.map((h, i) => <li key={i}>{h}</li>)}</ul></details>
       </div>
       <div>
         <h2 className="k-h3" style={{ marginBottom: 12 }}>Checks</h2>

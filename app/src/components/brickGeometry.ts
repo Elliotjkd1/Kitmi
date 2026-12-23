@@ -31,6 +31,15 @@ const cylAt = (cx: number, y0: number, cz: number, r: number, h: number, seg = 2
  * Special parts, modelled in a canonical orientation (facing +z / south, width along x, depth 1) then turned to
  * their facing. role 'main' is the part itself; the others are the separate elements that complete it.
  */
+const cellsOf = (w: number, d: number) => Array.from({ length: w * d }, (_, k): [number, number] => [k % w, Math.floor(k / w)]);
+const lathePts = (pts: [number, number][]) => { const l = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 24); l.translate(0.5, 0, 0.5); return l.toNonIndexed(); };
+/** A flat shape pushed out along z. */
+const extrude = (pts: [number, number][], depth: number) => { const e = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false }); return e.index ? e.toNonIndexed() : e; };
+/** An outline seen from above, as thick as `h`. Pulled in a hair so neighbours show a seam. */
+const slab = (pts: [number, number][], h: number) => {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length, k = 1 - GAP / 2.5;
+  const e = extrude(pts.map(([x, z]) => [cx + (x - cx) * k, -(cz + (z - cz) * k)]), h); e.rotateX(-Math.PI / 2); return e;
+};
 const studAt_ = (x: number, z: number, y: number) => studAt(x, z, y).toNonIndexed();
 function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' | 'head' | 'legs' | 'wheel' | 'tyre' | 'side', w: number): THREE.BufferGeometry[] {
   const def = PART_BY_ID[part];
@@ -95,6 +104,17 @@ function detailParts(part: string, role: 'main' | 'glass' | 'panel' | 'lattice' 
     if (role === 'side') { const c = new THREE.CylinderGeometry(0.46, 0.46, 0.38, 20); c.rotateX(Math.PI / 2); c.translate(0.5, h / 2, 1 - GAP / 2 + 0.19); g.push(c.toNonIndexed()); }
   } else if (look === 'round-tile') {
     g.push(cylAt(0.5, 0, 0.5, 0.46, h));
+  } else if (look === 'cone') {
+    g.push(lathePts([[0.47, 0], [0.47, 0.18], [0.3, h - 0.06], [0.27, h], [0.0001, h]]), studAt_(0.5, 0.5, h));
+  } else if (look === 'shape') {
+    if (def.outline) { // seen from above: wedges, round corners, discs
+      if (def.grille) { g.push(boxAt(GAP / 2, 0, GAP / 2, w - GAP, h * 0.45, 1 - GAP)); for (let i = 0; i < 4; i++) g.push(boxAt(GAP / 2, h * 0.4, 0.06 + i * 0.25, w - GAP, h * 0.6, 0.13)); }
+      else g.push(slab(def.outline, h));
+      if (def.topStuds) for (const [i, j] of def.studMask ?? cellsOf(w, def.d)) g.push(studAt_(i + 0.5, j + 0.5, h));
+    } else if (def.side) { // seen from the side: slopes and curves, as wide as the part
+      const e = extrude(def.side, w - GAP); e.rotateY(-Math.PI / 2); e.translate(w - GAP / 2, 0, 0); g.push(e);
+      if (def.topStuds) for (const [i, j] of def.studMask ?? cellsOf(w, def.d)) g.push(studAt_(i + 0.5, j + 0.5, h));
+    } else if (def.front) { const e = extrude(def.front, def.d - GAP); e.translate(0, 0, GAP / 2); g.push(e); studs(); }
   } else if (look === 'wheels') {
     // holder plate under the chassis (top flush with the layer top); wheels on axles at both ends, along x
     const top = H - GAP, py = H - H / 3, cy = H - H / 6;

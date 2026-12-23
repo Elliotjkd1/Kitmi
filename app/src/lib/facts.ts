@@ -7,7 +7,7 @@ import { cmH, money } from './util';
 
 /** Facts about a built design, read the same way by every screen. */
 export type Product = 'kit' | 'missing' | 'digital';
-export const PRODUCT_NAME: Record<string, string> = { kit: 'Everything in a box', missing: 'Missing pieces', digital: 'Just the steps' };
+export const PRODUCT_NAME: Record<string, string> = { kit: 'All the bricks', missing: 'Missing pieces', digital: 'Just the plan' };
 export const MODES: { id: InventoryMode; label: string }[] = [{ id: 'market', label: 'All new' }, { id: 'hybrid', label: 'Mine + new' }, { id: 'owned', label: 'Only mine' }];
 
 export const toBuy = (r: DesignResult) => r.quotes.missing.pieces;
@@ -31,8 +31,8 @@ const STACK = ['var(--peri-600)', 'var(--peri-500)', 'var(--peri-400)', 'var(--p
 export interface CostRow { label: string; amount: number; color: string }
 /** Where the money goes. The rows add up to the price. */
 export function costRows(q: Quote): CostRow[] {
-  if (q.product === 'digital') return [{ label: 'Steps and parts list', amount: q.price, color: 'var(--butter-300)' }];
-  const rows: [string, number][] = [['Pieces', q.partsCost], ['Sorting and checking', q.labor], [q.instructions ? 'Box and printed steps' : 'Box', q.packaging + q.instructions]];
+  if (q.product === 'digital') return [{ label: 'Building plan and parts list', amount: q.price, color: 'var(--butter-300)' }];
+  const rows: [string, number][] = [['Pieces', q.partsCost], ['Supplier sorting and packing (assumed)', q.labor], [q.instructions ? 'Box and printed plan' : 'Box and bags', q.packaging + q.instructions]];
   if (q.inbound > 0) rows.push(['Shipping from sellers', q.inbound]);
   rows.push(['Shipping to you', q.shipping], ['Spare-piece fund', q.replacement], ['Running Kitmi, profit and card fees', q.price - q.cogs]);
   return rows.map(([label, amount], i) => ({ label, amount, color: i === rows.length - 1 ? 'var(--butter-300)' : STACK[i % 5] }));

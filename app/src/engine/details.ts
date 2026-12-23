@@ -1,5 +1,5 @@
 import type { ColorId, Facing, Placement } from './types';
-import { PART_BY_ID, colorDistance, isAvailable } from './catalog';
+import { COLORS, PART_BY_ID, colorDistance, isAvailable } from './catalog';
 import type { VoxelGrid } from './voxel';
 import type { Detail } from './script';
 import { stockKey, type Shortfall, type Stock } from './decompose';
@@ -15,7 +15,7 @@ const ROT: Record<Facing, Placement['rot']> = { S: 0, E: 90, N: 180, W: 270 };
 /** Nearest colour this part is actually made in (real part/colour combinations only). */
 export function availableColor(part: string, want: ColorId): ColorId {
   if (isAvailable(part, want)) return want;
-  const opts = [15, 0, 4, 1, 14, 2, 10, 25, 19, 28, 70, 71, 72, 320, 272, 322, 288, 27, 29, 47].filter((c) => isAvailable(part, c));
+  const opts = COLORS.map((c) => c.id).filter((c) => isAvailable(part, c));
   return opts.reduce((best, c) => (colorDistance(want, c) < colorDistance(want, best) ? c : best), opts[0] ?? want);
 }
 
@@ -49,7 +49,7 @@ export function placeDetails(grid: VoxelGrid, details: Detail[], mode: 'market' 
       const e = substitutions.get(k) ?? { from: dt.color, to: color, count: 0 };
       e.count++; substitutions.set(k, e);
     }
-    const p: Placement = { uid: `d${++n}`, part: dt.part, color, color2: dt.color2, x, y, z, w: dt.w, d: dt.d, rot: ROT[dt.facing], facing: dt.facing, feature: dt.feature, step: 0, source: 'purchase' };
+    const p: Placement = { uid: `d${++n}`, part: dt.part, color, color2: dt.color2, x, y, z, w: dt.w, d: dt.d, rot: ROT[dt.facing], facing: dt.facing, feature: dt.feature, step: 0, source: 'purchase', ...(grid.plates.has(y) ? { flat: true } : {}) };
     // owned only when the part and all its extras are in the collection
     const need = [[dt.part, color, 1] as const, ...(def.extras ?? []).map((e) => [e.part, extraColor(p, e.color, e.part), e.qty] as const)];
     if (mode !== 'market' && stock && need.every(([pt, col, q]) => left(stockKey(pt, col)) >= q)) {

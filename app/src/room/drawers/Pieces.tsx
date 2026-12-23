@@ -19,6 +19,7 @@ export default function Pieces({ result, name, onPick, picked }: { result: Desig
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'kitmi';
   const all = result.bom.map((l) => ({ part: l.part, color: l.color, qty: l.qty }));
   const missing = result.bom.filter((l) => l.missing).map((l) => ({ part: l.part, color: l.color, qty: l.missing }));
+  const swaps = result.substitutions.map((s) => `${colorName(s.from)} became ${colorName(s.to)} (${s.count})`).join('; ');
   const owned = (l: { qty: number; owned: number; color: number }) => (l.owned >= l.qty ? 'You have it' : l.owned ? `You have ${l.owned}` : colorName(l.color));
   return (
     <div style={{ padding: '18px clamp(14px,3vw,40px) 26px' }}>
@@ -37,6 +38,7 @@ export default function Pieces({ result, name, onPick, picked }: { result: Desig
           <span className="k-sm k-grow" style={{ minWidth: 220 }}>Upload the wanted list to BrickLink to buy the pieces yourself. Check that each color is available before you order.</span>
         </div>
       )}
+      {swaps && <p className="k-note k-sm" style={{ marginBottom: 14 }}>Closest real color used: {swaps}.</p>}
       {!lines.length ? <p className="k-note">{q.trim() ? `No piece here matches “${q.trim()}”.` : 'Nothing to buy. You have every piece.'}</p>
         : table ? (
           <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label="Pieces with part numbers">

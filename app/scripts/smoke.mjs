@@ -67,7 +67,8 @@ const otherSizes = async () => {
   const was = JSON.parse(old), openOld = was.projects.find((p) => p.id === was.currentId), lastOld = openOld.versions.at(-1);
   await phone.waitForTimeout(500);
   const kept = await phone.evaluate(() => JSON.parse(localStorage.getItem('kitmi:v2')));
-  check('A project saved before the redesign opens unchanged', (await phone.locator('h1').innerText()) === openOld.name && await pieces(phone) === lastOld.pieces && JSON.stringify(kept) === JSON.stringify(was), `${openOld.name}, ${await pieces(phone)} pieces, ${openOld.versions.length} versions`);
+  check('Prices saved while Kitmi planned its own stock move to a real supplier', was.pricing.supplier === 'genuine-house-stock' && kept.pricing.supplier === 'compatible', `${was.pricing.supplier} → ${kept.pricing.supplier}`);
+  check('A project saved before the redesign opens unchanged', (await phone.locator('h1').innerText()) === openOld.name && await pieces(phone) === lastOld.pieces && JSON.stringify([kept.projects, kept.inventory, kept.orders]) === JSON.stringify([was.projects, was.inventory, was.orders]), `${openOld.name}, ${await pieces(phone)} pieces, ${openOld.versions.length} versions`);
 
   // corrupted storage must not crash the app
   await phone.goto(BASE + 'favicon.svg');
@@ -283,7 +284,7 @@ const journey = async () => {
   await axe('Studio');
   await page.click('.k-link:has-text("Checked")');
   await page.waitForTimeout(400);
-  check('Reply says which designer made it', /Designed by/.test(await page.locator('[data-testid=chat]').textContent()));
+  check('Reply says which designer made it', /Designed by/.test(await page.locator('[data-testid=design-plan]').textContent()));
   await axe('Story');
   await shut();
   await page.goto(BASE + '#/about');
@@ -380,16 +381,41 @@ const journey = async () => {
   await shot('06-customize');
   await axe('Tweak');
   const kitPrice = async () => (await page.locator('.k-dfront:has-text("Get it") i').innerText()).trim();
+  // a color can be changed at once, without the designer, and taken back
+  {
+    const inBuild = () => page.locator('[aria-label="Colors in this build"] button').evaluateAll((b) => b.map((x) => x.title));
+    const was = await inBuild(), n0 = await pieces();
+    await page.locator('[aria-label="Colors in this build"] button').first().click();
+    await shot('06b-colors');
+    await page.click('[aria-label="Change to Sand Green"]');
+    await page.waitForTimeout(1200);
+    const now = await inBuild();
+    check('A color swap changes the build at once', now.includes('Sand Green') && !now.includes(was[0]) && await pieces() > 0, `${was.join(', ')} → ${now.join(', ')}, ${n0} → ${await pieces()} pieces`);
+    await shut();
+    await page.click('button:has-text("Undo last change")');
+    await page.waitForTimeout(2500);
+    await drawer('Tweak');
+    check('A color swap can be undone', (await inBuild()).join() === was.join());
+  }
+  await page.locator('.k-in').last().fill('500');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  check('The budget says at once whether the build fits', /within your budget/.test(await page.locator('.k-drawer, main').last().innerText()));
+  await page.locator('.k-in').last().fill('');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+
+  await drawer('Get it');
   const before = await kitPrice();
+  check('Get it says who sends the bricks and that nothing is a live stock check', /Kitmi keeps no stock/.test(await page.locator('[data-testid=sourcing]').innerText()) && /not a live stock check/.test(await page.locator('[data-testid=sourcing]').innerText()));
+  await page.locator('select').selectOption('genuine-marketplace');
+  await page.waitForTimeout(900);
+  const other = await kitPrice();
   await page.locator('select').selectOption('compatible');
-  await page.waitForTimeout(600);
-  const cheap = await kitPrice();
-  await page.locator('select').selectOption('genuine-house-stock');
-  await page.waitForTimeout(600);
-  check('Changing the supplier prices the open build again', cheap !== before && await kitPrice() === before, `${before} → ${cheap}`);
+  await page.waitForTimeout(900);
+  check('Changing the supplier prices the open build again', other !== before && await kitPrice() === before, `${before} → ${other}`);
 
   // checkout
-  await drawer('Get it');
   await axe('Get it');
   await page.click('button:has-text("Review order")');
   await page.waitForSelector('.k-modal');

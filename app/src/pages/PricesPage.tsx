@@ -12,8 +12,8 @@ import { Button, Field, OptionGroup } from '../ui';
 
 const FIELDS: { key: keyof PricingConfig; label: string; step: number; pct?: boolean; help: string }[] = [
   { key: 'packaging', label: 'Box, per kit ($)', step: 0.25, help: 'Box, bags and labels (research estimate about $2.25).' },
-  { key: 'instructionsPrint', label: 'Printed steps ($)', step: 0.25, help: 'Full kits only.' },
-  { key: 'laborRate', label: 'Work, per hour ($)', step: 1, help: 'Your time has a cost even if unpaid.' },
+  { key: 'instructionsPrint', label: 'Printed plan ($)', step: 0.25, help: 'Zero while the plan is a download.' },
+  { key: 'laborRate', label: 'Work, per hour ($)', step: 1, help: 'What the supplier is assumed to charge for picking and packing.' },
   { key: 'laborBaseMin', label: 'Minutes per kit', step: 1, help: 'Handling and packing one order.' },
   { key: 'laborPerLotMin', label: 'Minutes per kind of piece', step: 0.05, help: 'Picking each part in each color.' },
   { key: 'laborPerPieceMin', label: 'Minutes per piece', step: 0.01, help: 'Counting and checking.' },
@@ -23,7 +23,7 @@ const FIELDS: { key: keyof PricingConfig; label: string; step: number; pct?: boo
   { key: 'replacementPct', label: 'Spare-piece fund (%)', step: 0.5, pct: true, help: 'For missing or damaged pieces.' },
   { key: 'cac', label: 'Finding a customer ($)', step: 1, help: 'Ads, content and promotions per order.' },
   { key: 'targetMargin', label: 'Left over (%)', step: 1, pct: true, help: 'The price is worked out so this share is left over.' },
-  { key: 'digitalPrice', label: 'Steps only, price ($)', step: 1, help: 'Fixed price for just the steps.' },
+  { key: 'digitalPrice', label: 'Plan only, price ($)', step: 1, help: 'Fixed price for just the building plan.' },
 ];
 const summary = { cursor: 'pointer', padding: '10px 0' };
 
@@ -63,7 +63,7 @@ export default function PricesPage() {
         </div>
         <div style={{ display: 'grid', gap: 22 }}>
           <Field label="Where new pieces come from"><select className="k-in" value={cfg.supplier} onChange={(e) => set({ supplier: e.target.value as PricingConfig['supplier'] })}>{Object.entries(SUPPLIERS).map(([k, v]) => <option key={k} value={k}>{v.short}</option>)}</select></Field>
-          <p className="k-sm k-mut" style={{ marginTop: -12 }}>{SUPPLIERS[cfg.supplier].note} Pieces cost {SUPPLIERS[cfg.supplier].multiplier}× the base price{SUPPLIERS[cfg.supplier].inboundPerOrder ? `, plus ${money(SUPPLIERS[cfg.supplier].inboundPerOrder)} shipping from sellers per order` : ''}.</p>
+          <p className="k-sm k-mut" style={{ marginTop: -12 }}>Kitmi keeps no stock: the supplier sends the bricks. {SUPPLIERS[cfg.supplier].note} Pieces cost {SUPPLIERS[cfg.supplier].multiplier}× the base price{SUPPLIERS[cfg.supplier].inboundPerOrder ? `, plus ${money(SUPPLIERS[cfg.supplier].inboundPerOrder)} shipping from sellers per order` : ''}.</p>
           <details open>
             <summary className="k-h3" style={summary}>Change the numbers</summary>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '14px 18px', marginTop: 8 }}>{FIELDS.map((f) => (

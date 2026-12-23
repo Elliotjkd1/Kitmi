@@ -1,6 +1,7 @@
 import type { Placement, ValidationIssue, ValidationReport } from './types';
 import { PART_BY_ID } from './catalog';
 import { FACING_VEC } from './primitives';
+import { turnCell } from './turn';
 import type { Stock } from './decompose';
 import { stockKey } from './decompose';
 
@@ -18,16 +19,23 @@ export function footprint(p: Placement): [number, number][] {
   return out;
 }
 
+const maskCells = (p: Placement, mask: [number, number][]) => { const def = PART_BY_ID[p.part]; return mask.map((c): [number, number] => { const [i, j] = turnCell(c, def.w, def.d, p.facing); return [p.x + i, p.z + j]; }); };
+
+/** Cells whose underside grips the studs below: all of them, except for arches, inverted slopes and slanted wedge edges. */
+export function gripCells(p: Placement): [number, number][] {
+  const def = PART_BY_ID[p.part], mask = def?.bottomMask ?? (def?.outline && def.studMask);
+  return mask ? maskCells(p, mask) : footprint(p);
+}
+
 /** Cells on top of a brick that carry studs (a slope's sloped half has none). */
 export function studCells(p: Placement): [number, number][] {
   const fp = footprint(p);
   const def = PART_BY_ID[p.part];
   if (def?.kind === 'tile') return []; // tiles are smooth on top
   if (def?.kind === 'detail') {
-    if (!def.topStuds || (def.hp ?? 0) % 3 !== 0) return []; // plate-height details: nothing stacks on them
-    if (!def.studMask) return fp;
-    const turned = p.facing === 'E' || p.facing === 'W';
-    return def.studMask.map(([i, j]) => (turned ? [p.x + j, p.z + i] : [p.x + i, p.z + j]) as [number, number]);
+    // plate-height details carry something only inside a plate layer, where the heights line up
+    if (!def.topStuds || ((def.hp ?? 0) % 3 !== 0 && !p.flat)) return [];
+    return def.studMask ? maskCells(p, def.studMask) : fp;
   }
   if (PART_BY_ID[p.part]?.kind !== 'slope' || !p.facing) return fp;
   const [fx, fz] = FACING_VEC[p.facing];
@@ -41,7 +49,7 @@ export interface Graph { adj: Map<string, Map<string, number>>; byUid: Map<strin
 export function connectionGraph(placements: Placement[]): Graph {
   const byUid = new Map(placements.map((p) => [p.uid, p]));
   const bottomAt = new Map<string, string>(); // cell -> uid of brick occupying it
-  for (const p of placements) for (const [x, z] of footprint(p)) bottomAt.set(cellKey(x, p.y, z), p.uid);
+  for (const p of placements) for (const [x, z] of gripCells(p)) bottomAt.set(cellKey(x, p.y, z), p.uid);
   const adj = new Map<string, Map<string, number>>(placements.map((p) => [p.uid, new Map()]));
   for (const p of placements) {
     for (const [x, z] of studCells(p)) {

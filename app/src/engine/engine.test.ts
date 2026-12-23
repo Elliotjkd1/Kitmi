@@ -290,9 +290,9 @@ describe('real special parts and finishes', () => {
     expect(b.issues[0].message).toMatch(/unknown part "jetpack"/);
   });
   it('a special part comes in a colour it is really made in', () => {
-    const d = generateDesign(design([op({ op: 'box', w: 6, h: 4, d: 1, color: 'White' }), op({ op: 'part', part: 'window_large', x: 1, color: 'Bright Pink' })]), emptyInventory(), cfg);
+    const d = generateDesign(design([op({ op: 'box', w: 6, h: 4, d: 1, color: 'White' }), op({ op: 'part', part: 'window_large', x: 1, color: 'Sand Green' })]), emptyInventory(), cfg);
     const w = d.placements.find((p) => p.part === '60594')!;
-    expect(w.color).not.toBe(29);
+    expect(w.color).not.toBe(378);
   });
   it('BrickLink export uses BrickLink numbers where they differ', () => {
     expect(exportBrickLinkXml([{ part: '6141', color: 4, qty: 3 }])).toMatch(/<ITEMID>4073</);
@@ -326,8 +326,8 @@ describe('review round 1 fixes', () => {
   it('a wheel pair is real parts: holder, 2 wheels, 2 tyres, and the chassis connects to its middle studs only', () => {
     const d = generateDesign(design([op({ op: 'part', part: 'wheel_pair', x: 0, y: 0, z: 0, color: 'Light Bluish Gray' }), op({ op: 'box', x: 1, y: 1, z: 0, w: 2, h: 2, d: 2, color: 'Red' })]), emptyInventory(), cfg);
     const qty = (id: string) => d.bom.filter((l) => l.part === id).reduce((a, l) => a + l.qty, 0);
-    expect([qty('4870'), qty('4624'), qty('3139')]).toEqual([1, 2, 2]);
-    expect(d.bom.find((l) => l.part === '3139')!.color).toBe(0);
+    expect([qty('4870'), qty('34337'), qty('59895')]).toEqual([1, 2, 2]);
+    expect(d.bom.find((l) => l.part === '59895')!.color).toBe(0);
     expect(d.validation.connected).toBe(true);
   });
   it('a must-see feature hidden behind a wall is reported; a visible one is not', () => {

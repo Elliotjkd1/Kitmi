@@ -1,5 +1,6 @@
 import type { BomLine, ColorId, PartId, Placement } from './types';
-import { COLOR_BY_ID, PART_BY_ID } from './catalog';
+import { COLOR_BY_ID, PART_BY_ID, madeRecord } from './catalog';
+import type { SupplierProfile } from './sourcing';
 import { extraColor } from './details';
 
 /**
@@ -8,14 +9,19 @@ import { extraColor } from './details';
  * - compatible (Chinese supplier, landed) ~ $0.06/piece incl. assumed 25-35% duties
  * - USPS Ground Advantage commercial ~ $7.61-$10.67 (1 lb), Stripe 2.9% + $0.30, packaging ~ $2.25
  */
-export type SupplierProfile = 'genuine-marketplace' | 'genuine-house-stock' | 'genuine-pab' | 'compatible';
+export type { SupplierProfile };
 
-export const SUPPLIERS: Record<SupplierProfile, { label: string; short: string; where: string; multiplier: number; inboundPerOrder: number; note: string }> = {
-  'genuine-marketplace': { label: 'Genuine — marketplace (BrickLink/Brick Owl est.)', short: 'BrickLink / Brick Owl sellers', where: 'Genuine LEGO® elements bought for each order from independent BrickLink and Brick Owl sellers (new or used, by part number and colour).', multiplier: 1.0, inboundPerOrder: 12, note: 'Parts bought per order from ~3–4 sellers; inbound shipping ~$3–5 per seller (estimate).' },
-  'genuine-house-stock': { label: 'Genuine — founder house stock (bulk est.)', short: 'Kitmi stock (planned)', where: 'Planned: packed from a Kitmi stock of genuine LEGO® elements bought in bulk lots from BrickLink sellers. This stock does not exist yet; until it does, parts would come from BrickLink / Brick Owl sellers.', multiplier: 0.7, inboundPerOrder: 0, note: 'Common parts pre-bought in bulk lots; requires upfront inventory.' },
-  'genuine-pab': { label: 'Genuine — LEGO Pick a Brick (est.)', short: 'LEGO® Pick a Brick', where: 'New genuine LEGO® elements from LEGO® Pick a Brick. Its terms are for personal use, so this suits building it yourself, not resale.', multiplier: 1.5, inboundPerOrder: 0, note: 'Personal-use retail terms; NOT recommended for resale (see legal research).' },
-  'compatible': { label: 'Compatible bricks (supplier est., landed)', short: 'Compatible-brick supplier', where: 'Third-party bricks that fit LEGO® bricks but are not made by the LEGO Group.', multiplier: 0.45, inboundPerOrder: 0, note: 'Third-party compatible elements; must be disclosed as not LEGO.' },
+export const SUPPLIERS: Record<SupplierProfile, { label: string; short: string; where: string; ships: string; multiplier: number; inboundPerOrder: number; note: string }> = {
+  compatible: { label: 'Compatible bricks, sent as one kit (Wobrick, estimate)', short: 'Wobrick, compatible bricks', ships: 'One box, straight to your door in about 4 to 6 weeks', multiplier: 0.45, inboundPerOrder: 0,
+    where: 'Wobrick says it packs single custom kits and sends them to the customer. These are third-party bricks that fit LEGO® bricks but are not made by the LEGO Group. It publishes no prices, so this is an estimate until it quotes.', note: 'The only supplier we found that says it sends a single custom kit straight to a customer. Compatible bricks, not LEGO®. Price by quote.' },
+  'genuine-pab': { label: 'New genuine LEGO® elements (Pick a Brick)', short: 'LEGO® Pick a Brick', ships: 'You order from the shop; some pieces can take weeks', multiplier: 1.5, inboundPerOrder: 0,
+    where: 'New genuine LEGO® elements from the LEGO® Pick a Brick shop. Its terms are for personal use, so you would place this order yourself.', note: 'New and genuine. Its terms are for personal use, so the customer orders, not Kitmi.' },
+  'genuine-marketplace': { label: 'Genuine LEGO® elements from resellers (BrickLink, Brick Owl)', short: 'BrickLink and Brick Owl sellers', ships: 'Usually 3 or 4 parcels from different sellers', multiplier: 1.0, inboundPerOrder: 12,
+    where: 'Genuine LEGO® elements, new or used, from independent BrickLink and Brick Owl sellers. Retired pieces can be found here too.', note: 'Genuine, also retired pieces. About 3 or 4 sellers per build, each with its own shipping (estimate $12).' },
 };
+export const DEFAULT_SUPPLIER: SupplierProfile = 'compatible';
+/** Suppliers that only sell pieces still being made. */
+export const sellsNewOnly = (s: SupplierProfile) => s !== 'genuine-marketplace';
 
 export interface PricingConfig {
   supplier: SupplierProfile;
@@ -36,9 +42,9 @@ export interface PricingConfig {
 }
 
 export const DEFAULT_PRICING: PricingConfig = {
-  supplier: 'genuine-house-stock', // recommended early model: pre-bought "house palette" of common parts
+  supplier: DEFAULT_SUPPLIER, // no stock of our own: the supplier sends the kit
   packaging: 2.25,
-  instructionsPrint: 1.5,
+  instructionsPrint: 0, // the plan is a download; the supplier only sends bricks
   laborRate: 15,
   laborBaseMin: 8,
   laborPerLotMin: 0.75,
@@ -54,9 +60,11 @@ export const DEFAULT_PRICING: PricingConfig = {
 };
 
 /** Colour premium for less common colours (sample assumption). */
-const COLOR_PREMIUM: Record<number, number> = { 47: 1.3, 320: 1.25, 272: 1.2, 322: 1.2, 29: 1.3, 27: 1.15, 288: 1.15, 25: 1.1 };
+const COLOR_PREMIUM: Record<number, number> = { 47: 1.3, 320: 1.25, 272: 1.2, 322: 1.2, 29: 1.3, 27: 1.15, 288: 1.15, 25: 1.1, 378: 1.2, 379: 1.15, 330: 1.2, 484: 1.15, 191: 1.05, 84: 1.1, 297: 1.3 };
 
 export function unitPrice(part: PartId, color: ColorId, cfg: PricingConfig): number {
+  const seen = cfg.supplier === 'genuine-pab' ? madeRecord(part, color)?.[2] : undefined; // that shop's own price on a known day
+  if (seen) return seen;
   const base = PART_BY_ID[part]?.basePrice ?? 0.1;
   return round4(base * (COLOR_PREMIUM[color] ?? 1) * SUPPLIERS[cfg.supplier].multiplier);
 }
