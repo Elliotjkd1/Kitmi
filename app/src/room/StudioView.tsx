@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { colorName, partName } from '../engine/catalog';
 import type { DesignResult } from '../engine/generate';
 import type { DesignIntent, Placement } from '../engine/types';
 import type { ViewName } from '../engine/view';
 import { blocker, defaultProduct, factsLine, findPiece, getItNote, have, type Product } from '../lib/facts';
-import type { Project } from '../state/store';
+import { effectiveStock } from '../engine/inventory';
+import { useStore, type Project } from '../state/store';
+import { STOPPED } from '../state/useDesigner';
 import { Button, Drawer, DrawerFronts, Piece, Prompt, Stack } from '../ui';
 import GetIt from './drawers/GetIt';
 import Pieces from './drawers/Pieces';
@@ -23,6 +25,7 @@ export interface StudioProps {
   step: number | null; setStep: (n: number | null) => void;
   done: boolean; onFinish: () => void; onNew: () => void;
   selected: Placement | null; onSelect: (uid: string | null) => void;
+  stopped: boolean; // the person just stopped a change
   edit: string; setEdit: (t: string) => void; onAsk: (text: string) => void;
   waitFor: Project | null; onWatch: (id: string) => void; // another build the designer is busy with
   onApply: (i: DesignIntent, label: string) => void; onRestore: (i: DesignIntent) => void;
@@ -35,8 +38,11 @@ export default function StudioView(p: StudioProps) {
   const steps = result.steps.length, at = step ?? steps, stop = blocker(result), wobbly = result.validation.stabilityEstimate === 'poor';
   const [picked, setPicked] = useState<{ mode: string; product: Product } | null>(null); // a choice holds until the bricks change hands
   const [ordering, setOrdering] = useState(false);
+  const { state: { inventory } } = useStore();
+  const boxed = useMemo(() => effectiveStock(inventory).size > 0, [inventory]);
   let product = picked?.mode === result.intent.mode ? picked.product : defaultProduct(result);
   if (product === 'missing' && !result.quotes.missing.pieces) product = 'digital';
+  if (product === 'missing' && boxed && result.intent.mode === 'market') product = 'kit'; // that price would ignore the bricks in the box
 
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (document.activeElement === document.body) title.current?.focus({ preventScroll: true }); }, [p.done]); // the screen before took the focus with it
@@ -74,7 +80,7 @@ export default function StudioView(p: StudioProps) {
               {!(narrow && drawer) && <p data-testid="facts" style={{ marginTop: 10, fontWeight: 500 }}>{factsLine(result)}</p>}
               {!stop && !drawer && (
                 <>
-                  {infeasible && <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>Not everything fits yet</b><br />{!narrow && <><span className="k-sm">{result.messages[0]}</span><br /></>}<button type="button" className="k-link" style={{ padding: 0 }} onClick={() => setDrawer('price')}>See other ways</button></div>}
+                  {infeasible && <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>Not everything fits yet</b><br />{!narrow && <><span className="k-sm">{result.messages[0]}</span><br /></>}<button type="button" className="k-link" style={{ padding: 0 }} onClick={() => setDrawer('price')}>See other ways</button>{narrow && <><br /><button type="button" className="k-link" style={{ padding: 0 }} onClick={() => setDrawer('story')}>Story and versions</button></>}</div>}
                   <div style={{ marginTop: 14 }}><Button tone="go" size="lg" onClick={() => setStep(1)}>Start building</Button></div>
                   {/* phones: keep the model clear of text; the checks are also in the Story */}
                   {!(narrow && infeasible && !wobbly) && <button type="button" className="k-link" style={wobbly ? { color: 'var(--warn)', textDecorationColor: 'currentColor' } : undefined} onClick={() => setDrawer('story')}>{wobbly ? 'Checked: may be wobbly' : 'Checked: every piece connects'}</button>}
@@ -84,6 +90,7 @@ export default function StudioView(p: StudioProps) {
                 <>
                   <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>{stop.title}</b><br />{stop.text}</div>
                   <div style={{ marginTop: 12 }}><Button tone="go" size="lg" disabled={!!p.waitFor} onClick={() => p.onAsk(stop.request)}>{stop.action}</Button></div>
+                  <button type="button" className="k-link" onClick={() => setDrawer('story')}>Story and versions</button>
                 </>
               )}
             </>
@@ -110,6 +117,7 @@ export default function StudioView(p: StudioProps) {
         <div style={{ pointerEvents: 'auto', padding: '0 clamp(12px,3vw,40px) 18px' }}>
           <Prompt id="change" label="What should change?" value={p.edit} onChange={p.setEdit} onSubmit={() => p.onAsk(p.edit)} action="Change it" tone="dark" busy={!!p.waitFor} style={{ maxWidth: 820, margin: '0 auto' }}
             placeholder={narrow ? 'Make it yellow' : 'What should change? Try “make it yellow with a red awning”'} />
+          {p.stopped && <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: 8 }}>{STOPPED}</p>}
           {p.waitFor ? <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: narrow ? 0 : 6, overflowWrap: 'anywhere' }}>Kitmi is still working on “{p.waitFor.name}”.{!narrow && ' You can change this one after that.'} <button type="button" className="k-link" style={{ color: 'var(--ink)', textDecorationColor: 'var(--peri-500)' }} onClick={() => p.onWatch(p.waitFor!.id)}>Watch it</button></p>
           : <div className="k-row k-wrap k-hide-s" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>{IDEAS.map((t) => <button type="button" key={t} className="k-slot" onClick={() => p.onAsk(t)}>{t}</button>)}</div>}
         </div>
@@ -120,7 +128,7 @@ export default function StudioView(p: StudioProps) {
         <Drawer key={drawer} id={drawer} label={LABEL[drawer]} height={height}>
           {drawer === 'steps' ? <Steps result={result} step={at} name={project.name} onStep={setStep} onFinish={p.onFinish} />
             : drawer === 'pieces' ? <Pieces result={result} name={project.name} picked={selected ? `${selected.part}|${selected.color}` : null} onPick={(part, color) => p.onSelect(findPiece(result.placements, part, color)?.uid ?? null)} />
-            : drawer === 'price' ? <GetIt result={result} product={product} setProduct={(x) => setPicked({ mode: result.intent.mode, product: x })} onApply={p.onApply} onOrder={() => setOrdering(true)} />
+            : drawer === 'price' ? <GetIt result={result} boxed={boxed} product={product} setProduct={(x) => setPicked({ mode: result.intent.mode, product: x })} onApply={p.onApply} onOrder={() => setOrdering(true)} />
             : drawer === 'tweak' ? <Tweak result={result} intent={p.intent} onChange={p.onApply} />
             : <Story result={result} project={project} onRestore={p.onRestore} />}
         </Drawer>

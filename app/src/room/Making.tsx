@@ -72,7 +72,7 @@ export function StuckScreen({ stuck, hasBuild, narrow, onRetry, onDesigner, onBa
   const back = hasBuild ? 'Back to my build' : 'Back to my idea';
   const say = {
     failed: { title: 'The designer dropped a brick', text: `${stuck.reason.replace(/\.?$/, '.')} Your idea is safe, so you can just try again.`, action: 'Try again', go: onRetry },
-    stopped: { title: 'This design was interrupted', text: 'It stopped before it was finished. Your idea is safe, so you can just try again.', action: 'Try again', go: onRetry },
+    stopped: { title: hasBuild ? 'This change was interrupted' : 'This design was interrupted', text: hasBuild ? 'It stopped before it was finished. Your build was not changed, and you can try the change again.' : 'It stopped before it was finished. Your idea is safe, so you can just try again.', action: 'Try again', go: onRetry },
     question: { title: 'Kitmi needs a little more', text: stuck.reason, action: 'Change my words', go: onBack },
     none: { title: 'Kitmi needs a designer', text: 'Connect ChatGPT, Claude, OpenAI or a free model on this computer. It draws; Kitmi turns the drawing into bricks.', action: 'Choose a designer', go: onDesigner },
   }[stuck.kind];

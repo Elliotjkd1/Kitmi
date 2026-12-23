@@ -1,0 +1,89 @@
+{
+  "overall": "One critical failure can blank the studio when a background build finishes. The remaining findings affect saved drafts, model attribution, pricing, and the controls visible in the supplied screens. The background-completion and navigation findings were traced in source without running the app.",
+  "findings": [
+    {
+      "severity": "critical",
+      "where": "N-d-waiting.png and N-p-waiting.png · app/src/state/useDesigner.ts, commit()",
+      "problem": "Finishing a new build in the background can remove the open build from the studio.",
+      "howItFails": "Start a second design, then open the first cottage from the shelf and leave it open. When the second design finishes, `commit()` replaces the displayed result because `isNew` is true. The studio rejects that result because its project ID belongs to the second design. The first cottage, its instructions, and its controls disappear even though it is still the selected project.",
+      "fix": "Save the finished version to its project, but update the displayed result only when that project is still selected. Verify that the first cottage remains usable through background completion."
+    },
+    {
+      "severity": "critical",
+      "where": "N-p-waiting.png and N-d-waiting.png · app/src/room/Room.tsx, app/src/ui/Prompt.tsx",
+      "problem": "Following “Watch it” discards a change the user has typed.",
+      "howItFails": "While the other cottage is being designed, the current cottage’s change field still accepts text. Type a change, follow “Watch it,” then return to the first cottage. Switching projects clears `edit`, so the unsent request is gone.",
+      "fix": "Keep change drafts keyed by project ID and restore the draft when the user returns."
+    },
+    {
+      "severity": "important",
+      "where": "07-checkout.png · app/src/room/drawers/GetIt.tsx, app/src/engine/generate.ts",
+      "problem": "“Just what I am missing” can quote new copies of bricks the user already owns.",
+      "howItFails": "Save matching bricks in My bricks, leave the design in “All new,” then select “Just what I am missing.” That quote uses the all-new parts list, which ignored the saved inventory. The user can place a practice order for pieces already in their box under the explicit promise “Yours are never charged.”",
+      "fix": "Calculate the missing-only order against saved inventory when that option is selected. Show the resulting owned count, purchase count, and price before review."
+    },
+    {
+      "severity": "important",
+      "where": "after-3.png and 12-scenario-f-impossible.png · app/src/room/StudioView.tsx, app/src/lib/facts.ts",
+      "problem": "The finished build has no visible designer credit, and restoring a version can produce the wrong credit.",
+      "howItFails": "Someone opening the finished lighthouse from the shelf sees its name, dimensions, and checks without seeing who designed it. The buried Story credit searches backward through project chat. If two designers made successive versions and the user restores the first, that search still finds the second designer.",
+      "fix": "Store provenance with each version, preserve it on restore, and show it beside the studio facts. Identify fixed test output explicitly as a test design."
+    },
+    {
+      "severity": "important",
+      "where": "12-scenario-f-impossible.png · app/src/room/StudioView.tsx",
+      "problem": "An infeasible budget makes version history and Restore unreachable on a phone.",
+      "howItFails": "Open the pictured $5-budget design at phone width. The layout hides the checks link for this state. That link is the only control that opens Story, which contains Versions. A user trying to recover an earlier version after going over budget cannot reach it.",
+      "fix": "Keep a visible Story or Versions control available at phone width, including while a budget warning is shown."
+    },
+    {
+      "severity": "important",
+      "where": "12-scenario-f-impossible.png · app/src/engine/generate.ts:293",
+      "problem": "The budget warning leaves $27.02 of the kit price unexplained.",
+      "howItFails": "The warning gives a $73.99 total, $15.68 in parts, and about $31.29 for packing, labour, shipping, and fees. Those figures add to $46.97. A customer deciding what to remove to reach $5 gets an incomplete account of the overrun.",
+      "fix": "Use the same quote breakdown as checkout, or state that $15.68 is for parts and the remaining $58.31 covers the rest of the kit price."
+    },
+    {
+      "severity": "important",
+      "where": "07-checkout.png and 15-prices.png · app/src/lib/facts.ts, costRows()",
+      "problem": "“Service and card fees” presents the entire amount above cost of goods as fees.",
+      "howItFails": "At checkout, $35.66 of a $76.99 order is labeled as fees. The code calculates that row as price minus cost of goods, so it also includes customer acquisition and Kitmi’s contribution margin. Increasing the target margin makes the displayed fees grow even when the card rate is unchanged.",
+      "fix": "Show the calculated payment fee separately and label the remaining amounts by what they fund. Use the same labels in checkout and Prices."
+    },
+    {
+      "severity": "important",
+      "where": "after-2-changing.png · app/src/room/Making.tsx, app/src/room/Room.tsx",
+      "problem": "The lighthouse roof overlaps the change request.",
+      "howItFails": "In “Add a little rowing boat next to the rock,” the red roof sits directly behind “rowing boat.” The user has to read their requested change across the studs while checking that Kitmi received it correctly.",
+      "fix": "Fit the model inside the space between the rendered request and the progress panel, accounting for the request’s actual height."
+    },
+    {
+      "severity": "important",
+      "where": "06-customize.png and 04-parts.png · app/src/room/Room.tsx",
+      "problem": "Opening a drawer can cover the bottom of the model.",
+      "howItFails": "In Tweak, the drawer lip cuts through the cottage’s doorway, planter, and green base. In Pieces, the front edge of the base is clipped. A user inspecting those pieces loses the view precisely when the relevant controls are open.",
+      "fix": "Fit the full model bounds above the drawer lip when a drawer opens, with clearance for the front of the base."
+    },
+    {
+      "severity": "important",
+      "where": "N-p-stopped.png · app/src/state/useDesigner.ts, app/src/room/Room.tsx",
+      "problem": "Stopping a change gives no visible confirmation in the studio.",
+      "howItFails": "After “Stop and keep my build,” the user sees the original cottage, the same request in the field, and an enabled “Change it” button. The confirmation that the job stopped and the build was preserved goes only into Story chat. The returned screen gives no indication that cancellation succeeded.",
+      "fix": "Show the existing stop confirmation beside the restored draft and announce it as a status update."
+    },
+    {
+      "severity": "important",
+      "where": "N-d-shelf-building.png, N-d-shelf-changing.png, and N-p-shelf-changing.png · app/src/pages/ShelfPage.tsx",
+      "problem": "The shelf’s visible work-status badge does not open the activity it describes.",
+      "howItFails": "A user following “Open it to watch” can tap the build name or the raised “Being built now” badge and get no response. Only the picture above the shelf is inside the Open button. The same problem applies to “Being changed now.”",
+      "fix": "Make the picture, name, and work status one labeled Open control, with rename and delete kept separate."
+    },
+    {
+      "severity": "minor",
+      "where": "04-parts.png · app/src/room/drawers/Pieces.tsx:45",
+      "problem": "Displayed unit prices do not reproduce the row totals.",
+      "howItFails": "The table shows 33 white 2 × 4 bricks at $0.10 each and a total of $3.47. A user checking the list gets $3.30. The line calculation uses more decimal places than the Each column displays.",
+      "fix": "Show enough unit-price precision to reproduce each line total, then round the line total to cents."
+    }
+  ]
+}

@@ -7,12 +7,13 @@ import { money } from '../../lib/util';
 import { useStore } from '../../state/store';
 import { Button, OptionGroup } from '../../ui';
 
-export default function GetIt({ result, product, setProduct, onApply, onOrder }: { result: DesignResult; product: Product; setProduct: (p: Product) => void; onApply: (i: DesignIntent, label: string) => void; onOrder: () => void }) {
+export default function GetIt({ result, boxed, product, setProduct, onApply, onOrder }: { result: DesignResult; boxed: boolean; product: Product; setProduct: (p: Product) => void; onApply: (i: DesignIntent, label: string) => void; onOrder: () => void }) {
   const { state: { pricing } } = useStore();
   const { quotes, intent, alternatives } = result;
   const buy = toBuy(result), mine = have(result), q = quotes[product], sup = SUPPLIERS[pricing.supplier];
   const rows = costRows(q), widest = Math.max(...rows.map((r) => r.amount).filter(Number.isFinite), 0.01);
   const stop = blocker(result);
+  const unchecked = boxed && intent.mode === 'market'; // everything is priced as new although there are bricks in the box
   const saved = quotes.kit.price - (buy ? quotes.missing.price : 0);
   const price = (n: number) => <span className="k-num" style={{ fontSize: 26 }}>{n ? money(n) : '$0'}</span>;
   return (
@@ -26,9 +27,9 @@ export default function GetIt({ result, product, setProduct, onApply, onOrder }:
               <li key={a.label} className="k-row" style={{ alignItems: 'flex-start' }}><span className="k-sm k-grow"><b>{a.label}</b><br />{a.detail}</span>{a.intent && <Button size="s" onClick={() => onApply(a.intent!, `Applied: ${a.label}`)}>Apply</Button>}</li>))}</ul>
           </div>
         )}
-        <OptionGroup label="What to order" value={product} onChange={(id) => setProduct(id as Product)} options={[
+        <OptionGroup label="What to order" value={product} onChange={(id) => { if (id === 'missing' && unchecked) onApply({ ...intent, mode: 'hybrid' }, 'Uses your own bricks first.'); else setProduct(id as Product); }} manual={unchecked} options={[
           { id: 'kit', title: <b className="k-h3">Everything in a box</b>, note: `All ${result.pieces} pieces, sorted, with printed steps`, right: price(quotes.kit.price) },
-          { id: 'missing', title: <b className="k-h3">{buy ? 'Just what I am missing' : 'You have every piece'}</b>, note: buy ? `${buy} pieces. Yours are never charged.` : 'Nothing to buy', right: price(buy ? quotes.missing.price : 0), disabled: !buy },
+          { id: 'missing', title: <b className="k-h3">{buy ? 'Just what I am missing' : 'You have every piece'}</b>, note: unchecked ? 'Choose this to count your own bricks first. Yours are never charged.' : buy ? `${buy} pieces. Yours are never charged.` : 'Nothing to buy', right: unchecked ? undefined : price(buy ? quotes.missing.price : 0), disabled: !buy },
           { id: 'digital', title: <b className="k-h3">Just the steps</b>, note: 'Use your own bricks or buy them yourself', right: price(quotes.digital.price) },
         ]} />
       </div>

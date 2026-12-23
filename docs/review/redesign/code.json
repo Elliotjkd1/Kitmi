@@ -1,0 +1,89 @@
+{
+  "overall": "Static review found 12 problems. The most serious can blank an open studio or lose a submitted idea on reload. Browser and process behavior were traced from code without starting servers.",
+  "findings": [
+    {
+      "severity": "critical",
+      "where": "app/src/state/useDesigner.ts:84",
+      "problem": "A first design finishing in the background can blank another build’s studio.",
+      "howItFails": "Start build A, open an existing build B from the Shelf, and wait for A to finish. The `isNew` branch replaces B’s displayed result with A’s. The project-ID guard then returns no result for B, and B’s unchanged inputs do not trigger a rebuild. Its model, steps, and order controls disappear.",
+      "fix": "Save A’s version regardless of navigation, but replace the displayed result only when A is still open. Extend the background-design smoke case to let A finish while B is visible and verify B’s facts and drawers remain usable."
+    },
+    {
+      "severity": "critical",
+      "where": "app/src/room/Room.tsx:84",
+      "problem": "Reloading immediately after submitting a new idea can lose the prompt and its Shelf entry.",
+      "howItFails": "Home’s session-storage copy is removed before the new project reaches localStorage. The store delays that write by 150 ms. Reload during that interval and neither copy survives, so there is no interrupted build to retry.",
+      "fix": "Keep the pending prompt and its project ID until the project is durably saved. Make recovery reuse that ID so reload cannot lose or duplicate the build."
+    },
+    {
+      "severity": "critical",
+      "where": "app/src/state/useDesigner.ts:83",
+      "problem": "Finishing the first design overwrites a saved Shelf rename.",
+      "howItFails": "Rename a card marked “Being built now” and leave the input so the name saves. When the designer returns a title, `commit` unconditionally replaces the person’s name. Reopening the Shelf shows the generated title.",
+      "fix": "Apply the generated title only if the project still has its original provisional name and has not been renamed."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/state/useDesigner.ts:123, app/src/lib/ai.ts:18",
+      "problem": "Stop cannot interrupt the initial designer-status request.",
+      "howItFails": "The progress screen already offers Stop while `refreshAi()` waits for `/api/ai/status`. That fetch has neither the request’s abort signal nor a timeout. If it hangs, pressing Stop leaves the screen running and the request lock prevents every other design from starting.",
+      "fix": "Pass the request signal through the status fetch, distinguish cancellation from an unavailable designer, and release the work lock on cancellation. Exercise Stop with the status response held open."
+    },
+    {
+      "severity": "important",
+      "where": "app/server/providers.ts:102, app/server/providers.test.ts",
+      "problem": "On non-Windows systems, stopping Codex only signals the immediate process.",
+      "howItFails": "If the `codex` executable is a launcher that spawns a worker without forwarding termination, Stop or timeout ends the launcher and reports completion while the worker continues. The Unix test launcher uses `exec`, so it cannot expose a surviving descendant.",
+      "fix": "Launch the Unix worker in its own process group and terminate the group on Stop and timeout. Test with a launcher that keeps a separate child alive and verify that child exits."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/room/StudioView.tsx:75",
+      "problem": "A blocked design hides the only entry to Story and version restore.",
+      "howItFails": "Make a change that leaves two disconnected assemblies or exceeds the hard piece limit. The check link disappears, and the four drawer fronts omit Story. The person can see the repair button but cannot restore the previous working version or inspect the designer’s explanation. Keyboard and screen-reader users lose the same route.",
+      "fix": "Keep a labeled Story or Versions control available in blocked states and verify that a previous version can be restored from one."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/state/useDesigner.ts:171",
+      "problem": "Reloading during a change silently drops the change workflow.",
+      "howItFails": "Ask for a change to an existing build, wait until the request has saved, then reload. Recovery only examines projects with zero versions. The old model returns with an empty change field and no interruption notice or retry button. The request text survives only in Story.",
+      "fix": "Persist which request is outstanding for each project. On reload, show the previous build with the interrupted change available to retry or dismiss."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/room/drawers/Steps.tsx:12, app/src/lib/print.ts:39",
+      "problem": "The building instructions omit physical pieces included in the parts list.",
+      "howItFails": "For a window with a separate pane, the Steps drawer counts only the frame placement. The printed step also omits the pane, and the manual header counts placements. Someone assembling the model gets a pane in the parts list with no step telling them when to fit it.",
+      "fix": "Expand each step’s placements into physical elements using the same quantities and colors as the bill of materials. Use `result.pieces` for the manual total and check that step quantities sum to it."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/pages/ShelfPage.tsx:47 and :85",
+      "problem": "A Shelf card can show an obsolete piece count and model after inventory changes.",
+      "howItFails": "Save a hybrid build, view its Shelf picture, then change the available brick sizes so the engine cuts the build differently. The studio regenerates it against the new inventory. The Shelf still reads the original `last.pieces` and reuses the picture keyed only by version ID. Opening the card reveals a different build from the one advertised.",
+      "fix": "Derive the Shelf count and thumbnail from the same effective build inputs as the studio. Invalidate both when an inventory or pricing change alters the generated placements."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/lib/facts.ts:50, app/src/room/drawers/Story.tsx",
+      "problem": "Restoring a version can credit the wrong designer.",
+      "howItFails": "Create a version with one model, change it with another, then restore the first version. Story scans backward through project-wide chat and credits the second model for the restored design.",
+      "fix": "Store designer provenance on each version and copy it when restoring or applying local settings. For older saves, use a matching historical reply when one can be identified."
+    },
+    {
+      "severity": "important",
+      "where": "app/src/room/drawers/Pieces.tsx, tray rendering under “Only what I need to buy”",
+      "problem": "The missing-only tray shows the total required quantity for partially owned lots.",
+      "howItFails": "If a build needs ten identical bricks and the person owns eight, the buy-only tray keeps the lot because two are missing but displays “10×”. Following the prominent quantity as a shopping list means buying eight extra bricks.",
+      "fix": "Display `l.missing` as the tray quantity while the buy-only filter is active. Verify a partially owned lot against the missing CSV and the table’s Buy column."
+    },
+    {
+      "severity": "minor",
+      "where": "app/scripts/smoke.mjs:146",
+      "problem": "The change-screen check passes with a blank or incorrect model.",
+      "howItFails": "The assertion checks the heading and the stage container’s CSS opacity. An empty canvas or a canvas still showing the Home example has the same opacity as the previous build, so the check passes even though the person cannot see the build being changed.",
+      "fix": "Capture the displayed build before submitting the change and verify that the stage still renders that build during the change. Check model identity and visible geometry."
+    }
+  ]
+}

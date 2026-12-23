@@ -6,6 +6,9 @@ import { have, toBuy } from '../../lib/facts';
 import { download, money } from '../../lib/util';
 import { Button, Piece, Tray } from '../../ui';
 
+/** Enough decimals that Each times Need gives the total beside it. */
+const each = (n: number) => `$${n.toFixed(4).replace(/0{1,2}$/, '')}`;
+
 export default function Pieces({ result, name, onPick, picked }: { result: DesignResult; name: string; picked: string | null; onPick: (part: string, color: number) => void }) {
   const [q, setQ] = useState('');
   const [table, setTable] = useState(false);
@@ -42,7 +45,7 @@ export default function Pieces({ result, name, onPick, picked }: { result: Desig
               <tbody>{lines.map((l) => (
                 <tr key={`${l.part}|${l.color}`}>
                   <td><span className="k-row"><span style={{ margin: '-6px 0', display: 'flex' }}><Piece part={l.part} color={l.color} /></span>{partName(l.part)}</span></td><td>{colorName(l.color)}</td><td>{l.part}</td>
-                  <td className="r">{l.qty}</td><td className="r">{l.owned}</td><td className="r">{l.missing}</td><td className="r">{money(l.unitPrice)}</td><td className="r">{money(buyOnly ? l.missingSubtotal : l.subtotal)}</td>
+                  <td className="r">{l.qty}</td><td className="r">{l.owned}</td><td className="r">{l.missing}</td><td className="r">{each(l.unitPrice)}</td><td className="r">{money(buyOnly ? l.missingSubtotal : l.subtotal)}</td>
                 </tr>))}</tbody>
               <tfoot><tr><td colSpan={3}><b>Listed here</b></td><td className="r"><b>{lines.reduce((a, l) => a + l.qty, 0)}</b></td><td className="r"><b>{lines.reduce((a, l) => a + l.owned, 0)}</b></td><td className="r"><b>{lines.reduce((a, l) => a + l.missing, 0)}</b></td><td /><td className="r"><b>{money(lines.reduce((a, l) => a + (buyOnly ? l.missingSubtotal : l.subtotal), 0))}</b></td></tr></tfoot>
             </table>
@@ -51,7 +54,7 @@ export default function Pieces({ result, name, onPick, picked }: { result: Desig
         ) : (
           <div className="k-cells">{lines.map((l) => (
             <button type="button" key={`${l.part}|${l.color}`} className="k-cell" aria-pressed={picked === `${l.part}|${l.color}`} title={`${partName(l.part)}, ${colorName(l.color)}, part ${l.part}`} onClick={() => onPick(l.part, l.color)}>
-              <span style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}><Piece part={l.part} color={l.color} /><b className="k-num" style={{ fontSize: 22 }}>{l.qty}×</b></span>
+              <span style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}><Piece part={l.part} color={l.color} /><b className="k-num" style={{ fontSize: 22 }}>{buyOnly ? l.missing : l.qty}×</b></span>
               <span>{partName(l.part)}</span><span className="k-mut">{owned(l)}{l.owned > 0 && <span className="k-sr">, {colorName(l.color)}</span>}</span>
             </button>))}</div>
         )}

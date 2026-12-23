@@ -7,7 +7,7 @@ let snap: Snap = { checked: false, status: null, model: null };
 const listeners = new Set<() => void>();
 const set = (status: AiStatus | null) => { snap = { checked: true, status, model: status ? chosenOption(status) : null }; listeners.forEach((f) => f()); };
 
-export async function refreshAi() { set(await fetchAiStatus()); return snap; }
+export async function refreshAi(signal?: AbortSignal) { const s = await fetchAiStatus(signal); if (!signal?.aborted) set(s); return snap; }
 export function pickModel(id: string) { saveModel(id); set(snap.status); }
 
 export function useAi(): Snap {

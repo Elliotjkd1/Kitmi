@@ -1,6 +1,6 @@
 import { PART_BY_ID, partName } from '../engine/catalog';
 import type { DesignResult } from '../engine/generate';
-import type { Quote } from '../engine/pricing';
+import { DEFAULT_PRICING, buildBom, type Quote } from '../engine/pricing';
 import type { InventoryMode, Placement } from '../engine/types';
 import type { Project } from '../state/store';
 import { cmH, money } from './util';
@@ -34,7 +34,7 @@ export function costRows(q: Quote): CostRow[] {
   if (q.product === 'digital') return [{ label: 'Steps and parts list', amount: q.price, color: 'var(--butter-300)' }];
   const rows: [string, number][] = [['Pieces', q.partsCost], ['Sorting and checking', q.labor], [q.instructions ? 'Box and printed steps' : 'Box', q.packaging + q.instructions]];
   if (q.inbound > 0) rows.push(['Shipping from sellers', q.inbound]);
-  rows.push(['Shipping to you', q.shipping], ['Spare-piece fund', q.replacement], ['Service and card fees', q.price - q.cogs]);
+  rows.push(['Shipping to you', q.shipping], ['Spare-piece fund', q.replacement], ['Running Kitmi, profit and card fees', q.price - q.cogs]);
   return rows.map(([label, amount], i) => ({ label, amount, color: i === rows.length - 1 ? 'var(--butter-300)' : STACK[i % 5] }));
 }
 export const getItNote = (r: DesignResult) => (r.intent.mode === 'market' ? `Full kit ${money(r.quotes.kit.price)}` : toBuy(r) ? `Missing pieces ${money(r.quotes.missing.price)}` : 'You have every piece');
@@ -46,8 +46,17 @@ export function specialParts(r: DesignResult): string {
   for (const p of r.placements) if (PART_BY_ID[p.part]?.kind === 'detail' || p.part === '3062b' || p.part === '98283') m.set(partName(p.part), (m.get(partName(p.part)) ?? 0) + 1);
   return [...m].map(([k, n]) => `${n}× ${k}`).join(', ');
 }
-/** Which model designed the open version, from the note saved with its answer. */
+/** Every element a step adds, counted like the parts list: with the panes, tyres and heads that come with a bigger part. */
+export const stepPieces = (ps: Placement[]) => buildBom(ps, DEFAULT_PRICING).map(({ part, color, qty }) => ({ part, color, qty })).sort((a, b) => b.qty - a.qty);
+
+/**
+ * Which model designed the open version, from the note saved with its answer. A restored version or a changed setting
+ * keeps its script, so the credit belongs to the first version with that script (its reply was saved the same moment).
+ */
 export function designedBy(p: Project): string | null {
-  for (let i = p.chat.length - 1; i >= 0; i--) for (const d of p.chat[i].details ?? []) { const m = /^Designed by (.+?)\.?$/.exec(d); if (m) return m[1]; }
+  const now = p.versions[p.versions.length - 1], same = now && JSON.stringify(now.intent.script.ops);
+  const first = now && p.versions.find((v) => JSON.stringify(v.intent.script.ops) === same);
+  const reply = first ? p.chat.findIndex((c) => c.role === 'assistant' && Math.abs(c.at - first.at) < 1000 && c.details?.some((d) => d.startsWith('Designed by '))) : -1;
+  for (let i = reply < 0 ? p.chat.length - 1 : reply; i >= 0; i--) for (const d of p.chat[i].details ?? []) { const m = /^Designed by (.+?)\.?$/.exec(d); if (m) return m[1]; }
   return null;
 }

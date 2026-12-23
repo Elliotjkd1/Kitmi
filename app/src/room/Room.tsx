@@ -19,9 +19,9 @@ import StudioView, { type DrawerId } from './StudioView';
 const HOME = [{ cx: 0.72, cy: 0.46, fill: 0.72, hz: '58%' }, { cx: 0.5, cy: 0.57, fill: 0.9, hz: '61%' }];
 const HOME_TYPING = { cx: 0.5, cy: 0.515, fill: 0.72, hz: '61%' }; // phones: a long idea and its pieces need the bench
 const MAKING = [{ cx: 0.5, cy: 0.42, fill: 0.5, hz: '25%' }, { cx: 0.5, cy: 0.42, fill: 0.5, hz: '24%' }];
-const CHANGING = [{ cx: 0.5, cy: 0.36, fill: 0.46, hz: '43%' }, { cx: 0.5, cy: 0.35, fill: 0.62, hz: '42%' }];
+const CHANGING = [{ cx: 0.5, cy: 0.385, fill: 0.38, hz: '43%' }, { cx: 0.5, cy: 0.35, fill: 0.62, hz: '42%' }];
 const STUDIO = [{ cx: 0.52, cy: 0.4, fill: 0.6, hz: '43%' }, { cx: 0.45, cy: 0.52, fill: 0.92, hz: '56%' }];
-const DRAWER = [{ cx: 0.5, cy: 0.295, fill: 0.43, hz: '34%' }, { cx: 0.42, cy: 0.29, fill: 0.5, hz: '31%' }];
+const DRAWER = [{ cx: 0.5, cy: 0.285, fill: 0.37, hz: '34%' }, { cx: 0.42, cy: 0.29, fill: 0.5, hz: '31%' }];
 
 /**
  * Home, designing and the studio are one room: one bench, one 3D stage. It stays mounted while other pages are open,
@@ -52,13 +52,16 @@ export default function Room({ page }: { page: Page }) {
   const [drawer, setDrawer] = useState<DrawerId | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const [done, setDone] = useState(false);
-  const [edit, setEdit] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({}); // half-typed changes, one per build
+  const edit = drafts[project?.id ?? ''] ?? '';
+  const setEdit = (t: string) => { setStoppedOn(null); if (project) setDrafts((all) => ({ ...all, [project.id]: t })); };
+  const [stoppedOn, setStoppedOn] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ of: unknown; uid: string | null }>({ of: null, uid: null });
   const [cornerFor, setCornerFor] = useState<unknown>(null); // looking from the corner although the design opens elsewhere
   const [resets, setResets] = useState(0);
   const [turning, setTurning] = useState(false);
   const [openId, setOpenId] = useState(project?.id);
-  if (openId !== project?.id) { setOpenId(project?.id); setDrawer(null); setStep(null); setDone(false); setEdit(''); }
+  if (openId !== project?.id) { setOpenId(project?.id); setDrawer(null); setStep(null); setDone(false); setStoppedOn(null); }
 
   const making = studio && !!work && work.projectId === project?.id;
   const changing = making && !!work?.change && !!result; // the build stays on the bench until the new one is ready
@@ -108,12 +111,12 @@ export default function Room({ page }: { page: Page }) {
         <Header page={page} />
         {home && <HomeTop text={text} setText={setText} busy={!!work} narrow={narrow} promptRef={prompt} credit={`${title}, designed by ${IDEAS_DESIGNER}`}
           onIdea={() => pick(IDEAS[(IDEAS.indexOf(idea) + 1) % IDEAS.length])} onBuild={() => { sessionStorage.setItem(PENDING_PROMPT_KEY, text.trim()); go('studio'); }} />}
-        {making && work && <Making work={work} designer={model?.short ?? 'The designer'} narrow={narrow} onStop={() => { if (work.change) setEdit(work.request); }} />}
+        {making && work && <Making work={work} designer={model?.short ?? 'The designer'} narrow={narrow} onStop={() => { if (work.change) { setEdit(work.request); setStoppedOn(work.projectId); } }} />}
         {halted && project && <StuckScreen stuck={halted} hasBuild={!!project.versions.length} narrow={narrow} onDesigner={() => go('about')}
           onRetry={() => void d.send(halted.request, { into: project.id, again: true })}
           onBack={() => { if (project.versions.length) { setEdit(halted.request); d.dismiss(); } else { setText(halted.request); go(''); } }} />}
         {shown && project && intent && <StudioView result={shown} project={project} intent={intent} narrow={narrow} drawer={drawer} setDrawer={toDrawer} step={at} setStep={toStep} done={done} onFinish={finish} onNew={() => { setText(''); go(''); }}
-          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} onAsk={ask} waitFor={work ? state.projects.find((p) => p.id === work.projectId) ?? null : null} onWatch={(id) => dispatch({ type: 'open', id })} onApply={d.apply} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
+          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} stopped={stoppedOn === project.id} onAsk={ask} waitFor={work ? state.projects.find((p) => p.id === work.projectId) ?? null : null} onWatch={(id) => dispatch({ type: 'open', id })} onApply={d.apply} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
           planView={planView} view={view} onReset={() => setResets((x) => x + 1)} onOtherView={() => setCornerFor(view === 'three-quarter' ? null : placements)} />}
       </div>
       {home && <HomeBelow onPick={(i) => { pick(i); toTop(); }} onTop={toTop} />}

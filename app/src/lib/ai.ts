@@ -13,9 +13,9 @@ export const saveModel = (id: string) => { try { localStorage.setItem(MODEL_KEY,
 /** The option the person picked, if it is still offered; otherwise the configured default. */
 export const chosenOption = (s: AiStatus): AiOption => s.options?.find((o) => o.id === savedModel()) ?? s.options?.[0] ?? { id: s.provider, short: s.label, label: s.label, billed: s.billed };
 
-export async function fetchAiStatus(): Promise<AiStatus | null> {
+export async function fetchAiStatus(signal?: AbortSignal): Promise<AiStatus | null> {
   try {
-    const r = await fetch('/api/ai/status');
+    const r = await fetch('/api/ai/status', { signal });
     if (!r.ok) return null;
     const j = (await r.json()) as AiStatus;
     return j.provider === 'off' ? null : j;

@@ -51,6 +51,6 @@ http.createServer((req, res) => {
     res.setHeader('content-type', 'application/json');
     const out = JSON.stringify({ message: { content: JSON.stringify(answer(user)) }, prompt_eval_count: 1, eval_count: 1 });
     const slow = /Customer request: .*\b(take your time|never answer)\b/i.exec(user)?.[1].toLowerCase(); // QA: a slow or stuck designer
-    setTimeout(() => res.end(out), slow === 'never answer' ? 600000 : slow ? 9000 : Number(process.env.MOCK_DELAY_MS ?? 0)); // MOCK_DELAY_MS lets QA see the loading screen
+    setTimeout(() => res.end(out), slow === 'never answer' ? 600000 : slow ? Number(process.env.MOCK_SLOW_MS ?? 9000) : Number(process.env.MOCK_DELAY_MS ?? 0)); // MOCK_DELAY_MS lets QA see the loading screen
   });
 }).listen(11999, '127.0.0.1', () => console.log('mock designer on 11999'));

@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 const BASE = 'http://127.0.0.1:5199/';
 const kids = [];
 const run = (cmd, args, env = {}) => { const c = spawn(cmd, args, { cwd: new URL('..', import.meta.url), env: { ...process.env, ...env }, shell: process.platform === 'win32', stdio: 'ignore' }); kids.push(c); return c; };
-run('node', ['scripts/mock-model.mjs']);
+run('node', ['scripts/mock-model.mjs'], process.env.QA_SOFTWARE_3D ? { MOCK_SLOW_MS: '20000' } : {}); // slow 3D needs longer to look at a change in progress
 run('npx', ['vite', '--port', '5199', '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { KW_AI_PROVIDER: 'ollama', OLLAMA_URL: 'http://127.0.0.1:11999', OLLAMA_MODEL: 'mock-designer' });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }
 const status = await (await fetch(BASE + 'api/ai/status')).json();
@@ -123,34 +123,36 @@ const changing = async () => {
   const ask = async (id, text) => { await p.fill(id, text); await p.press(id, 'Enter'); };
   const stops = async () => Number(await (await fetch('http://127.0.0.1:11999/')).text());
   const stops0 = await stops();
+  const toShelf = async () => { await p.click('.k-nav a:has-text("Shelf") >> visible=true'); await p.waitForSelector('h1:has-text("Your shelf")'); };
   const card = (n = 0) => p.locator('[data-testid=project]').nth(n);
   await p.goto(BASE);
   await ask('#idea', 'A small cottage, take your time');
   await p.waitForSelector('[aria-label="Progress"]');
   const first = await main();
-  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await toShelf();
   await card().waitFor();
   const building = await card().innerText();
   check('The shelf shows a build being designed', /Being built now/.test(building) && await card().locator('[data-testid=working] .k-mark').count() === 1, building.replace(/\n+/g, ' | '));
   await axe('Shelf while designing', p);
   await card().locator('button').click();
-  await p.waitForSelector('[data-testid=facts]', { timeout: 20000 });
+  await p.waitForSelector('[data-testid=facts]', { timeout: 40000 });
   await p.waitForTimeout(2200);
-  const before = await pieces(p);
+  const before = await pieces(p), stood = await p.evaluate(() => window.__kitmiStage.items.length);
 
   await ask('#change', 'Make it taller, take your time');
   await p.waitForSelector('[aria-label="Progress"]');
   await p.waitForTimeout(700);
-  const second = await main();
+  const model = () => p.evaluate(() => window.__kitmiStage.items.length);
+  const bricks = await model(), second = await main();
   await shot('16-changing', p);
-  check('A change has its own screen, with the build still in view', /Making your changes/.test(second) && !/Making your changes/.test(first) && await p.locator('.k-roomy > .k-stage').evaluate((e) => getComputedStyle(e).opacity) === '1');
+  check('A change has its own screen, with the build still in view', /Making your changes/.test(second) && !/Making your changes/.test(first) && await p.locator('.k-roomy > .k-stage').evaluate((e) => getComputedStyle(e).opacity) === '1' && bricks === stood && bricks > 50, `${bricks} bricks on the bench`);
   await axe('Making changes', p);
-  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await toShelf();
   await card().locator('img').waitFor();
   const editing = await card().innerText();
   await shot('17-shelf-changing', p);
   check('The shelf shows a build being changed', /Being changed now/.test(editing) && await card().locator('[data-testid=working] .k-mark').count() === 1, editing.replace(/\n+/g, ' | '));
-  await p.waitForSelector('[data-testid=working]', { state: 'detached', timeout: 20000 });
+  await p.waitForSelector('[data-testid=working]', { state: 'detached', timeout: 40000 });
   check('The shelf goes back to normal when the change is done', /2 versions/.test(await card().innerText()));
   await card().locator('button').click();
   await p.waitForSelector('[data-testid=facts]');
@@ -160,31 +162,81 @@ const changing = async () => {
   // a designer that never answers
   await ask('#change', 'Make it blue, never answer');
   await p.waitForSelector('[aria-label="Progress"]');
-  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await toShelf();
   await p.click('.k-nav a:has-text("Build") >> visible=true');
   await p.click('button:has-text("Stop and keep my build")');
   await p.waitForSelector('[data-testid=facts]', { timeout: 5000 });
   await p.waitForTimeout(500);
-  check('A stuck change can be stopped and the build is untouched', await pieces(p) === after && await p.locator('#change').inputValue() === 'Make it blue, never answer');
+  check('A stuck change can be stopped and the build is untouched', await pieces(p) === after && await p.locator('#change').inputValue() === 'Make it blue, never answer' && /Stopped\. Your build was not changed/.test(await main()));
   check('Stopping also stops the designer', await stops() === stops0 + 1);
   await ask('#change', 'Change the roof to red');
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('kitmi:v2')).projects[0].versions.length === 3, null, { timeout: 10000 });
   check('The next change works after stopping one', await p.waitForSelector('[data-testid=facts]').then(() => true));
 
+  // closing the page in the middle of a change: the words are kept and can be sent again
+  await ask('#change', 'Make it taller, never answer');
+  await p.waitForSelector('[aria-label="Progress"]');
+  await p.reload();
+  await p.waitForSelector('text=This change was interrupted', { timeout: 5000 });
+  await p.click('text=Back to my build');
+  await p.waitForSelector('[data-testid=facts]');
+  const words = await p.locator('#change').inputValue();
+  await p.reload();
+  await p.waitForSelector('[data-testid=facts]', { timeout: 5000 });
+  check('A change cut off by a reload can be sent again', words === 'Make it taller, never answer');
+
+  // reloading straight after pressing Build it must not lose the idea
+  const quick = await browser.newPage();
+  watch(quick);
+  await quick.goto(BASE);
+  await quick.fill('#idea', 'A quick cottage, never answer');
+  await quick.press('#idea', 'Enter');
+  await quick.waitForSelector('[aria-label="Progress"]');
+  await quick.reload();
+  await quick.waitForTimeout(800);
+  check('An idea survives a reload right after it is sent', /A quick cottage/.test(await quick.locator('main >> visible=true').innerText()));
+  await quick.close();
+
+  // a design that finishes while another build is open, renamed meanwhile
+  await p.click('.k-logo >> visible=true');
+  await ask('#idea', 'A third cottage, take your time');
+  await p.waitForSelector('[aria-label="Progress"]');
+  await toShelf();
+  await p.click('text=Rename or delete');
+  await card(0).locator('input').fill('My own name');
+  await card(0).locator('input').press('Enter');
+  await p.click('.k-link:has-text("Done")');
+  await card(1).locator('button').first().click();
+  await p.waitForSelector('[data-testid=facts]');
+  await p.fill('#change', 'a half-typed wish');
+  const mineNow = await statText(p);
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('kitmi:v2')).projects[0].versions.length === 1, null, { timeout: 40000 });
+  await p.waitForTimeout(500);
+  check('A design finishing in the background leaves the open build alone', await statText(p) === mineNow && await p.locator('.k-dfront').count() === 4);
+  await toShelf();
+  check('A name given while it was being designed is kept', /My own name/.test(await card(0).innerText()));
+  await card(0).locator('button').first().click();
+  await p.waitForSelector('[data-testid=facts]');
+  await toShelf();
+  await card(1).locator('button').first().click();
+  await p.waitForSelector('[data-testid=facts]');
+  check('A half-typed change is still there after looking at another build', await p.locator('#change').inputValue() === 'a half-typed wish');
+  const quiet = await stops();
+
   // another build stays usable to look at, and says why it cannot be changed yet
   await p.click('.k-logo >> visible=true');
   await ask('#idea', 'A second cottage, never answer');
   await p.waitForSelector('[aria-label="Progress"]');
-  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await toShelf();
   await card(1).locator('button').click();
   await p.waitForSelector('[data-testid=facts]');
   check('While one build is designed, another says why it has to wait', /still working on “A second cottage/.test(await main()));
-  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await toShelf();
   await p.click('text=Rename or delete');
   await p.click('[aria-label^="Delete A second"]');
   await p.click('.k-modal button:has-text("Delete it")');
   await p.waitForTimeout(500);
-  check('Deleting a build that is being designed stops the designer', await stops() === stops0 + 2 && await p.locator('[data-testid=project]').count() === 1);
+  check('Deleting a build that is being designed stops the designer', await stops() === quiet + 1 && await p.locator('[data-testid=project]').count() === 2);
   await p.close();
 };
 
@@ -249,6 +301,16 @@ const journey = async () => {
   check('Restoring a version brings its design back as a new version', await pieces() === aPieces && nVersions === 6, `${await pieces()} pieces, ${nVersions} versions`);
   await page.locator('[aria-label="Versions"] [role=radio]').nth(1).click();
   await page.waitForTimeout(2500);
+  await shut();
+
+  // every piece of the parts list appears in exactly one step (panes and other pieces that come with a bigger part too)
+  await drawer('Steps');
+  let inSteps = 0;
+  for (let i = await page.locator('.k-stack input').getAttribute('max'), n = 1; n <= Number(i); n++) {
+    inSteps += (await page.locator('.k-steps .k-cell .k-num').allInnerTexts()).reduce((a, t) => a + parseInt(t), 0);
+    if (n < Number(i)) await page.click('.k-steps button:has-text("Next")');
+  }
+  check('The steps use every piece in the list', inSteps === bPieces, `${inSteps} of ${bPieces}`);
   await shut();
 
   // parts list + instructions
@@ -340,6 +402,19 @@ const journey = async () => {
   await shot('10-scenario-d-hybrid');
   check('Scenario D: hybrid shows missing count', /You have \d+ of \d+/.test(d) && /Missing pieces \$\d/.test(d), d.replace(/\n/g, ' | '));
 
+  // choosing "missing" on an all-new design counts the bricks in the box first
+  await sendNew('A small cottage');
+  await drawer('Get it');
+  await page.click('[role=radio]:has-text("Just what I am missing")');
+  await page.waitForTimeout(700);
+  const counted = (await statText()).match(/You have (\d+) of (\d+)/) ?? [];
+  check('“Just what I am missing” never charges for owned bricks', Number(counted[1]) > 0 && await page.locator('[role=radio][aria-checked=true]:has-text("Just what I am missing")').count() === 1, counted[0] ?? 'nothing counted');
+  await drawer('Pieces');
+  await page.click('text=Only what I need to buy');
+  const shown = (await page.locator('.k-cells .k-num').allInnerTexts()).reduce((a, t) => a + parseInt(t), 0);
+  check('“Only what I need to buy” shows how many to buy', shown === Number(counted[2]) - Number(counted[1]), `${shown} pieces`);
+  await shut();
+
   // Scenario E: an unclear request gets a question, not a made-up design
   await sendNew('asdf');
   check('Scenario E: unclear request gets a question', /What would you like me to build/.test(await page.locator('main').innerText()) && await page.locator('[data-testid=facts]').count() === 0);
@@ -349,6 +424,14 @@ const journey = async () => {
   await page.waitForTimeout(2500);
   await shot('12-scenario-f-impossible');
   check('Scenario F: impossible budget disclosed', (await page.locator('text=Not everything fits yet').count()) > 0 && /over your \$5 budget/.test(await page.locator('main').innerText()));
+
+  // on a phone the versions stay within reach, also with a warning on screen
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('text=Story and versions');
+  check('Versions can be reached on a phone with a warning', await page.locator('[aria-label="Versions"] [role=radio]').count() === 1);
+  await shut();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(1200);
 
   // brick selection
   const box = await page.locator('.k-stage canvas').boundingBox();

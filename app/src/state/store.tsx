@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import type { DesignIntent, Inventory } from '../engine/types';
 import { emptyInventory } from '../engine/inventory';
 import { DEFAULT_PRICING, type PricingConfig } from '../engine/pricing';
@@ -68,10 +68,17 @@ const Ctx = createContext<{ state: AppState; dispatch: (a: Action) => void } | n
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
+  const unsaved = useRef<(() => void) | null>(null);
   useEffect(() => {
-    const t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota: ignore */ } }, 150);
+    const save = unsaved.current = () => { unsaved.current = null; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota: ignore */ } };
+    const t = setTimeout(save, 150);
     return () => clearTimeout(t);
   }, [state]);
+  useEffect(() => { // closing or reloading within those 150 ms must not lose anything
+    const flush = () => unsaved.current?.();
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
   const value = useMemo(() => ({ state, dispatch }), [state]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
