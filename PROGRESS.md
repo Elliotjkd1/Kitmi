@@ -142,3 +142,8 @@ Work continues on the `alpha` branch (founder, 2026-12-22). The over-budget mess
 5. **Drawers:** one height, no remount, Close and "Whole build"; piece pictures are drawn when idle. `node scripts/perf.mjs` measures it.
 6. **No stock:** D17.
 7. **Tweak:** colors change at once without the designer; Smaller, Bigger, More detail and Cheaper ask the designer; the budget says at once whether it fits; the piece slider and "Color swaps" are gone; the supplier choice moved to Get it.
+
+**Review:** three rounds with an Opus reviewer, which agreed at commit 6ed114b. Known and left for later:
+- Some houses on a base use more pieces than needed (26x26 with margin 2: 601, was 496), because the base is joined before the seam repair (`generate.ts`). Keep the smaller result when both orders hold together.
+- A very tight piece cap, or a small stock of own bricks, can still split a house in two; the split is reported to the designer.
+- A 48x48 house takes 5 to 8 s; a 60x60 one-layer slab about 10 s and it stays in pieces. Free-standing rings 3 studs wide or less can split.
