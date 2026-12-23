@@ -70,7 +70,7 @@ describe('the standard asks only for what can be fixed', () => {
     expect(measure(front).flat.feature).not.toMatch(/north/);
   });
   it('plurals match their labels', () => {
-    const r = answer([op({ w: 8, h: 8, d: 8, label: 'left eye' }), op({ x: 8, w: 8, h: 8, d: 8, label: 'house leaf' })], { landmarks: ['two eyes', 'houses', 'leaves', 'long beak'] });
+    const r = answer([op({ w: 8, h: 8, d: 8, label: 'left eye' }), op({ x: 8, w: 8, h: 8, d: 8, label: 'house leaf' }), op({ x: 16, w: 8, h: 8, d: 8, label: 'wave axe' })], { landmarks: ['two eyes', 'houses', 'leaves', 'waves', 'axes', 'long beak'] });
     expect(measure(r).missing).toEqual(['long beak']);
   });
   it('a crest on a "field" is not a lawn', () => {

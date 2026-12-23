@@ -18,9 +18,9 @@ export interface Quality {
 }
 
 const STOP = new Set(['the', 'and', 'with', 'for', 'its', 'two', 'three', 'four', 'big', 'small', 'large', 'long', 'short', 'pair', 'from', 'into', 'over', 'very', 'each']);
-/** Singular of a word, well enough to match "two eyes" with "left eye" and "leaves" with "leaf". */
-const stem = (w: string) => w.replace(/ves$/, 'f').replace(/(ss|sh|ch|x|z)es$/, '$1').replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
-const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem);
+/** Every singular a word could have, so "two eyes" matches "left eye", "leaves" matches "leaf" and "waves" matches "wave". */
+const forms = (w: string) => [w, w.replace(/([^s])s$/, '$1'), w.replace(/es$/, ''), w.replace(/ves$/, 'f'), w.replace(/ies$/, 'y')];
+const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
 
 export function measure(r: DesignResult): Quality {
   const ps = r.placements, kinds = new Set(ps.map((p) => p.part));
@@ -53,13 +53,13 @@ export function measure(r: DesignResult): Quality {
       if (n > flat.cells) flat = { cells: n, feature: [...seen].sort((a, b) => b[1] - a[1])[0][0] };
     }
   }
-  const labels = new Set(r.intent.script.ops.flatMap((o) => words(o.label ?? '')));
+  const labels = new Set(r.intent.script.ops.flatMap((o) => words(o.label ?? '').flatMap(forms)));
   return {
     kinds: kinds.size,
     shaped: [...kinds].filter((k) => { const d = PART_BY_ID[k]; return d.kind === 'detail' || d.kind === 'slope' || k === '98283' || k === '3062b'; }).length,
     plain: visible.length ? visible.filter((p) => isPlain(p.part)).length / visible.length : 0,
     flat, mismatch: r.script.reliefMismatch ?? 0,
-    missing: (r.intent.script.plan?.landmarks ?? []).filter((l) => { const w = words(l); return w.length > 0 && !w.some((x) => labels.has(x)); }),
+    missing: (r.intent.script.plan?.landmarks ?? []).filter((l) => { const w = words(l); return w.length > 0 && !w.some((x) => forms(x).some((y) => labels.has(y))); }),
   };
 }
 

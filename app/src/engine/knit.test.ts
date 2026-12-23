@@ -59,3 +59,19 @@ describe('flat drawing stays out of other models', () => {
     expect(r.validation.geometryVerified).toBe(true);
   });
 });
+
+describe('nothing is lost and nothing freezes', () => {
+  const timed = (f: () => DesignResult) => { const t = performance.now(), r = f(); expect(performance.now() - t).toBeLessThan(8000); return r; }; // about 1 s alone; generous for a busy computer
+  const wing = (m: number) => rel({ points: [m * 2, -4, m * 21, -10, m * 21, -6, m * 2, 2], y: 3, color: 'Red', label: 'wing' });
+  it('wing tips past the backing get hidden backing of their own', () => {
+    whole(timed(() => make([rel({ r: 18, h: 2 }), rel({ r: 16, y: 2, color: 'White' }), wing(1), wing(-1)])));
+  }, 20000);
+  it.each(['market', 'hybrid'])('corners that hang off a disc, %s', (mode) => {
+    const r = timed(() => make([rel({ r: 14, h: 2 }), rel({ r: 12, y: 2, color: 'White' }), rel({ points: [-12, -12, 12, -12, 0, 14], y: 3 })], { mode }, tub(7, PLATES, [0])));
+    whole(r); expect(r.validation.inventoryVerified).toBe(true);
+  }, 20000);
+  it.each([[16, 16], [20, 14], [32, 24]])('a %i x %i house on a base is one build', (w, d) => {
+    const r = timed(() => make([{ op: 'base', w: 2, color: 'Green', label: 'base' }, { op: 'box', x: 0, y: 0, z: 0, w, h: 8, d, hollow: true, color: 'White', label: 'walls' }, { op: 'part', part: 'door', x: 4, y: 0, z: d - 1, color: 'Red', label: 'door' }] as never[], { plan: { kind: 'building' } }));
+    whole(r);
+  }, 20000);
+});

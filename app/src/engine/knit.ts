@@ -13,8 +13,8 @@ const key = (x: number, z: number) => `${x},${z}`;
  */
 export function knit(placements: Placement[], mode: InventoryMode = 'market', stock: Stock | null = null): Placement[] {
   let n = 0;
-  const uid = () => `k${++n}`;
-  let ps = pass(placements, mode, stock, uid);
+  const uid = () => `k${++n}`, budget = { work: 60_000 }; // the same for every model of a size, so a design always builds alike
+  let ps = pass(placements, mode, stock, uid, budget);
   for (let round = 0; round < 4; round++) {
     const groups = components(connectionGraph(ps));
     if (groups.length < 2) break;
@@ -22,16 +22,16 @@ export function knit(placements: Placement[], mode: InventoryMode = 'market', st
     const loose = new Set(groups.slice(1).flat());
     const wedge = (p: Placement) => { const d = PART_BY_ID[p.part]; return loose.has(p.uid) && p.source !== 'owned' && !!d.outline && !!d.studMask && d.hp === 1; };
     if (!ps.some(wedge)) break;
-    ps = pass(ps.flatMap((p) => (wedge(p) ? gripCells(p).map(([x, z], i): Placement => ({ ...p, uid: `${uid()}s${i}`, part: '3024', x, z, w: 1, d: 1, rot: 0, facing: undefined, flat: undefined })) : [p])), mode, stock, uid);
+    ps = pass(ps.flatMap((p) => (wedge(p) ? gripCells(p).map(([x, z], i): Placement => ({ ...p, uid: `${uid()}s${i}`, part: '3024', x, z, w: 1, d: 1, rot: 0, facing: undefined, flat: undefined })) : [p])), mode, stock, uid, budget);
   }
   // last resort for thin shapes: lay a whole layer again
-  return components(connectionGraph(ps)).length > 1 ? pass(ps, mode, stock, uid, 24, [[99, 0], [99, 1], [99, 2], [99, 3], [99, 4], [99, 5]]) : ps;
+  return components(connectionGraph(ps)).length > 1 ? pass(ps, mode, stock, uid, budget, [[99, 0], [99, 1], [99, 2], [99, 3], [99, 4], [99, 5]]) : ps;
 }
 
-function pass(placements: Placement[], mode: InventoryMode, stock: Stock | null, uid: () => string, maxTries = 160, ways = [[1, 0], [2, 0], [4, 0], [1, 1], [2, 2], [3, 3]]): Placement[] {
-  let ps = placements, groups = components(connectionGraph(ps)), tries = 0;
+function pass(placements: Placement[], mode: InventoryMode, stock: Stock | null, uid: () => string, budget: { work: number }, ways = [[1, 0], [2, 0], [4, 0], [1, 1], [2, 2], [3, 3]]): Placement[] {
+  let ps = placements, groups = components(connectionGraph(ps));
   const stuck = new Set<string>();
-  while (groups.length > 1 && tries < maxTries) {
+  while (groups.length > 1 && budget.work > 0) {
     groups.sort((a, b) => a.length - b.length);
     const small = groups.find((g) => !stuck.has(g[0]));
     if (!small) break;
@@ -39,9 +39,9 @@ function pass(placements: Placement[], mode: InventoryMode, stock: Stock | null,
     let better: { ps: Placement[]; groups: string[][] } | null = null;
     const layers = [...new Set(ps.filter((p) => mine.has(p.uid)).flatMap((p) => [p.y, p.y - 1, p.y + 1]))].filter((y) => y >= 0);
     for (const [reach, seed] of ways) for (const y of layers) {
-      if (better || tries >= maxTries) break;
-      tries++;
-      const trial = relay(ps, mine, y, reach, seed, mode, stock, uid);
+      if (better || budget.work <= 0) break;
+      budget.work -= ps.length;
+      const trial = relay(ps, mine, y, reach, seed, mode, stock, uid, budget);
       if (!trial) continue;
       const g = components(connectionGraph(trial));
       if (g.length < groups.length) better = { ps: trial, groups: g };
@@ -51,7 +51,7 @@ function pass(placements: Placement[], mode: InventoryMode, stock: Stock | null,
   return ps;
 }
 
-function relay(ps: Placement[], mine: Set<string>, y: number, reach: number, seed: number, mode: InventoryMode, stock: Stock | null, uid: () => string): Placement[] | null {
+function relay(ps: Placement[], mine: Set<string>, y: number, reach: number, seed: number, mode: InventoryMode, stock: Stock | null, uid: () => string, budget: { work: number }): Placement[] | null {
   const plain = (p: Placement) => p.y === y && (p.source !== 'owned' || !!stock) && PART_BY_ID[p.part].kind === 'plate';
   // the group's own area (in any layer), and the plates of this layer that lie in it or close to it
   const area = new Set(ps.filter((p) => mine.has(p.uid)).flatMap((p) => footprint(p).map(([x, z]) => key(x, z))));
@@ -79,6 +79,7 @@ function relay(ps: Placement[], mine: Set<string>, y: number, reach: number, see
   const fresh: Placement[] = [];
   const shapes = BACKING_PLATES.flatMap((part) => (part.w === part.d ? [{ part, w: part.w, d: part.d, rot: 0 as const }] : [{ part, w: part.w, d: part.d, rot: 0 as const }, { part, w: part.d, d: part.w, rot: 90 as const }]));
   while (free.size) {
+    budget.work -= free.size;
     let best: { x: number; z: number; s: (typeof shapes)[number]; src: Placement; score: number; ties: Set<number>; own: boolean } | null = null;
     for (const [k, src] of free) {
       const [x, z] = k.split(',').map(Number);

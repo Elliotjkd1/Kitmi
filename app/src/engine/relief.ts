@@ -59,9 +59,17 @@ export function buildRelief(shapes: ReliefShape[], wedges = true, span = 64): Re
   const x0 = lo(0), z0 = lo(1), W = Math.max(1, hi(0) - x0), D = Math.max(1, hi(1) - z0), SW = W * N;
   const covers = (s: ReliefShape, p: Pt) => s.outlines.some((o) => inside(p, o)) && !(s.hole && inside(p, s.hole));
   const layers = [...new Set(shapes.flatMap((s) => Array.from({ length: s.layers }, (_, i) => s.y + i)))].sort((a, b) => a - b);
+  // a shape that reaches past the one below gets hidden backing under it, layer by layer, so its tips have something to hold
+  const covered = layers.map((y) => {
+    const here = shapes.filter((s) => y >= s.y && y < s.y + s.layers), c = new Uint8Array(W * D);
+    for (let q = 0; q < W * D; q++) { let n = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (here.some((s) => covers(s, [x0 + (q % W) + (i + 0.5) / 3, z0 + Math.floor(q / W) + (j + 0.5) / 3]))) n++; c[q] = n >= 5 ? 1 : 0; }
+    return c;
+  });
+  const prop = layers.map(() => new Uint8Array(W * D));
+  for (let l = layers.length - 1; l > 0; l--) if (layers[l] === layers[l - 1] + 1) for (let q = 0; q < W * D; q++) if ((covered[l][q] || prop[l][q]) && !covered[l - 1][q]) prop[l - 1][q] = 1;
   let under = new Set<string>(); // studs of the layer below that belong to a shape continuing up here
   let below: Uint8Array | null = null, drawn = 0, wrong = 0;
-  for (const y of layers) {
+  for (const [l, y] of layers.entries()) {
     const here = shapes.filter((s) => y >= s.y && y < s.y + s.layers);
     // which shape owns each sample point (later shapes win); -1 = nothing
     const own = new Int16Array(SW * D * N).fill(-1);
@@ -89,6 +97,7 @@ export function buildRelief(shapes: ReliefShape[], wedges = true, span = 64): Re
       if (!under) drawn += any;
     }
     const taken = new Uint8Array(W * D), used: ReliefPart[] = [];
+    for (let q = 0; q < W * D; q++) if (prop[l][q] && cell[q] < 0) { cell[q] = 0; cost[q] = 0; taken[q] = 1; }
     if (wedges) {
       const cands: { gain: number; s: Stamp; cx: number; cz: number; k: number }[] = [];
       for (const s of allStamps()) for (let cz = 0; cz + s.d <= D; cz++) for (let cx = 0; cx + s.w <= W; cx++) {
