@@ -28,3 +28,9 @@ describe('short names', () => {
     expect(hasGivenName(typed)).toBe(false);
   });
 });
+
+it('does not eat the first word of a real name', () => {
+  expect(shortName('A-frame cabin')).toBe('A-frame cabin');
+  expect(shortName('US Capitol building')).toBe('US Capitol building');
+  expect(shortName('make us a red barn')).toBe('Red barn');
+});

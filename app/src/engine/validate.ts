@@ -34,7 +34,7 @@ export function studCells(p: Placement): [number, number][] {
   if (def?.kind === 'tile') return []; // tiles are smooth on top
   if (def?.kind === 'detail') {
     // plate-height details carry something only inside a plate layer, where the heights line up
-    if (!def.topStuds || ((def.hp ?? 0) % 3 !== 0 && !p.flat)) return [];
+    if (!def.topStuds || (p.flat ? def.hp !== 1 : (def.hp ?? 0) % 3 !== 0)) return [];
     return def.studMask ? maskCells(p, def.studMask) : fp;
   }
   if (PART_BY_ID[p.part]?.kind !== 'slope' || !p.facing) return fp;

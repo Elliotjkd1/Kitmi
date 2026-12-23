@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { critique, preferRevision, revisionNotes } from '../engine/designer';
+import { critique, critiqueChange, preferRevision, revisionNotes } from '../engine/designer';
 import { generateDesign, type DesignResult } from '../engine/generate';
 import { effectiveStock } from '../engine/inventory';
 import type { DesignIntent } from '../engine/types';
@@ -175,7 +175,9 @@ export function useDesigner() {
       await pause(30); // let the screen repaint before the engine runs
       let chosen = first.intent;
       const one = build(chosen);
-      let problems = critique(one);
+      const before = current ? build(current) : null; // a change is judged on what it changed
+      const check = (r: DesignResult) => (before ? critiqueChange(r, before) : critique(r));
+      let problems = check(one);
       const notes = [`Designed by ${first.model || use.label}.`];
       // rounds 2 and 3: send the engine's findings back, keep whichever result checks out better, stop when nothing is
       // left to improve or a revision did not help
@@ -186,7 +188,7 @@ export function useDesigner() {
           if (!second.intent) break;
           const two = build(second.intent);
           if (!preferRevision(best, two)) { notes.push('A revision was tried but checked out worse, so the version before it is shown.'); break; }
-          notes.push(`Revised after the engine found: ${problems.join(' ')}`); chosen = second.intent; best = two; problems = critique(two);
+          notes.push(`Revised after the engine found: ${problems.join(' ')}`); chosen = second.intent; best = two; problems = check(two);
         } catch (e) { if (ctl.signal.aborted) throw e; notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the version before it.`); break; }
       }
       if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);

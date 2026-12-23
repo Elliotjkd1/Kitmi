@@ -25,7 +25,7 @@ export default function Tweak({ result, intent, boxed, busy, onChange, onAsk }: 
   const buy = toBuy(result), mine = have(result);
   const [from, setFrom] = useState<ColorId | null>(null);
   const [budget, setBudget] = useState<string | null>(null); // while typing
-  const colors = useMemo(() => designColors(intent, result.placements), [intent, result.placements]);
+  const colors = useMemo(() => designColors(intent, result.placements, result.substitutions), [intent, result]);
   const all = useMemo(() => paintable(), []);
   const picked = from !== null && colors.includes(from) ? from : null;
   const few = intent.partSize === 'mixed';

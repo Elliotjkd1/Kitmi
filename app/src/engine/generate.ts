@@ -69,6 +69,7 @@ export function bridgeGroundLayer(placements: Placement[], maxLen = 99, extraAll
   if (before <= 1) return placements;
   const flat = (p: Placement) => { const k = PART_BY_ID[p.part]?.kind; return (k === 'plate' || (k === 'brick' && p.part !== '98283')) ? k : null; };
   const bottom = placements.filter((p) => p.y === 0 && flat(p));
+  const area = bottom.reduce((a, p) => a + p.w * p.d, 0), attempts = area > 900 ? 1 : area > 300 ? 3 : 24; // a big slab would freeze the page
   if (bottom.length < 2) return placements;
   const comps = components(connectionGraph(placements));
   // only assemblies that stand on the ground can be joined there
@@ -91,7 +92,7 @@ export function bridgeGroundLayer(placements: Placement[], maxLen = 99, extraAll
     const base = out; let bestN = count(out), bestLen = Infinity;
     let seed = 7;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    for (let attempt = 0; attempt < 24; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       if (attempt >= 3 && bestN <= 1) break; // a plain tiling already joined everything: no need for random ones
       const bareBonus = [0, 300, 3000][attempt % 3], noise = attempt < 3 ? 0 : 900;
       const free = new Set<string>();
@@ -223,7 +224,7 @@ function buildPass(intent: DesignIntent, stock: Stock | null, cfg: PricingConfig
     return { count: det.size, detached: det };
   };
   if (!build.relief && detached(placements).count > 0) placements = repairSeams(placements, intent.mode, own, detached);
-  if (build.relief && intent.mode !== 'owned') placements = knit(placements);
+  if (build.relief) placements = knit(placements, intent.mode, own);
   if (intent.mode !== 'owned' && !build.relief) placements = bridgeGroundLayer(placements, maxLen, intent.maxPieces ? Math.max(0, intent.maxPieces - placements.length) : Infinity);
   // last resort: a tiny group that still floats (e.g. a roof edge resting only on a flower or beside a wall) is removed and
   // reported, so the model is always one build; the designer is told where it was

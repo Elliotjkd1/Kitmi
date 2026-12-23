@@ -37,7 +37,8 @@ const initial = (): AppState => ({ inventory: emptyInventory(), projects: [], cu
 /** Prices saved while Kitmi still planned a stock of its own move to today's defaults for the things that changed. */
 function loadPricing(p: Partial<PricingConfig> | undefined): PricingConfig {
   const all = { ...DEFAULT_PRICING, ...(p ?? {}) };
-  return all.supplier in SUPPLIERS ? all : { ...all, supplier: DEFAULT_PRICING.supplier, instructionsPrint: DEFAULT_PRICING.instructionsPrint };
+  if (all.instructionsPrint === 1.5) all.instructionsPrint = DEFAULT_PRICING.instructionsPrint; // the old default: a printed booklet in the box
+  return all.supplier in SUPPLIERS ? all : { ...all, supplier: DEFAULT_PRICING.supplier };
 }
 
 function load(): AppState {

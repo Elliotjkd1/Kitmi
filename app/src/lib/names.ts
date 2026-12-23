@@ -1,7 +1,7 @@
 import type { Project } from '../state/store';
 
 /** The short name a build carries until its design brings a better one: the subject, not the whole request. */
-const LEAD = /^(?:(?:please|hey|hi|ok|kitmi|can you|could you|would you|i want|i would like|i'd like|i need|let's|help me|to|design|make|build|create|draw|generate|give|show|get|me|us|something like|a|an|the|my|some)\b[\s,]*)+/i;
+const LEAD = /^(?:(?:please|hey|hi|ok|kitmi|can you|could you|would you|i want|i would like|i'd like|i need|(?:give|show|get|make|build|design|draw|create) us|let's|help me|to|design|make|build|create|draw|generate|give|show|get|me|something like|a|an|the|my|some)(?:[\s,]+|$))+/i;
 const STOP = /[,:;.!?\n(]|\s(?:with|using|in the colou?rs?|colou?red|colou?ring|that|which|where|for under|under \$|in no more|in \d+|made (?:of|from)|and (?:make|give|use))\b/i;
 
 export function shortName(prompt: string): string {

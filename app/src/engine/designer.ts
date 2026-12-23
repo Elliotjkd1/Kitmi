@@ -3,7 +3,7 @@ import type { BuildOp, BuildScript, DesignIntent, InventoryMode } from './types'
 import { COLORS, COLOR_BY_ID, DETAIL_PARTS, PART_BY_ID, colorName, partName } from './catalog';
 import { layerOffsets, partHeight } from './heights';
 import type { Placement } from './types';
-import { LIMITS } from './script';
+import { LIMITS, isFlatPicture } from './script';
 import { letterMap, qualityReport } from './quality';
 import { gapText } from './sourcing';
 import { components, connectionGraph } from './validate';
@@ -99,7 +99,7 @@ Every design must hold up next to an official boxed set. Before you answer, pict
 - Shape the form with the part that has that form. Curves are curve_*, arches are arch_*, tapers are wedges and slopes, columns are round_2x2, points are cone or cheese, vents are grille. Plain cubes are for what is truly square.
 - Use many different kinds of piece: at least 5 kinds of shaped or special part in a design over 100 pieces and 8 over 250, each where the form asks for it, never scattered as decoration.
 - No empty walls: a surface larger than about 8 x 8 studs gets depth, trim, texture, an opening or a second tone.
-- Layer it: a main volume, a secondary volume, then surface relief one plate or one stud deep, then small accents.
+- Layer it: a main volume, a secondary volume, then surface depth one plate or one stud deep, then small accents.
 - Recognizable first: someone who has not read the request must be able to name the subject from the finished model.
 
 PLAN FIRST (fill "plan" before writing ops)
@@ -129,7 +129,7 @@ OPERATIONS (applied in order; later ops overwrite earlier cells). Every op has e
 - paint: recolours existing cells in a box (timber framing, trim, stripes, signs). Never creates cells.
 - part: places ONE real special part whole at min corner (x,y,z). part = its name below; style = the direction it faces: S (front, default), N, E or W; color = main colour; color2 = second colour where noted. It replaces wall cells where it sits, so put windows and doors straight into walls, no cut needed. It must rest on something (a wall course or the ground) and anything above it rests on its top.
 ${parts}
-- relief: one flat shape in a picture that lies on the table, drawn as an outline seen from above. points = [x1, z1, x2, z2, ...] in studs, in order around the shape, not closed (or points [] with centre x, z and radius r for a disc; hollow = true with w = band width makes a ring). y = first plate layer (0 = lowest), h = how many plate layers. style "mirror" also draws the shape flipped across the vertical line x = x2. The top of the picture is north (small z). Real wedge and round-corner plates are fitted along the edges.
+- relief: one flat shape in a picture that lies on the table, drawn as an outline seen from above. points = [x1, z1, x2, z2, ...] in studs, in order around the shape, not closed (or points [] with centre x, z and radius r for a disc; hollow = true with w = band width, at least 3, makes a ring, which must lie on a backing shape). Only for designs that are flat pictures; never on buildings, vehicles or figures. y = first plate layer (0 = lowest), h = how many plate layers. style "mirror" also draws the shape flipped across the vertical line x = x2. The top of the picture is north (small z). Real wedge and round-corner plates are fitted along the edges.
 - base: display base under the whole model; w = margin in studs (0-4).
 
 TWO-COLOUR AND TEXTURE OPTIONS (box, wall, cylinder, roof, dome)
@@ -180,7 +180,7 @@ RULES
 - Use partSize "small" unless the customer asks for chunky bricks or the fewest pieces.
 - Edits: when a current design is supplied, return the complete updated script and plan, changing only what was asked and keeping the earlier design decisions.
 - Infer mode: "only my bricks / what I own" = owned; "my bricks plus missing pieces" = hybrid; otherwise market. "no more than $X in additional pieces" = budgetScope additional.
-- Do not reproduce trademarked characters, logos or licensed vehicles. Design a generic original version and say so in summary.
+- Do not reproduce trademarked characters, registered company logos or licensed vehicles. Design your own original version with the character and detail the subject is known for (for crests and emblems follow EMBLEMS above), and say so in summary.
 - If the request is not a physical object you can build, or is too vague, set reply to one short question and ops to [].
 - Label every op with what it is ("front bay window", "shingled main roof", "chimney stack").`;
 }
@@ -278,7 +278,7 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
       const lo = (k: 'x' | 'y' | 'z') => Math.min(...ps.map((p) => p[k]));
       return `"${main}" (${ps.length} parts, from x${lo('x')} y${lo('y')} z${lo('z')})`;
     });
-    out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side: ${parts.join('; ')}. Join them: overlap a brick or plate across both by at least one stud, or put them on one base op.` });
+    out.push({ weight: 2, text: `The model is ${r.validation.componentCount} separate assemblies that only stand side by side: ${parts.join('; ')}. Join them: overlap a brick or plate across both by at least one stud, ${isFlatPicture(r.intent.script) ? 'or lay them over one backing shape (y 0, h 2) that reaches under all of them.' : 'or put them on one base op.'}` });
   }
   if (r.validation.stabilityEstimate === 'poor') {
     // say what makes it unstable, so the fix targets the cause
@@ -301,7 +301,7 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
     out.push({ weight: 2, text: `The customer set a hard limit of ${r.intent.maxPieces} pieces; this produced ${n}, so remove at least ${n - r.intent.maxPieces}. Largest piece groups: ${top}${extras > 0 ? `; plus ${extras} pieces that come with windows, wheels or studs (panes, tyres, discs)` : ''}. Cut or shorten those that are not must-see first (shorter walls, fewer glazing courses, one sill instead of rests), and keep the must-see features.` });
   }
   for (const f of hiddenMustSee(r)) out.push({ weight: 1, text: f });
-  const ground = groundReport(r);
+  const ground = isFlatPicture(r.intent.script) ? null : groundReport(r); // a "field" in a crest is not grass
   if (ground) out.push({ weight: 1, text: ground });
   if (r.intent.budget !== undefined && r.status === 'infeasible' && r.intent.mode !== 'owned') {
     const price = r.intent.mode === 'market' && r.intent.budgetScope !== 'additional' ? r.quotes.kit.price : r.quotes.missing.price;
@@ -312,8 +312,10 @@ export function critiqueDetailed(r: DesignResult): Problem[] {
   if (roofs && !r.placements.some((p) => PART_BY_ID[p.part]?.look === 'door' || PART_BY_ID[p.part]?.look?.includes('window')))
     out.push({ weight: 1, text: 'This building has no real door or windows. Add door and window parts into the walls.' });
   else if (n > 60 && details === 0) out.push({ weight: 1, text: 'No special detail parts were used. Add a few (windows, door, flowers, round tiles, a figure) where they suit the subject.' });
-  const relief = r.intent.script.ops.some((o) => o.op === 'relief');
+  const relief = isFlatPicture(r.intent.script);
   if (!relief && r.dims.h <= 2 && n > 20) out.push({ weight: 1, text: 'The model is almost flat. Give it height and depth.' });
+  // colours the supplier has no plain pieces in were replaced; the designer should choose, not the engine
+  if (r.intent.mode === 'market') for (const s of r.substitutions.filter((x) => x.count >= 8 && !COLOR_BY_ID[x.from].trans)) out.push({ weight: 1, text: `${colorName(s.from)} is not sold in the plain pieces you used it for, so ${s.count} studs were built in ${colorName(s.to)}. Keep ${colorName(s.from)} for small special parts, or choose another colour for the large areas.` });
   const gaps = gapText(r.sourcing);
   if (gaps) out.push({ weight: 2, text: gaps });
   for (const text of qualityReport(r)) out.push({ weight: 1, text });
@@ -458,6 +460,14 @@ export function groundReport(r: DesignResult): string | null {
 export function revisionNotes(r: DesignResult, problems: string[]): string {
   const map = letterMap(r);
   return `Your script:\n${JSON.stringify(r.intent.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}${map ? `\n\nWhat your build looks like now, one letter per stud. Compare it with "known" and "landmarks" in your plan, and redraw what does not read:\n${map}` : ''}`;
+}
+
+/** A problem without its numbers and names, to see whether two builds have the same kind. */
+const kindOf = (t: string) => t.replace(/"[^"]*"|[\d.]+/g, '').replace(/[\s,;]+/g, ' ').slice(0, 60);
+/** For a change: only what the change made worse. Asking for a red door is not a request for a redesign. */
+export function critiqueChange(r: DesignResult, before: DesignResult): string[] {
+  const had = new Set(critiqueDetailed(before).map((p) => kindOf(p.text)));
+  return critiqueDetailed(r).filter((p) => p.weight >= 2 || !had.has(kindOf(p.text))).map((p) => p.text);
 }
 
 export function critique(r: DesignResult): string[] { return critiqueDetailed(r).map((p) => p.text); }

@@ -117,7 +117,7 @@ export function decompose(grid: VoxelGrid, opts: DecomposeOptions): DecomposeRes
       for (const part of RECTS.filter((p) => p.w >= 4 && p.d >= 4)) for (const [w, d, rot] of (part.w === part.d ? [[part.w, part.d, 0]] : [[part.w, part.d, 0], [part.d, part.w, 90]]) as [number, number, 0 | 90][]) {
         const step = part.w === 8 && part.d === 8 ? 8 : 4;
         for (const [x, z, c] of cells) {
-          if ((x - off) % step || (z - off) % step || !usable(part.id, c.color)) continue;
+          if ((x - off) % step || (z - off) % step || !(opts.mode === 'market' ? usable(part.id, c.color) : owned(part.id, c.color))) continue;
           let fits = true;
           for (let i = 0; i < w && fits; i++) for (let j = 0; j < d; j++) if (!free(x + i, z + j) || cellAt(x + i, z + j)!.color !== c.color) { fits = false; break; }
           if (fits) place(part.id, c.color, x, y, z, w, d, rot, c.feature, c.color);

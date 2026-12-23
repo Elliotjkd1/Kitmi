@@ -1,5 +1,6 @@
 import { COLOR_BY_ID, PART_BY_ID } from './catalog';
 import type { DesignResult } from './generate';
+import { isFlatPicture } from './script';
 import { studCells } from './validate';
 
 /**
@@ -17,7 +18,8 @@ export interface Quality {
 }
 
 const STOP = new Set(['the', 'and', 'with', 'for', 'its', 'two', 'three', 'four', 'big', 'small', 'large', 'long', 'short', 'pair', 'from', 'into', 'over', 'very', 'each']);
-const stem = (w: string) => w.replace(/(es|s)$/, '');
+/** Singular of a word, well enough to match "two eyes" with "left eye" and "leaves" with "leaf". */
+const stem = (w: string) => w.replace(/ves$/, 'f').replace(/(ss|sh|ch|x|z)es$/, '$1').replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
 const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem);
 
 export function measure(r: DesignResult): Quality {
@@ -27,9 +29,19 @@ export function measure(r: DesignResult): Quality {
   // walls: the south and east faces of plain bricks with nothing in front, joined when they touch in the same plane and colour
   const at = new Map<string, { color: number; feature: string; ok: boolean }>();
   for (const p of ps) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) at.set(`${p.x + i},${p.y},${p.z + j}`, { color: p.color, feature: p.feature, ok: PART_BY_ID[p.part].kind === 'brick' && isPlain(p.part) });
+  // the air around the build: a wall nobody can see (inside a closed room) is not judged
+  const X = r.dims.w + 2, Z = r.dims.d + 2, Y = Math.max(0, ...ps.map((p) => p.y)) + 3, air = new Uint8Array(X * Y * Z), queue = [0];
+  for (const k of at.keys()) { const [x, y, z] = k.split(',').map(Number); air[(y * Z + z + 1) * X + x + 1] = 2; }
+  for (const p of ps) { const d = PART_BY_ID[p.part]; if (d.kind === 'detail') for (let l = 1; l < Math.ceil((d.hp ?? 3) / 3); l++) for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) air[((p.y + l) * Z + p.z + j + 1) * X + p.x + i + 1] = 2; }
+  air[0] = 1;
+  while (queue.length) {
+    const q = queue.pop()!, x = q % X, z = Math.floor(q / X) % Z, y = Math.floor(q / (X * Z));
+    for (const [n, ok] of [[q - 1, x > 0], [q + 1, x < X - 1], [q - X, z > 0], [q + X, z < Z - 1], [q - X * Z, y > 0], [q + X * Z, y < Y - 1]] as [number, boolean][]) if (ok && !air[n]) { air[n] = 1; queue.push(n); }
+  }
+  const open = (x: number, y: number, z: number) => air[(y * Z + z + 1) * X + x + 1] === 1;
   let flat = { cells: 0, feature: '' };
   for (const [dx, dz] of [[0, 1], [1, 0]]) {
-    const face = new Set([...at].filter(([k, c]) => { const [x, y, z] = k.split(',').map(Number); return c.ok && !at.has(`${x + dx},${y},${z + dz}`); }).map(([k]) => k));
+    const face = new Set([...at].filter(([k, c]) => { const [x, y, z] = k.split(',').map(Number); return c.ok && open(x + dx, y, z + dz); }).map(([k]) => k));
     while (face.size) {
       const first = face.values().next().value as string, stack = [first], color = at.get(first)!.color, seen = new Map<string, number>(); face.delete(first);
       let n = 0;
@@ -55,12 +67,12 @@ export function measure(r: DesignResult): Quality {
 export function qualityReport(r: DesignResult): string[] {
   const n = r.pieces, q = measure(r), out: string[] = [];
   if (n < 40) return out;
-  const relief = r.intent.script.ops.some((o) => o.op === 'relief');
+  const relief = isFlatPicture(r.intent.script), owned = r.intent.mode === 'owned'; // owned: the person's own bricks set the variety
   if (r.intent.script.plan?.kind === 'emblem' && !relief) out.push('An emblem, logo, crest or sign must be a flat picture made with relief ops (see EMBLEMS), not a standing statue of blocks.');
   const needed = n < 100 ? 2 : n < 250 ? 3 : 4;
-  if (q.shaped < needed) out.push(`Too plain for a boxed set: only ${q.shaped} kind(s) of shaped or special part in ${n} pieces. Use at least ${needed + 1}, where the form asks for them (curves, slopes, wedges, arches, round parts, cones, grilles).`);
-  if (!relief && n >= 100 && q.plain > 0.94) out.push(`${Math.round(q.plain * 100)}% of the pieces are plain bricks and plates. Shape the outline with curved slopes, slopes, arches and round parts, and add surface detail, until it no longer reads as stacked blocks.`);
-  if (!relief && q.flat.cells > 110) out.push(`"${q.flat.feature}" has an empty one-colour wall of ${q.flat.cells} brick faces. Break it up: a recess, a trim course, masonry, a window, a sign, a colour change or a relief detail.`);
+  if (!owned && q.shaped < needed) out.push(`Too plain for a boxed set: only ${q.shaped} kind(s) of shaped or special part in ${n} pieces. Use at least ${needed + 1}, where the form asks for them (curves, slopes, wedges, arches, round parts, cones, grilles).`);
+  if (!owned && !relief && n >= 100 && q.plain > 0.94) out.push(`${Math.round(q.plain * 100)}% of the pieces are plain bricks and plates. Shape the outline with curved slopes, slopes, arches and round parts, and add surface detail, until it no longer reads as stacked blocks.`);
+  if (!relief && q.flat.cells > 110) out.push(`"${q.flat.feature}" has an empty one-colour wall of ${q.flat.cells} brick faces. Break it up: a recess, a trim course, masonry, a window, a sign, a colour change or a second layer in front of it.`);
   if (q.mismatch > 0.14) out.push(`${Math.round(q.mismatch * 100)}% of the drawing is lost because shapes are too thin or too jagged for studs. Draw them at least 2 studs wide, with long straight edges (slopes of 1:1, 1:2, 1:3 or 1:4 fit real wedge plates), and leave out points closer than 1 stud.`);
   if (relief) {
     const size = Math.max(r.dims.w, r.dims.d);
@@ -75,7 +87,7 @@ export function qualityReport(r: DesignResult): string[] {
 const LETTERS = 'WKRBYGOTPLNDSEUVCAMHIJQXZ';
 /** The build as letters, one per stud, so a designer that cannot see pictures can check its own work. */
 export function letterMap(r: DesignResult): string {
-  const relief = r.intent.script.ops.some((o) => o.op === 'relief');
+  const relief = isFlatPicture(r.intent.script);
   const names = new Map<number, string>();
   const letter = (c: number) => { let l = names.get(c); if (!l) { l = LETTERS[names.size % LETTERS.length]; names.set(c, l); } return l; };
   const draw = (title: string, W: number, H: number, pick: (p: (typeof r.placements)[number]) => { cells: [number, number][]; depth: number }) => {

@@ -36,11 +36,12 @@ export function buildScript(script: BuildScript, wedges = true): ScriptBuild {
   if ((script?.ops?.length ?? 0) > LIMITS.ops) issues.push({ op: LIMITS.ops, label: '', message: `Only the first ${LIMITS.ops} operations were used.` });
   let base: { color: ColorId; pad: number } | null = null;
   const hasBase = ops.some((o) => o?.op === 'base');
-  const details: Detail[] = [];
+  const details: Detail[] = [], dropped = new Set<number>();
   const shapes: ReliefShape[] = [], later: (() => void)[] = []; // flat pictures are worked out together, then special parts go on top
   const isDetailCell = (k: string) => { const c = g.cells.get(k); return c?.kind === 'detail' || c?.kind === 'reserved'; };
 
-  const flat = ops.some((o) => o?.op === 'relief');
+  // drawn outlines only make sense when the whole design is a flat picture
+  const flat = isFlatPicture(script);
   const apply = (raw: BuildOp, i: number) => {
     const o = raw ?? ({} as BuildOp);
     const label = String(o.label ?? '').slice(0, 40) || `${o.op} ${i + 1}`;
@@ -80,6 +81,7 @@ export function buildScript(script: BuildScript, wedges = true): ScriptBuild {
         break;
       }
       case 'relief': {
+        if (!flat) { issues.push({ op: i, label, message: 'relief only draws flat pictures that lie on the table (plan.kind "emblem"); build this with boxes, slopes and special parts instead; skipped' }); break; }
         const shape = reliefShape(o, y, Math.min(h, 6), color!, feature, i);
         if (shape) shapes.push(shape); else issues.push({ op: i, label, message: 'a relief needs at least three points (x1, z1, x2, z2, ...) or a radius r; skipped' });
         break;
@@ -137,6 +139,16 @@ export function buildScript(script: BuildScript, wedges = true): ScriptBuild {
     later.forEach((f) => f());
   }
 
+  // inside plate layers a part taller than one plate has no room for anything on top of it
+  if (flat) details.forEach((dt, idx) => {
+    if ((PART_BY_ID[dt.part].hp ?? 3) === 1) return;
+    const own = [...g.entries()].filter(([, , , c]) => c.detail === idx);
+    if (!own.some(([x, y, z]) => { const c = g.get(x, y + 1, z); return c && c.detail !== idx; })) return;
+    for (const [x, y, z] of own) g.delete(x, y, z);
+    dropped.add(idx);
+    issues.push({ op: dt.op, label: dt.feature, message: 'this part is taller than one plate, so nothing can lie over it; put it on the top layer. Removed' });
+  });
+
   // display base: everything moves up one layer and a footprint-shaped base goes underneath
   // two staggered plate layers, as real display bases use, so every base plate interlocks with its neighbours
   if (base) {
@@ -151,10 +163,16 @@ export function buildScript(script: BuildScript, wedges = true): ScriptBuild {
   // a special part whose cells were later overwritten or cut is dropped, with a note
   const intact = details.map((dt, idx) => [...g.cells.values()].filter((c) => c.detail === idx && (c.kind === 'detail' || c.kind === 'reserved')).length === dt.w * dt.d * dt.layers);
   for (const [k, c] of [...g.cells]) if ((c.kind === 'detail' || c.kind === 'reserved') && !intact[c.detail!]) g.cells.delete(k);
-  intact.forEach((ok, idx) => { if (!ok) issues.push({ op: details[idx].op, label: details[idx].feature, message: 'special part was overwritten or cut by a later operation; removed' }); });
+  intact.forEach((ok, idx) => { if (!ok && !dropped.has(idx)) issues.push({ op: details[idx].op, label: details[idx].feature, message: 'special part was overwritten or cut by a later operation; removed' }); });
   const floating = removeFloating(g);
   markBasePlates(g);
   return { grid: g, issues, floating, details, relief: relief && { mismatch: relief.mismatch } };
+}
+
+/** An emblem, or a script drawn with nothing but relief shapes (and small parts on top). */
+export function isFlatPicture(script: BuildScript): boolean {
+  const ops = (Array.isArray(script?.ops) ? script.ops : []).filter((o) => o && !['part', 'paint', 'cut', 'base'].includes(o.op));
+  return ops.some((o) => o.op === 'relief') && (script.plan?.kind === 'emblem' || ops.every((o) => o.op === 'relief'));
 }
 
 /** An outline from untrusted numbers: a polygon, a disc or a ring, mirrored across x = x2 when asked. */

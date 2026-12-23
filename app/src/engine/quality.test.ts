@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { IDEAS, buildIdea } from '../lib/ideas';
-import { critique, responseToIntent, revisionNotes } from './designer';
+import { critique, critiqueChange, responseToIntent, revisionNotes } from './designer';
 import { generateDesign } from './generate';
 import { emptyInventory } from './inventory';
 import { DEFAULT_PRICING } from './pricing';
+import { designColors } from './recolor';
 import { letterMap, measure, qualityReport } from './quality';
 import { buildRelief, circlePts } from './relief';
 import { PART_BY_ID } from './catalog';
@@ -31,7 +32,7 @@ describe('flat pictures', () => {
     expect(buildRelief(disc).mismatch).toBeLessThan(buildRelief(disc, false).mismatch);
   });
   it('bad outlines are reported, not built', () => {
-    const r = answer([op({ op: 'box', w: 4, d: 4 }), op({ op: 'relief', points: [1, 2, Number.NaN], label: 'broken' })]);
+    const r = answer([op({ op: 'box', w: 4, d: 4 }), op({ op: 'relief', points: [1, 2, Number.NaN], label: 'broken' })], { kind: 'emblem' });
     expect(r.script.issues.some((i) => /three points/.test(i.message))).toBe(true);
   });
   it('only-my-bricks pictures do not ask for wedges', () => {
@@ -57,5 +58,34 @@ describe('the house standard', () => {
     expect(rows).toHaveLength(r.dims.d);
     expect(new Set(rows.map((x) => x.length))).toEqual(new Set([r.dims.w]));
     expect(revisionNotes(r, ['x'])).toMatch(/Sand Green/);
+  });
+});
+
+describe('the standard asks only for what can be fixed', () => {
+  const four = [1, 7, 13, 19].map((x) => op({ op: 'part', part: 'window_large', x, y: 2, z: 13, color: 'White', label: 'window' }));
+  it('walls inside a closed room are not judged', () => {
+    const room = answer([op({ w: 26, h: 8, d: 14, hollow: true, label: 'hall' }), ...four]);
+    expect(measure(room).flat.cells).toBeLessThanOrEqual(26 * 8);
+    const front = answer([op({ w: 26, h: 8, d: 14, hollow: true, label: 'hall' }), op({ op: 'paint', w: 26, h: 8, d: 1, color: 'Blue', label: 'north wall inside' }), ...four]);
+    expect(measure(front).flat.feature).not.toMatch(/north/);
+  });
+  it('plurals match their labels', () => {
+    const r = answer([op({ w: 8, h: 8, d: 8, label: 'left eye' }), op({ x: 8, w: 8, h: 8, d: 8, label: 'house leaf' })], { landmarks: ['two eyes', 'houses', 'leaves', 'long beak'] });
+    expect(measure(r).missing).toEqual(['long beak']);
+  });
+  it('a crest on a "field" is not a lawn', () => {
+    const j = JSON.parse(readFileSync('scripts/fixtures/emblem.json', 'utf8')); j.ops[0].label = 'mithril green field';
+    expect(critique(generateDesign(responseToIntent(j, null).intent!, emptyInventory(), DEFAULT_PRICING))).toEqual([]);
+  });
+  it('the designer hears about a colour that is not sold, and it can still be picked in Tweak', () => {
+    const r = answer([op({ w: 8, h: 4, d: 8, color: 'Pearl Gold', label: 'crown' })]);
+    expect(critique(r).join(' ')).toMatch(/Pearl Gold is not sold/);
+    expect(designColors(r.intent, r.placements, r.substitutions)).toContain(297);
+  });
+  it('a change is judged only on what it changed', () => {
+    const plain = [op({ w: 14, h: 12, d: 10, hollow: true, label: 'body' })];
+    const before = answer(plain), after = answer([...plain, op({ op: 'paint', x: 4, y: 0, z: 9, w: 4, h: 5, d: 1, color: 'Blue', label: 'door' })]);
+    expect(critique(after).length).toBeGreaterThan(0);
+    expect(critiqueChange(after, before)).toEqual([]);
   });
 });
