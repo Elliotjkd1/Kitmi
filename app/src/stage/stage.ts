@@ -9,7 +9,7 @@ import { H, edgesFor, renderItems } from '../components/brickGeometry';
 
 /**
  * The 3D bench: one canvas, one model, no framework. Port of redesign/source/stage.ts.
- * While something moves it draws plainly. When nothing has moved for 8 frames it averages jittered samples into
+ * While something moves it draws plainly. When nothing has moved for about half a second it averages jittered samples into
  * soft shadows, then stops drawing altogether.
  */
 type Placed = Placement & { yy: number }; // yy = bottom of the part in brick heights
@@ -21,6 +21,9 @@ export interface StageOptions { samples?: number; dpr?: number; shadow?: number;
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const INK = '#2B2456';
+const MAX_PIXELS = 2_500_000;
+/** How far the person may zoom, as a share of the fitted distance. */
+const NEAREST = 0.45, FARTHEST = 1.6;
 const FADE = new THREE.Color('#EFEDF9');
 
 const quadVS = 'varying vec2 u; void main(){u=uv; gl_Position=vec4(position.xy,0.,1.);}';
@@ -68,7 +71,9 @@ export class Stage {
   private frameNow: Frame = { cx: 0.5, cy: 0.5, fill: 0.8 };
   private n = 0;
   private maxN: number;
-  private calm = 0;
+  private moved = 0; // when the picture last changed
+  private size = '';
+  private staleShadow = true;
   private dirty = true;
   private last = 0;
   private raf = 0;
@@ -82,20 +87,23 @@ export class Stage {
   private dead = false;
   /** No graphics chip, or a very slow one: a plain, still picture so the rest of the page stays quick. */
   private slow = false;
+  /** A card that keeps up only just: fewer pixels and a shorter develop. */
+  private lite = false;
   private gaps: number[] = [];
+  private judgeFrom = 0;
   private drew = false;
   private ro: ResizeObserver;
   private io: IntersectionObserver;
 
   /** Throws when WebGL is unavailable. */
   constructor(el: HTMLElement, opt: StageOptions = {}) {
-    this.el = el; this.opt = opt; this.maxN = opt.samples ?? 72;
+    this.el = el; this.opt = opt; this.maxN = opt.samples ?? 36;
     const r = this.r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.canvas = r.domElement;
     const gl = r.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
     this.slow = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''));
-    r.setPixelRatio(opt.dpr ?? Math.min(window.devicePixelRatio || 1, 2));
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.setClearColor(0, 0);
+    r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false; // drawn again only when bricks or lights moved, not while turning
+    r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.setClearColor(0, 0);
     this.canvas.style.cssText = 'display:block;width:100%;height:100%;outline:none';
     el.appendChild(this.canvas);
 
@@ -111,7 +119,9 @@ export class Stage {
     // the bench itself is CSS; this only catches the shadow
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ color: '#3a2f8f', opacity: 0.42 }));
     this.ground.rotation.x = -Math.PI / 2; this.ground.position.y = -0.01; this.ground.receiveShadow = true;
-    this.scene.add(this.ground, this.group, this.lines);
+    // a line of no length: gets the outline shader ready with the first picture instead of on the first step
+    const speck = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: INK }));
+    this.scene.add(this.ground, this.group, this.lines, speck);
 
     const o = { type: THREE.HalfFloatType, samples: this.slow ? 0 : 4, colorSpace: THREE.LinearSRGBColorSpace };
     this.rtA = new THREE.WebGLRenderTarget(4, 4, o);
@@ -126,7 +136,7 @@ export class Stage {
     const c = this.ctl = new OrbitControls(this.cam, this.canvas);
     c.enableDamping = true; c.dampingFactor = 0.09; c.enablePan = false; c.enableZoom = false; c.minPolarAngle = 0.35; c.maxPolarAngle = 1.5; c.rotateSpeed = 0.8;
     c.addEventListener('change', () => this.touch());
-    c.addEventListener('start', () => { this.spinSpeed = 0; });
+    c.addEventListener('start', () => { this.spinSpeed = 0; this.turn++; }); // the person's hand wins over a camera move
     if (opt.interactive === false) { c.enabled = false; this.canvas.style.pointerEvents = 'none'; }
 
     let down: [number, number] | null = null;
@@ -158,9 +168,18 @@ export class Stage {
   private dims(): [number, number] { return this.opt.size ?? [this.el.clientWidth || 2, this.el.clientHeight || 2]; }
   private touch() { this.n = 0; this.dirty = true; }
 
+  /** Sharp, but never more than about 2.5 million pixels: zooming the page out makes the canvas huge. */
+  private ratio(w: number, h: number) {
+    if (this.opt.dpr) return this.opt.dpr;
+    const want = this.slow ? (this.opt.manual ? 1 : 0.75) : this.lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    return Math.min(want, Math.sqrt(MAX_PIXELS / (w * h)));
+  }
+
   private resize() {
-    const [w, h] = this.dims();
-    this.r.setSize(w, h, false);
+    const [w, h] = this.dims(), ratio = this.ratio(w, h), size = `${w} ${h} ${ratio}`;
+    if (size === this.size) return;
+    this.size = size;
+    this.r.setPixelRatio(ratio); this.r.setSize(w, h, false);
     const v = this.r.getDrawingBufferSize(new THREE.Vector2());
     this.rtA.setSize(v.x, v.y); this.rtB.setSize(v.x, v.y);
     this.cam.aspect = w / h;
@@ -181,8 +200,9 @@ export class Stage {
     if (dir.lengthSq() < 0.01) dir.set(...VIEW_DIRS['three-quarter']);
     dir.normalize();
     this.ctl.target.copy(this.center);
+    this.ctl.minDistance = dist * NEAREST; this.ctl.maxDistance = dist * FARTHEST;
     this.cam.position.copy(this.center).addScaledVector(dir, dist);
-    this.cam.near = Math.max(1, dist - 120); this.cam.far = dist + 400;
+    this.cam.near = Math.max(0.5, dist * NEAREST - this.radius * 1.2); this.cam.far = dist * FARTHEST + 400;
     this.cam.setViewOffset(w, h, (0.5 - f.cx) * w, (0.5 - f.cy) * h, w, h);
     this.cam.updateProjectionMatrix();
     this.touch();
@@ -222,7 +242,6 @@ export class Stage {
 
   private goSlow() {
     this.slow = true; this.maxN = 0; this.spinSpeed = 0;
-    if (!this.opt.manual) this.r.setPixelRatio(0.75);
     this.rtA.samples = 0; this.rtA.dispose();
   }
   setGround(on: boolean) { this.ground.visible = on; }
@@ -235,7 +254,7 @@ export class Stage {
    */
   load(placements: Placement[], { view, only }: { view?: ViewName; only?: number } = {}) {
     for (const m of [...this.group.children] as THREE.InstancedMesh[]) { this.group.remove(m); (m.material as THREE.Material).dispose(); m.dispose(); }
-    this.items = []; this.sel = null; this.stepN = null; this.anim = null; this.count = placements.length;
+    this.items = []; this.staleShadow = true; this.judgeFrom = performance.now() + 2500; this.sel = null; this.stepN = null; this.anim = null; this.count = placements.length;
     const yAt = layerOffsets(placements);
     const ps: Placed[] = placements.map((p) => ({ ...p, yy: yAt(p.y) }));
     let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity, top = 0;
@@ -283,7 +302,8 @@ export class Stage {
       it.mesh.setColorAt(it.i, c);
       touched.add(it.mesh);
     }
-    for (const x of touched) { x.instanceMatrix.needsUpdate = true; x.instanceColor!.needsUpdate = true; x.computeBoundingSphere(); }
+    for (const x of touched) { x.instanceMatrix.needsUpdate = true; x.instanceColor!.needsUpdate = true; x.boundingSphere = null; } // measured again when something is clicked
+    this.staleShadow = true;
     for (const l of [...this.lines.children] as THREE.LineSegments[]) { this.lines.remove(l); (l.material as THREE.Material).dispose(); }
     const done = new Set<string>();
     for (const it of this.items) {
@@ -314,7 +334,7 @@ export class Stage {
     if (!L.length || reducedMotion() || this.slow) {
       const m = new THREE.Matrix4(); // in case they were lifted away before
       for (const it of L) { it.mesh.setMatrixAt(it.i, m.makeTranslation(it.base.x, it.base.y, it.base.z)); it.mesh.instanceMatrix.needsUpdate = true; }
-      this.touch(); done?.(); return;
+      this.staleShadow = true; this.touch(); done?.(); return;
     }
     const rank = new Map([...new Set(L.map((i) => i.order))].sort((a, b) => a - b).map((o, i) => [o, i]));
     const m = new THREE.Matrix4();
@@ -368,6 +388,7 @@ export class Stage {
       this.sky.intensity = 1.75; this.hemi.intensity = 0.62;
     } else { this.sky.intensity = 0; this.hemi.intensity = 1.45; }
     this.sky.castShadow = jitter;
+    this.r.shadowMap.needsUpdate = jitter || this.staleShadow; this.staleShadow = jitter;
     this.key.position.copy(this.center).addScaledVector(dir, D);
     const [w, h] = this.dims(), f = this.frameNow, x = (0.5 - f.cx) * w, y = (0.5 - f.cy) * h;
     if (jitter) this.cam.setViewOffset(w, h, x + a - 0.5, y + b - 0.5, w, h);
@@ -384,9 +405,12 @@ export class Stage {
   private tick(t: number) {
     const gap = t - (this.last || t), dt = Math.min(50, gap); this.last = t;
     // the last 12 drawn frames: four long ones mean a slow card (they come in bursts); one is only a hidden tab or a load
-    if (this.drew && !this.slow) {
+    // only frames drawn one after another say how fast the card is, and not while a new model is still being worked out
+    if (!this.drew || performance.now() < this.judgeFrom) this.gaps = [];
+    else if (!this.slow) {
       this.gaps.push(gap); if (this.gaps.length > 12) this.gaps.shift();
       if (this.gaps.filter((x) => x > 150).length >= 4) { this.goSlow(); this.resize(); }
+      else if (!this.lite && this.gaps.length === 12 && [...this.gaps].sort((a, b) => a - b)[6] > 40) { this.lite = true; this.maxN = Math.min(this.maxN, 16); this.gaps = []; this.resize(); }
     }
     this.drew = false;
     const f = this.frameNow, g = this.frameTo;
@@ -402,13 +426,16 @@ export class Stage {
       this.touch();
     }
     this.ctl.update();
-    if (this.anim) { this.animT0 ||= t; const run = this.anim; if (!run(t - this.animT0) && this.anim === run) this.anim = null; this.touch(); }
-    if (this.dirty) { this.drew = true; this.pass(0, false); this.blit(0); this.dirty = false; this.n = 0; this.calm = 0; return; }
-    if (++this.calm < 8 || this.n >= this.maxN) return;
+    if (this.anim) { this.animT0 ||= t; const run = this.anim; if (!run(t - this.animT0) && this.anim === run) this.anim = null; this.staleShadow = true; this.touch(); }
+    if (this.dirty) { this.drew = true; this.pass(0, false); this.blit(0); this.dirty = false; this.n = 0; this.moved = t; return; }
+    if (t - this.moved < 450 || this.n >= this.maxN) return;
     // the photo "develops" while nothing moves: soft area shadows and contact shade, then the loop goes quiet
     this.drew = true;
     this.pass(this.n, true); this.accumulate(this.n); this.n++;
-    if (this.n >= 10) { this.pass(0, false); this.blit(clamp((this.n - 9) / Math.max(1, Math.min(16, this.maxN - 10)))); }
+    if (this.n < 10) return;
+    const k = clamp((this.n - 9) / Math.max(1, Math.min(16, this.maxN - 10)));
+    if (k < 1) this.pass(0, false); // still blending with the plain picture
+    this.blit(k);
   }
 
   /** A finished picture with a transparent background, drawn now. */

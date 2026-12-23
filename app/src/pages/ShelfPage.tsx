@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generateDesign } from '../engine/generate';
 import { viewOf } from '../engine/view';
 import { PRODUCT_NAME } from '../lib/facts';
+import { displayName } from '../lib/names';
 import { forgetPictures, versionPicture } from '../lib/pictures';
 import { go } from '../lib/route';
 import { money } from '../lib/util';
@@ -36,17 +37,17 @@ export default function ShelfPage() {
             const doing = work?.projectId !== p.id ? null : work.change ? 'Being changed now' : 'Being built now';
             return (
               <div key={p.id} data-testid="project" style={{ display: 'flex', flexDirection: 'column' }}>
-                <button type="button" className="k-stand" aria-label={`Open ${p.name}${doing ? `, ${doing.toLowerCase()}` : ''}`} style={{ padding: '0 24px', height: 300 }} onClick={open}>{doing && !last ? <BusyMark size={150} className="k-onplank" /> : <Snapshot project={p} />}</button>
+                <button type="button" className="k-stand" aria-label={`Open ${displayName(p)}${doing ? `, ${doing.toLowerCase()}` : ''}`} style={{ padding: '0 24px', height: 300 }} onClick={open}>{doing && !last ? <BusyMark size={150} className="k-onplank" /> : <Snapshot project={p} />}</button>
                 <div className="k-plank" />
                 <div style={{ padding: '14px 24px 0' }}>
                   {tidy ? (
-                    <div className="k-row"><Tray className="k-grow"><input className="k-in" defaultValue={p.name} aria-label={`Name of ${p.name}`} maxLength={80}
+                    <div className="k-row"><Tray className="k-grow"><input className="k-in" defaultValue={displayName(p)} aria-label={`Name of ${displayName(p)}`} maxLength={80}
                       onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                      onBlur={(e) => { const name = e.target.value.trim(); if (!name) e.target.value = p.name; else if (name !== p.name) dispatch({ type: 'updateProject', id: p.id, patch: { name } }); }} /></Tray>
-                      <Button tone="bad" aria-label={`Delete ${p.name}`} onClick={() => setGoner(p)}>Delete</Button></div>
+                      onBlur={(e) => { const name = e.target.value.trim(); if (!name) e.target.value = displayName(p); else if (name !== displayName(p)) dispatch({ type: 'updateProject', id: p.id, patch: { name } }); }} /></Tray>
+                      <Button tone="bad" aria-label={`Delete ${displayName(p)}`} onClick={() => setGoner(p)}>Delete</Button></div>
                   ) : (
                     // the name and badge open it too, for a mouse; the picture above is the labelled button
-                    <div className="k-row k-wrap" style={{ alignItems: 'flex-start', gap: '10px 16px', cursor: 'pointer' }} onClick={open}><div className="k-grow" style={{ minWidth: 150 }}><h2 className="k-h3" style={{ overflowWrap: 'anywhere' }}>{p.name}</h2><p className="k-sm k-mut" title={`Changed ${new Date(p.updated).toLocaleString()}`}>{last ? `${last.pieces ? `${last.pieces} pieces, ` : ''}${p.versions.length} ${p.versions.length === 1 ? 'version' : 'versions'}` : doing ? 'Open it to watch' : 'Not designed yet'}</p></div>
+                    <div className="k-row k-wrap" style={{ alignItems: 'flex-start', gap: '10px 16px', cursor: 'pointer' }} onClick={open}><div className="k-grow" style={{ minWidth: 150 }}><h2 className="k-h3" style={{ overflowWrap: 'anywhere' }}>{displayName(p)}</h2><p className="k-sm k-mut" title={`Changed ${new Date(p.updated).toLocaleString()}`}>{last ? `${last.pieces ? `${last.pieces} pieces, ` : ''}${p.versions.length} ${p.versions.length === 1 ? 'version' : 'versions'}` : doing ? 'Open it to watch' : 'Not designed yet'}</p></div>
                       {doing && <span className="k-working" data-testid="working"><BusyMark size={30} />{doing}</span>}</div>
                   )}
                 </div>
@@ -65,7 +66,7 @@ export default function ShelfPage() {
           </div>
         </section>
       )}
-      {goner && <Confirm title={`Delete ${goner.name}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { if (work?.projectId === goner.id) stopWork(); forgetPictures(goner.versions.map((v) => v.id)); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
+      {goner && <Confirm title={`Delete ${displayName(goner)}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { if (work?.projectId === goner.id) stopWork(); forgetPictures(goner.versions.map((v) => v.id)); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
     </main>
   );
 }

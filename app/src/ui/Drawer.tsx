@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 export interface DrawerFront<T extends string> { id: T; title: string; note: string }
 
@@ -15,7 +15,12 @@ export function DrawerFronts<T extends string>({ fronts, open, onToggle }: { fro
   );
 }
 
-export function Drawer({ id, label, height, children }: { id: string; label: string; height: string; children: ReactNode }) {
+export function Drawer({ id, label, height, onClose, children }: { id: string; label: string; height: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (box.current) box.current.scrollTop = 0; }, [id]); // one drawer, other contents: start at the top
   // focusable so a keyboard can scroll it
-  return <section id={`drawer-${id}`} className="k-open" aria-label={label} tabIndex={0} style={{ ['--dh' as string]: height, pointerEvents: 'auto', flex: 'none' }}>{children}</section>;
+  return <section ref={box} id={`drawer-${id}`} className="k-open" aria-label={label} tabIndex={0} style={{ ['--dh' as string]: height, pointerEvents: 'auto', flex: 'none' }}>
+    <div className="k-dbar"><b>{label}</b><button type="button" className="k-link" onClick={onClose}>Close</button></div>
+    {children}
+  </section>;
 }

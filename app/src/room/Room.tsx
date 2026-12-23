@@ -73,8 +73,10 @@ export default function Room({ page }: { page: Page }) {
   const at = step === null || !shown ? null : Math.min(step, shown.steps.length);
   const selected = shown && picked.of === placements ? placements.find((p) => p.uid === picked.uid && (at === null || p.step <= at)) ?? null : null;
 
-  const toStep = (s: number | null) => { setStep(s); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); setDrawer(s === null ? null : 'steps'); };
-  const toDrawer = (x: DrawerId | null) => { if (x === 'steps') { toStep(at ?? 1); return; } setDrawer(x); setStep(null); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); };
+  /** Closing a drawer always leads back to the whole build, seen from its opening side. */
+  const wholeBuild = () => { setCornerFor(null); setResets((x) => x + 1); };
+  const toStep = (s: number | null) => { if (s === null && (drawer || step !== null)) wholeBuild(); setStep(s); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); setDrawer(s === null ? null : 'steps'); };
+  const toDrawer = (x: DrawerId | null) => { if (x === 'steps') { toStep(at ?? 1); return; } if (!x) wholeBuild(); setDrawer(x); setStep(null); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); };
   const ask = (t: string) => { if (!t.trim() || work) return; toStep(null); setEdit(''); void d.send(t); };
   const finish = () => { setDrawer(null); setStep(null); setDone(true); setPicked({ of: null, uid: null }); stage.current?.assemble(600, () => setTurning(true)); };
 

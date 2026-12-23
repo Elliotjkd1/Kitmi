@@ -4,6 +4,8 @@ import type { DesignResult } from '../engine/generate';
 import type { DesignIntent, Placement } from '../engine/types';
 import type { ViewName } from '../engine/view';
 import { blocker, defaultProduct, factsLine, findPiece, getItNote, have, type Product } from '../lib/facts';
+import { displayName } from '../lib/names';
+import { warmPieces } from '../lib/pictures';
 import { effectiveStock } from '../engine/inventory';
 import { useStore, type Project } from '../state/store';
 import { STOPPED } from '../state/useDesigner';
@@ -54,6 +56,7 @@ export default function StudioView(p: StudioProps) {
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   });
+  useEffect(() => warmPieces(result.bom), [result.bom]);
   const mine = have(result);
   const fronts = [
     { id: 'steps' as const, title: 'Steps', note: `${steps}, one at a time` },
@@ -61,7 +64,7 @@ export default function StudioView(p: StudioProps) {
     { id: 'price' as const, title: 'Get it', note: getItNote(result) },
     { id: 'tweak' as const, title: 'Tweak', note: 'Bricks, size, finish' },
   ];
-  const height = narrow ? (drawer === 'steps' ? '46vh' : '50vh') : drawer === 'steps' ? '230px' : '350px';
+  const height = narrow ? '50vh' : '340px'; // the same for all, so moving between them moves nothing else
   const infeasible = !stop && result.status === 'infeasible';
   return (
     <main ref={box} style={{ position: 'relative', zIndex: 2, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', pointerEvents: 'none' }}>
@@ -105,6 +108,7 @@ export default function StudioView(p: StudioProps) {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12, pointerEvents: 'auto', minHeight: 0, flex: 'none' }}>
           <div className="k-row" style={{ gap: 10 }}>
             {p.planView !== 'three-quarter' && <Button size="s" onClick={p.onOtherView}>{p.view !== 'three-quarter' ? 'Corner view' : p.planView === 'front' ? 'Front view' : 'Side view'}</Button>}
+            {(drawer || step !== null) && !narrow && <Button size="s" onClick={close}>Whole build</Button>}
             <Button size="s" aria-label="Reset view" onClick={p.onReset}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10a6 6 0 1 1 2 4.5M4 16v-3.500h3.500" /></svg><b className="k-hide-s">Reset view</b></Button>
           </div>
           <div style={{ flex: 1, minHeight: 80, maxHeight: 330, display: 'flex', gap: 12, alignItems: 'stretch' }}>
@@ -118,14 +122,14 @@ export default function StudioView(p: StudioProps) {
           <Prompt id="change" label="What should change?" value={p.edit} onChange={p.setEdit} onSubmit={() => p.onAsk(p.edit)} action="Change it" tone="dark" busy={!!p.waitFor} style={{ maxWidth: 820, margin: '0 auto' }}
             placeholder={narrow ? 'Make it yellow' : 'What should change? Try “make it yellow with a red awning”'} />
           {p.stopped && <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: 8 }}>{STOPPED}</p>}
-          {p.waitFor ? <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: narrow ? 0 : 6, overflowWrap: 'anywhere' }}>Kitmi is still working on “{p.waitFor.name}”.{!narrow && ' You can change this one after that.'} <button type="button" className="k-link" style={{ color: 'var(--ink)', textDecorationColor: 'var(--peri-500)' }} onClick={() => p.onWatch(p.waitFor!.id)}>Watch it</button></p>
+          {p.waitFor ? <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: narrow ? 0 : 6, overflowWrap: 'anywhere' }}>Kitmi is still working on “{displayName(p.waitFor)}”.{!narrow && ' You can change this one after that.'} <button type="button" className="k-link" style={{ color: 'var(--ink)', textDecorationColor: 'var(--peri-500)' }} onClick={() => p.onWatch(p.waitFor!.id)}>Watch it</button></p>
           : <div className="k-row k-wrap k-hide-s" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>{IDEAS.map((t) => <button type="button" key={t} className="k-slot" onClick={() => p.onAsk(t)}>{t}</button>)}</div>}
         </div>
       )}
       <div className="k-lip" style={{ flex: 'none' }} />
       <DrawerFronts fronts={fronts} open={drawer} onToggle={(d) => (drawer === d ? setDrawer(null) : setDrawer(d))} />
       {drawer && (
-        <Drawer key={drawer} id={drawer} label={LABEL[drawer]} height={height}>
+        <Drawer id={drawer} label={LABEL[drawer]} height={height} onClose={close}>
           {drawer === 'steps' ? <Steps result={result} step={at} name={project.name} onStep={setStep} onFinish={p.onFinish} />
             : drawer === 'pieces' ? <Pieces result={result} name={project.name} picked={selected ? `${selected.part}|${selected.color}` : null} onPick={(part, color) => p.onSelect(findPiece(result.placements, part, color)?.uid ?? null)} />
             : drawer === 'price' ? <GetIt result={result} boxed={boxed} product={product} setProduct={(x) => setPicked({ mode: result.intent.mode, product: x })} onApply={p.onApply} onOrder={() => setOrdering(true)} />

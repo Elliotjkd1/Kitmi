@@ -4,6 +4,7 @@ import { generateDesign, type DesignResult } from '../engine/generate';
 import { effectiveStock } from '../engine/inventory';
 import type { DesignIntent } from '../engine/types';
 import { aiDesign } from '../lib/ai';
+import { hasGivenName, shortName } from '../lib/names';
 import { refreshAi } from '../lib/useAi';
 import { money } from '../lib/util';
 import { currentProject, latestIntent, uid, useStore, type ChatMessage } from './store';
@@ -25,8 +26,6 @@ export const stopWork = () => request?.abort();
 export interface Stuck { projectId: string; kind: 'failed' | 'question' | 'none' | 'stopped'; request: string; reason: string }
 
 export const STOPPED = 'Stopped. Your build was not changed.';
-/** The name a project carries until its design brings a better one. */
-const provisional = (text: string) => { const n = text.slice(0, 48); return n[0].toUpperCase() + n.slice(1); };
 export const NO_DESIGNER = 'No AI designer is connected, so I can’t design this yet.';
 
 const msg = (role: ChatMessage['role'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({ id: uid('m'), role, text, at: Date.now(), ...extra });
@@ -84,7 +83,8 @@ export function useDesigner() {
     if (notes.length) reply.details = [...notes, ...(reply.details ?? [])];
     dispatch({ type: 'addVersion', id, version: { id: uid('v'), at: Date.now(), intent: next, summary, price: r.quotes.kit.price, pieces: r.pieces }, chat: [reply] });
     // the design names a new project, unless the person already did
-    if (isNew && next.title && now.current.state.projects.find((p) => p.id === id)?.name === provisional(summary)) dispatch({ type: 'updateProject', id, patch: { name: next.title.slice(0, 48) } });
+    const named = now.current.state.projects.find((p) => p.id === id);
+    if (isNew && next.title && named && hasGivenName(named)) dispatch({ type: 'updateProject', id, patch: { name: next.title.slice(0, 48) } });
     if (now.current.state.currentId === id) { // finishing in the background leaves the open build alone
       lastGen.current = { id, intent: next, inv: inventory, pricing };
       setBuilt({ projectId: id, result: r });
@@ -115,7 +115,7 @@ export function useDesigner() {
       if (!again) dispatch({ type: 'appendChat', id, messages: [msg('user', text)] });
     } else {
       id = uid('p');
-      dispatch({ type: 'newProject', project: { id, name: provisional(text), created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', text)] } });
+      dispatch({ type: 'newProject', project: { id, name: shortName(text), autoName: shortName(text), created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', text)] } });
     }
     const started = Date.now();
     const at = (phase: Phase, detail = '') => setWork({ projectId: id, request: text, phase, detail, started, change: !!current });

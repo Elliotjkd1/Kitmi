@@ -14,7 +14,7 @@ export default function Steps({ result, step, name, onStep, onFinish }: { result
   const next = useRef<HTMLDivElement>(null);
   useEffect(() => { if (document.activeElement === document.body) next.current?.querySelector<HTMLButtonElement>('.k-go')?.focus({ preventScroll: true }); }, []);
   return (
-    <div className="k-steps" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 40px', alignItems: 'center', padding: '22px clamp(14px,3vw,40px)', minHeight: '100%' }}>
+    <div className="k-steps" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 40px', alignItems: 'center', padding: '22px clamp(14px,3vw,40px)' }}>
       <div style={{ flex: 'none', minWidth: 120 }}>
         <span className="k-num" data-testid="step" style={{ fontSize: 'clamp(48px,5.4vw,76px)', lineHeight: 0.9 }}>{step}</span>
         <p className="k-sm">of {result.steps.length} steps</p>

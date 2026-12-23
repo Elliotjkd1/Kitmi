@@ -40,7 +40,7 @@ export default function UiPage() {
       <h2 className="k-h3" style={{ margin: '48px 0 12px' }}>Drawers</h2>
       <div className="k-lip" />
       <DrawerFronts open={open} onToggle={(id) => setOpen(open === id ? null : id)} fronts={[{ id: 'steps', title: 'Steps', note: '26, one at a time' }, { id: 'pieces', title: 'Pieces', note: '102 in 24 kinds' }, { id: 'price', title: 'Get it', note: 'Full kit $59.99' }, { id: 'tweak', title: 'Tweak', note: 'Bricks, size, finish' }]} />
-      {open && <Drawer id={open} label={open} height="150px"><p style={{ padding: 24 }}>Drawers push the bench up. The build shrinks to stay in view and nothing covers it.</p></Drawer>}
+      {open && <Drawer id={open} label={open} height="150px" onClose={() => setOpen(null)}><p style={{ padding: 24 }}>Drawers push the bench up. The build shrinks to stay in view and nothing covers it.</p></Drawer>}
       {modal === 'plain' && <Modal labelledBy="ui-modal" onClose={() => setModal(null)}><h2 id="ui-modal" className="k-h">A dialog</h2><p style={{ margin: '10px 0 20px' }}>Tab stays inside. Escape closes.</p><Button tone="go" onClick={() => setModal(null)}>Done</Button></Modal>}
       {modal === 'confirm' && <Confirm title="Empty the whole box?" text="This cannot be undone." action="Empty it" onYes={() => setModal(null)} onNo={() => setModal(null)} />}
     </main>

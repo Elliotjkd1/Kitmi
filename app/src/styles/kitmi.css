@@ -83,7 +83,8 @@ select.k-in{appearance:none;cursor:pointer;padding-right:40px;background:url("da
 .k-dfront i{font:500 15px/1.25 var(--text);color:var(--ink-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the 1px radius is deliberate: without it Chromium can treat this scroller as covering the WebGL canvas and stop drawing it */
 .k-open{border-radius:1px;background:#fff;overflow:auto;height:var(--dh,330px);animation:k-pull var(--slide) both}
-@keyframes k-pull{from{height:0}to{height:var(--dh,330px)}}
+.k-dbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:2px clamp(14px,3vw,40px);border-bottom:2px solid var(--peri-100);font:700 17px/1.1 var(--display)}
+@keyframes k-pull{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 
 /* ---- the Stack: one plate per step. Pull it to build and unbuild */
 .k-stack{position:relative;width:76px;display:flex;flex-direction:column-reverse;gap:1px}

@@ -1,3 +1,4 @@
+import sprites from '../assets/pieces.json';
 import { PARTS, PART_BY_ID } from '../engine/catalog';
 import type { ColorId, PartId, Placement } from '../engine/types';
 import type { ViewName } from '../engine/view';
@@ -7,6 +8,7 @@ import type { Stage } from '../stage/stage';
  * Small pictures drawn once by the stage and kept: pieces missing from the sprite sheet, and one per saved version for
  * the shelf. They live in IndexedDB (localStorage is too small) and can always be drawn again, so losing them is harmless.
  */
+const SPRITES = sprites.index as Record<string, number>;
 const urls = new Map<string, string>();
 const jobs = new Map<string, Promise<string | null>>();
 
@@ -24,22 +26,23 @@ async function store<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBR
   return new Promise((res) => { try { const r = f(d.transaction('pictures', mode).objectStore('pictures')); r.onsuccess = () => res(r.result); r.onerror = () => res(undefined); } catch { res(undefined); } });
 }
 
-// one small off-screen stage, shared, and closed again after a few idle seconds
+// one small off-screen stage, shared, and closed again after an idle minute (starting it is the slow part)
 let bench: { size: string; stage: Stage } | null = null;
 let idle = 0;
 let line: Promise<unknown> = Promise.resolve();
 const closeBench = () => { bench?.stage.dispose(); bench = null; };
-async function draw(w: number, h: number, setup: (s: Stage) => boolean | void): Promise<Blob | null> {
+async function draw(w: number, h: number, quality: { samples: number; shadow: number }, setup: (s: Stage) => boolean | void): Promise<Blob | null> {
   const run = line.then(async () => {
-    await new Promise((r) => setTimeout(r, 0)); // let the page breathe between pictures
+    // only when the page has nothing better to do, so clicking around stays quick
+    await new Promise<void>((r) => { if ('requestIdleCallback' in window) requestIdleCallback(() => r(), { timeout: 700 }); else setTimeout(r, 0); });
     clearTimeout(idle);
     try {
       const { Stage } = await import('../stage/stage');
-      if (bench?.size !== `${w}x${h}`) { closeBench(); bench = { size: `${w}x${h}`, stage: new Stage(document.createElement('div'), { manual: true, interactive: false, dpr: 1, shadow: 1024, size: [w, h] }) }; }
+      if (bench?.size !== `${w}x${h}`) { closeBench(); bench = { size: `${w}x${h}`, stage: new Stage(document.createElement('div'), { manual: true, interactive: false, dpr: 1, shadow: quality.shadow, size: [w, h] }) }; }
       if (setup(bench.stage) === false) return null;
-      return await bench.stage.still(24);
+      return await bench.stage.still(quality.samples);
     } catch { return null; } // no WebGL
-    finally { idle = window.setTimeout(closeBench, 4000); }
+    finally { idle = window.setTimeout(closeBench, 60_000); }
   });
   line = run;
   return run;
@@ -88,7 +91,7 @@ export const pieceNow = (key: string) => urls.get(`piece:${key}`) ?? null;
 export function piecePicture(part: PartId, color: ColorId): Promise<string | null> {
   const def = PART_BY_ID[part];
   if (!def) return Promise.resolve(null); // imported part the engine does not know
-  return picture(`piece:${pieceKey(part, color)}`, () => draw(112, 112, (s) => {
+  return picture(`piece:${pieceKey(part, color)}`, () => draw(112, 112, { samples: 6, shadow: 256 }, (s) => {
     // an element that only comes with a special part (window glass, a tyre) is drawn from its parent's model
     const parent = def.look === 'extra' ? PARTS.find((p) => p.extras?.some((e) => e.part === part)) : undefined;
     const d = parent ?? def;
@@ -99,11 +102,18 @@ export function piecePicture(part: PartId, color: ColorId): Promise<string | nul
   }));
 }
 
+/** Draw the pieces of a new build ahead of time, so opening a drawer never waits for the picture stage to start. */
+export function warmPieces(pieces: { part: PartId; color: ColorId }[]): () => void {
+  let live = true;
+  const t = window.setTimeout(() => { void (async () => { for (const p of pieces) { if (!live) return; if (!(pieceKey(p.part, p.color) in SPRITES)) await piecePicture(p.part, p.color); } })(); }, 2600);
+  return () => { live = false; clearTimeout(t); };
+}
+
 /** The picture of a saved version. Without `placements` it only looks for one drawn earlier. */
 export function versionPicture(versionId: string, placements?: () => { placements: Placement[]; view: ViewName }): Promise<string | null> {
   // the model is built inside the queue, one at a time, so a full shelf does not freeze the page
   return picture(`version:${versionId}`, placements ? async () => {
-    const raw = await draw(720, 620, (s) => {
+    const raw = await draw(720, 620, { samples: 24, shadow: 1024 }, (s) => {
       const m = placements();
       if (!m.placements.length) return false;
       s.setGround(true);

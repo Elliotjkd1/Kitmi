@@ -230,10 +230,10 @@ const changing = async () => {
   await toShelf();
   await card(1).locator('button').click();
   await p.waitForSelector('[data-testid=facts]');
-  check('While one build is designed, another says why it has to wait', /still working on “A second cottage/.test(await main()));
+  check('While one build is designed, another says why it has to wait', /still working on “Second cottage/.test(await main()));
   await toShelf();
   await p.click('text=Rename or delete');
-  await p.click('[aria-label^="Delete A second"]');
+  await p.click('[aria-label^="Delete Second"]');
   await p.click('.k-modal button:has-text("Delete it")');
   await p.waitForTimeout(500);
   check('Deleting a build that is being designed stops the designer', await stops() === quiet + 1 && await p.locator('[data-testid=project]').count() === 2);
@@ -438,6 +438,22 @@ const journey = async () => {
   await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.4);
   await page.waitForTimeout(400);
   check('Clicking the model selects a brick', (await page.locator('[data-testid=brick]').count()) > 0);
+
+  // the camera: a cap on zooming out, and closing a drawer leads back to the whole build from its opening side
+  const cam = () => page.evaluate(() => { const s = window.__kitmiStage, d = s.cam.position.clone().sub(s.ctl.target); return { dist: d.length(), max: s.ctl.maxDistance, dir: d.normalize().toArray() }; });
+  await page.mouse.move(box.x + box.width * 0.52, box.y + box.height * 0.4);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(500);
+  const far = await cam();
+  check('Zooming out stops at a cap', far.dist <= far.max * 1.01 && far.max < 1000, `${Math.round(far.dist)} of ${Math.round(far.max)}`);
+  await drawer('Pieces');
+  await page.mouse.move(box.x + box.width * 0.5, box.y + 200); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.75, box.y + 260, { steps: 6 }); await page.mouse.up();
+  await page.waitForTimeout(500);
+  const turned = await cam();
+  await page.click('.k-dbar button:has-text("Close")');
+  await page.waitForTimeout(1500);
+  const back = await cam(), want = [0.62, 0.55, 0.75].map((x) => x / Math.hypot(0.62, 0.55, 0.75)), off = (d) => (Math.acos(Math.min(1, d.reduce((a, x, i) => a + x * want[i], 0))) * 180) / Math.PI;
+  check('Closing a drawer returns to the opening view', off(turned.dir) > 10 && off(back.dir) < 2 && back.dist < far.dist && await page.locator('.k-open').count() === 0, `${Math.round(off(turned.dir))}° → ${off(back.dir).toFixed(1)}°`);
 
   // persistence + inventory never consumed by previews/orders
   await page.waitForTimeout(400); // debounced save
