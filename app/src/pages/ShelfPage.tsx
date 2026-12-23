@@ -48,7 +48,7 @@ export default function ShelfPage() {
                   ) : (
                     // the name and badge open it too, for a mouse; the picture above is the labelled button
                     <div className="k-row k-wrap" style={{ alignItems: 'flex-start', gap: '10px 16px', cursor: 'pointer' }} onClick={open}><div className="k-grow" style={{ minWidth: 150 }}><h2 className="k-h3" style={{ overflowWrap: 'anywhere' }}>{displayName(p)}</h2><p className="k-sm k-mut" title={`Changed ${new Date(p.updated).toLocaleString()}`}>{last ? `${last.pieces ? `${last.pieces} pieces, ` : ''}${p.versions.length} ${p.versions.length === 1 ? 'version' : 'versions'}` : doing ? 'Open it to watch' : 'Not designed yet'}</p></div>
-                      {doing && <span className="k-working" data-testid="working"><BusyMark size={30} />{doing}</span>}</div>
+                      {doing && <span className="k-working" data-testid="working"><BusyMark size={30} />{doing}</span>}{!doing && p.pending && <span className="k-working" data-testid="waiting">Change waiting for you</span>}</div>
                   )}
                 </div>
               </div>);
@@ -66,7 +66,7 @@ export default function ShelfPage() {
           </div>
         </section>
       )}
-      {goner && <Confirm title={`Delete ${displayName(goner)}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { if (work?.projectId === goner.id) stopWork(); forgetPictures(goner.versions.map((v) => v.id)); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
+      {goner && <Confirm title={`Delete ${displayName(goner)}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { if (work?.projectId === goner.id) stopWork(); forgetPictures([...goner.versions.map((v) => v.id), ...(goner.pending ? [goner.pending.id] : [])]); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
     </main>
   );
 }

@@ -4,10 +4,11 @@ import { generateDesign, type DesignResult } from '../engine/generate';
 import { effectiveStock } from '../engine/inventory';
 import type { DesignIntent } from '../engine/types';
 import { aiDesign } from '../lib/ai';
+import { forgetPictures } from '../lib/pictures';
 import { hasGivenName, shortName } from '../lib/names';
 import { refreshAi } from '../lib/useAi';
 import { money } from '../lib/util';
-import { currentProject, latestIntent, uid, useStore, type ChatMessage } from './store';
+import { currentProject, latestIntent, uid, undoTarget, useStore, type ChatMessage, type Pending } from './store';
 
 /** What the designer is doing, in the person's words (labels in room/Making.tsx). */
 export type Phase = 'design' | 'build' | 'fix' | 'finish';
@@ -76,12 +77,13 @@ export function useDesigner() {
   }, [projectId, intent, state.inventory, state.pricing]);
 
   /** Save a version in a project and, if that project is open, show it. */
-  const commit = useCallback((id: string, next: DesignIntent, summary: string, notes: string[], isNew = false) => {
+  const commit = useCallback((id: string, next: DesignIntent, summary: string, notes: string[], { isNew = false, versionId = uid('v'), back, ready }: { isNew?: boolean; versionId?: string; back?: string; ready?: DesignResult } = {}) => {
     const { inventory, pricing } = now.current.state;
-    const r = generateDesign(next, inventory, pricing);
+    const r = ready ?? generateDesign(next, inventory, pricing);
+    const versions = now.current.state.projects.find((p) => p.id === id)?.versions;
     const reply = summarize(r);
     if (notes.length) reply.details = [...notes, ...(reply.details ?? [])];
-    dispatch({ type: 'addVersion', id, version: { id: uid('v'), at: Date.now(), intent: next, summary, price: r.quotes.kit.price, pieces: r.pieces }, chat: [reply] });
+    dispatch({ type: 'addVersion', id, version: { id: versionId, at: Date.now(), intent: next, summary, price: r.quotes.kit.price, pieces: r.pieces, back: back ?? versions?.[versions.length - 1]?.id ?? '' }, chat: [reply] });
     // the design names a new project, unless the person already did
     const named = now.current.state.projects.find((p) => p.id === id);
     if (isNew && next.title && named && hasGivenName(named)) dispatch({ type: 'updateProject', id, patch: { name: next.title.slice(0, 48) } });
@@ -93,6 +95,40 @@ export function useDesigner() {
 
   /** Change a setting on the open design. */
   const apply = useCallback((next: DesignIntent, label: string) => { const p = now.current.project; if (p && working?.projectId !== p.id) commit(p.id, next, label, [label]); }, [commit]);
+  /** One change back. It is saved as a new version, so nothing is lost. */
+  const undo = useCallback(() => {
+    const p = now.current.project, to = undoTarget(p);
+    if (!p || !to || working?.projectId === p.id) return;
+    const i = p.versions.indexOf(to), further = to.back ?? p.versions[i - 1]?.id ?? '';
+    commit(p.id, to.intent, `Undid: ${p.versions[p.versions.length - 1].summary}`.slice(0, 200), ['Went back one change.'], { back: further });
+    setArrivals((n) => n + 1);
+  }, [commit]);
+
+  // a finished change waits for the person; its build is worked out once and kept while the page is open
+  const pending = project?.pending ?? null;
+  const [waiting, setWaiting] = useState<{ id: string; inv: unknown; pricing: unknown; result: DesignResult } | null>(null);
+  const waitingFits = !!pending && waiting?.id === pending.id && waiting.inv === state.inventory && waiting.pricing === state.pricing;
+  useEffect(() => {
+    if (!pending || waitingFits) return;
+    const t = setTimeout(() => setWaiting({ id: pending.id, inv: state.inventory, pricing: state.pricing, result: generateDesign(pending.intent, state.inventory, state.pricing) }), 10);
+    return () => clearTimeout(t);
+  }, [pending, waitingFits, state.inventory, state.pricing]);
+  const keep = useCallback(() => {
+    const p = now.current.project, c = p?.pending;
+    if (!p || !c) return;
+    dispatch({ type: 'updateProject', id: p.id, patch: { pending: undefined } });
+    commit(p.id, c.intent, c.request, c.notes, { versionId: c.id, ready: waitingFits ? waiting!.result : undefined });
+    setArrivals((n) => n + 1);
+  }, [commit, dispatch, waiting, waitingFits]);
+  /** Leave the build as it was. Returns the request, so the words can be changed and sent again. */
+  const turnDown = useCallback(() => {
+    const p = now.current.project, c = p?.pending;
+    if (!p || !c) return '';
+    forgetPictures([c.id]);
+    dispatch({ type: 'updateProject', id: p.id, patch: { pending: undefined } });
+    dispatch({ type: 'appendChat', id: p.id, messages: [msg('assistant', 'You went back. Your build was not changed.')] });
+    return c.request;
+  }, [dispatch]);
   const restore = useCallback((next: DesignIntent) => { apply(next, 'Restored an earlier version.'); setArrivals((n) => n + 1); }, [apply]);
 
   /**
@@ -101,7 +137,7 @@ export function useDesigner() {
    */
   const send = useCallback(async (raw: string, { fresh = false, into, again = false }: { fresh?: boolean; into?: string; again?: boolean } = {}) => {
     const text = raw.trim();
-    if (!text || request) return;
+    if (!text || request || (!fresh && !into && now.current.project?.pending)) return;
     const ctl = request = new AbortController();
     const { state: s, project: open } = now.current;
     const reuse = into ? s.projects.find((p) => p.id === into && !p.versions.length) : undefined;
@@ -157,7 +193,16 @@ export function useDesigner() {
       at('finish');
       await pause(30);
       ctl.signal.throwIfAborted();
-      commit(id, chosen, text, notes, !current);
+      if (current) { // a change is only kept once the person has seen it
+        const { inventory, pricing } = now.current.state;
+        const change: Pending = { id: uid('v'), at: Date.now(), intent: chosen, request: text, notes };
+        const r = build(chosen);
+        dispatch({ type: 'updateProject', id, patch: { pending: change } });
+        say(msg('assistant', 'Your change is ready. Compare it with your build, then keep it or go back.'));
+        if (now.current.state.currentId === id) setWaiting({ id: change.id, inv: inventory, pricing, result: r });
+        return;
+      }
+      commit(id, chosen, text, notes, { isNew: true });
       setArrivals((n) => n + 1);
     } catch (e) {
       if (ctl.signal.aborted) { // the person's own choice, so no error: a change goes back to the build, a new idea can be tried again
@@ -186,6 +231,7 @@ export function useDesigner() {
     project, intent,
     result: project && built?.projectId === project.id && intent ? built.result : null,
     work, stuck: work && work.projectId === project?.id ? null : halted, arrivals,
+    pending, after: waitingFits ? waiting!.result : null, keep, turnDown, undo, canUndo: !!undoTarget(project),
     send, apply, restore, dismiss: () => { if (project && cut) dispatch({ type: 'appendChat', id: project.id, messages: [msg('assistant', STOPPED)] }); setStuck(null); setArrivals((n) => n + 1); },
   };
 }

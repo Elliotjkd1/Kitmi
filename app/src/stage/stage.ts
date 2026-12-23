@@ -97,7 +97,7 @@ export class Stage {
 
   /** Throws when WebGL is unavailable. */
   constructor(el: HTMLElement, opt: StageOptions = {}) {
-    this.el = el; this.opt = opt; this.maxN = opt.samples ?? 36;
+    this.el = el; this.opt = opt; this.maxN = opt.samples ?? 64;
     const r = this.r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.canvas = r.domElement;
     const gl = r.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');

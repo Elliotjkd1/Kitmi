@@ -33,8 +33,10 @@ const settled = async (p = page) => {
   await p.waitForSelector('[aria-label="Progress"]', { state: 'detached', timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(600);
 };
+/** A change is shown first; it only counts once it is kept. */
+const keep = async (p = page) => { await p.click('button:has-text("Keep the change")', { timeout: 20000 }); await p.waitForSelector('[data-testid=facts]'); await p.waitForTimeout(600); };
 /** Ask for a change to the open build. */
-const send = async (text) => { await page.fill('#change', text); await page.click('button[type=submit]:has-text("Change it")'); await settled(); };
+const send = async (text) => { await page.fill('#change', text); await page.click('button[type=submit]:has-text("Change it")'); await settled(); await keep(); };
 /** Start a new build from Home. */
 const sendNew = async (text) => { await page.click('.k-logo >> visible=true'); await page.fill('#idea', text); await page.click('button[type=submit]:has-text("Build it")'); await settled(); };
 /** The facts line, plus the live notes on the drawer fronts (pieces you have, price). */
@@ -153,9 +155,27 @@ const changing = async () => {
   await shot('17-shelf-changing', p);
   check('The shelf shows a build being changed', /Being changed now/.test(editing) && await card().locator('[data-testid=working] .k-mark').count() === 1, editing.replace(/\n+/g, ' | '));
   await p.waitForSelector('[data-testid=working]', { state: 'detached', timeout: 40000 });
-  check('The shelf goes back to normal when the change is done', /2 versions/.test(await card().innerText()));
+  check('The shelf says a finished change is waiting', /1 version\b/.test(await card().innerText()) && await card().locator('[data-testid=waiting]').count() === 1);
   await card().locator('button').click();
+  await p.waitForSelector('[data-testid=review]');
+  await p.waitForFunction(() => document.querySelectorAll('.k-shot img').length === 2, null, { timeout: 30000 });
+  await shot('18-review', p);
+  const says = await p.locator('[data-testid=review]').innerText();
+  check('A change shows before and after', /Before/.test(says) && /After/.test(says) && says.includes(String(before)) && /reshaped/.test(says), says.replace(/\n+/g, ' | ').slice(0, 200));
+  await axe('Review', p);
+  await p.reload();
+  await p.click('button:has-text("Go back")', { timeout: 15000 });
   await p.waitForSelector('[data-testid=facts]');
+  await p.waitForTimeout(400);
+  check('Going back leaves the build alone and keeps the words', await pieces(p) === before && await p.locator('#change').inputValue() === 'Make it taller, take your time');
+  await ask('#change', 'Make it taller');
+  await keep(p);
+  const taller = await pieces(p);
+  await p.click('button:has-text("Undo last change")');
+  await p.waitForTimeout(1200);
+  check('Undo brings the build back, and does not offer to undo the undo', await pieces(p) === before && taller > before && await p.locator('button:has-text("Undo last change")').count() === 0);
+  await ask('#change', 'Make it taller');
+  await keep(p);
   const after = await pieces(p);
   check('The changed design replaces the old one', after > before, `${before} → ${after}`);
 
@@ -170,7 +190,8 @@ const changing = async () => {
   check('A stuck change can be stopped and the build is untouched', await pieces(p) === after && await p.locator('#change').inputValue() === 'Make it blue, never answer' && /Stopped\. Your build was not changed/.test(await main()));
   check('Stopping also stops the designer', await stops() === stops0 + 1);
   await ask('#change', 'Change the roof to red');
-  await p.waitForFunction(() => JSON.parse(localStorage.getItem('kitmi:v2')).projects[0].versions.length === 3, null, { timeout: 10000 });
+  await keep(p);
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('kitmi:v2')).projects[0].versions.length === 5, null, { timeout: 10000 });
   check('The next change works after stopping one', await p.waitForSelector('[data-testid=facts]').then(() => true));
 
   // closing the page in the middle of a change: the words are kept and can be sent again

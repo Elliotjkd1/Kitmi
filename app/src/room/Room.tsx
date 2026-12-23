@@ -13,6 +13,7 @@ import { useDesigner } from '../state/useDesigner';
 import { Stage, type StageHandle } from '../ui';
 import HomeBelow from './HomeBelow';
 import HomeTop from './HomeTop';
+import Review from './Review';
 import { Making, StuckScreen } from './Making';
 import StudioView, { type DrawerId } from './StudioView';
 
@@ -66,7 +67,8 @@ export default function Room({ page }: { page: Page }) {
   const making = studio && !!work && work.projectId === project?.id;
   const changing = making && !!work?.change && !!result; // the build stays on the bench until the new one is ready
   const halted = studio && !making ? stuck : null;
-  const shown = studio ? (making || halted ? null : result) : null;
+  const reviewing = studio && !making && !halted && !!d.pending;
+  const shown = studio ? (making || halted || reviewing ? null : result) : null;
   const placements = home || !result ? example.placements : result.placements;
   const planView = home || !result ? 'three-quarter' : viewOf(result.intent.script.plan?.view);
   const view = cornerFor === placements ? 'three-quarter' : planView;
@@ -117,8 +119,10 @@ export default function Room({ page }: { page: Page }) {
         {halted && project && <StuckScreen stuck={halted} hasBuild={!!project.versions.length} narrow={narrow} onDesigner={() => go('about')}
           onRetry={() => void d.send(halted.request, { into: project.id, again: true })}
           onBack={() => { if (project.versions.length) { setEdit(halted.request); d.dismiss(); } else { setText(halted.request); go(''); } }} />}
+        {reviewing && project && d.pending && (d.after && result && version ? <Review key={d.pending.id} request={d.pending.request} before={result} after={d.after} beforeId={version} afterId={d.pending.id} onKeep={d.keep} onBack={() => setEdit(d.turnDown())} />
+          : <main style={{ position: 'relative', zIndex: 2, flex: 1, display: 'grid', placeItems: 'center' }}><p role="status">Getting your change ready to compare.</p></main>)}
         {shown && project && intent && <StudioView result={shown} project={project} intent={intent} narrow={narrow} drawer={drawer} setDrawer={toDrawer} step={at} setStep={toStep} done={done} onFinish={finish} onNew={() => { setText(''); go(''); }}
-          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} stopped={stoppedOn === project.id} onAsk={ask} waitFor={work ? state.projects.find((p) => p.id === work.projectId) ?? null : null} onWatch={(id) => dispatch({ type: 'open', id })} onApply={d.apply} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
+          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} stopped={stoppedOn === project.id} onAsk={ask} waitFor={work ? state.projects.find((p) => p.id === work.projectId) ?? null : null} onWatch={(id) => dispatch({ type: 'open', id })} onApply={d.apply} onUndo={d.canUndo ? () => stage.current?.lift(300, d.undo) : undefined} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
           planView={planView} view={view} onReset={() => setResets((x) => x + 1)} onOtherView={() => setCornerFor(view === 'three-quarter' ? null : placements)} />}
       </div>
       {home && <HomeBelow onPick={(i) => { pick(i); toTop(); }} onTop={toTop} />}

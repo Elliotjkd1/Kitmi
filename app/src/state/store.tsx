@@ -4,8 +4,10 @@ import { emptyInventory } from '../engine/inventory';
 import { DEFAULT_PRICING, type PricingConfig } from '../engine/pricing';
 
 export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; bullets?: string[]; details?: string[]; tone?: 'info' | 'warn' | 'error'; at: number }
-export interface Version { id: string; at: number; intent: DesignIntent; summary: string; price?: number; pieces?: number }
-export interface Project { id: string; name: string; autoName?: string /* the name Kitmi gave it, until the design names it */; created: number; updated: number; versions: Version[]; chat: ChatMessage[] }
+export interface Version { id: string; at: number; intent: DesignIntent; summary: string; price?: number; pieces?: number; back?: string /* the version Undo returns to; '' = none */ }
+/** A finished change the person has not kept yet. */
+export interface Pending { id: string; at: number; intent: DesignIntent; request: string; notes: string[] }
+export interface Project { id: string; name: string; autoName?: string /* the name Kitmi gave it, until the design names it */; created: number; updated: number; versions: Version[]; chat: ChatMessage[]; pending?: Pending }
 export interface SimOrder { id: string; at: number; projectId: string; product: string; total: number; pieces: number }
 
 export interface AppState {
@@ -39,7 +41,7 @@ function load(): AppState {
     const s = JSON.parse(raw) as Partial<AppState>;
     const base = initial();
     const inv = s.inventory && Array.isArray(s.inventory.sets) && Array.isArray(s.inventory.loose) && Array.isArray(s.inventory.adjustments) ? s.inventory : base.inventory;
-    const projects = Array.isArray(s.projects) ? s.projects.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.versions) && Array.isArray(p.chat)) : [];
+    const projects = Array.isArray(s.projects) ? s.projects.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.versions) && Array.isArray(p.chat)).map((p) => (p.pending && !(p.versions.length && Array.isArray(p.pending.intent?.script?.ops) && Array.isArray(p.pending.notes)) ? { ...p, pending: undefined } : p)) : [];
     return {
       ...base, inventory: inv, projects,
       currentId: projects.some((p) => p.id === s.currentId) ? s.currentId! : null,
@@ -92,4 +94,10 @@ export function useStore() {
 export const uid = (p = 'id') => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 export function currentProject(s: AppState) { return s.projects.find((p) => p.id === s.currentId) ?? null; }
+/** The version "Undo last change" goes back to. Undoing twice goes back two changes instead of forth again. */
+export function undoTarget(p: Project | null): Version | null {
+  const last = p?.versions[p.versions.length - 1];
+  if (!p || !last || last.back === '') return null;
+  return (last.back ? p.versions.find((v) => v.id === last.back) : p.versions[p.versions.length - 2]) ?? null;
+}
 export function latestIntent(p: Project | null) { return p?.versions[p.versions.length - 1]?.intent ?? null; }
