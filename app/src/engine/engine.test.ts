@@ -175,6 +175,16 @@ describe('inventory modes', () => {
 });
 
 describe('budgets', () => {
+  it('the parts and the rest in the over-budget message add up to its total', () => {
+    for (const extra of [{}, { mode: 'hybrid' as const }, { budgetScope: 'additional' as const }]) {
+      const r = generateDesign(design([op({ w: 10, h: 6, d: 8 })], { budget: 5, ...extra }), invWith(Object.keys(SAMPLE_SET_BY_NUM)[0]), cfg);
+      const m = /comes to \$([\d.]+), .*Parts are \$([\d.]+) .*other \$([\d.]+)/.exec(r.messages.join(' '));
+      expect(m).not.toBeNull();
+      expect(Number(m![2]) + Number(m![3])).toBeCloseTo(Number(m![1]), 2);
+      expect(Number(m![2])).toBe((Object.keys(extra).length ? r.quotes.missing : r.quotes.kit).partsCost);
+    }
+  });
+
   it('an impossible budget is reported honestly, with the cost breakdown', () => {
     const r = generateDesign(tudor({ budget: 5 }), emptyInventory(), cfg);
     expect(r.status).toBe('infeasible');

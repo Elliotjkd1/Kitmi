@@ -289,8 +289,8 @@ export function generateDesign(input: DesignIntent, inventory: Inventory, cfg: P
     if (over()) {
       status = 'infeasible';
       const end = budgetPrice({ intent, quotes: pass.quotes });
-      const k = pass.quotes.kit;
-      messages.push(`This comes to $${end.toFixed(2)}, over your $${intent.budget} budget. Parts are $${k.partsCost.toFixed(2)} of that; packing, labour, shipping and fees are ≈ $${(k.packaging + k.labor + k.shipping + k.cac).toFixed(2)}.`);
+      const parts = (end === pass.quotes.kit.price ? pass.quotes.kit : pass.quotes.missing).partsCost; // of the quote the budget is compared to
+      messages.push(`This comes to $${end.toFixed(2)}, over your $${intent.budget} budget. Parts are $${parts.toFixed(2)} of that; the other $${(end - parts).toFixed(2)} covers packing, labour, shipping, fees and running Kitmi.`);
       alternatives.push({ label: 'Digital instructions only', detail: `$${pass.quotes.digital.price.toFixed(2)}: build it with your own bricks or buy parts yourself.` });
       if (haveInventory && intent.mode === 'market') alternatives.push({ label: 'Use the bricks you own', detail: 'Only pieces you are missing are charged.', intent: { ...intent, mode: 'hybrid' } });
       alternatives.push({ label: `Raise the budget to $${Math.ceil(end)}`, detail: 'Keeps this design.', intent: { ...intent, budget: Math.ceil(end) } });

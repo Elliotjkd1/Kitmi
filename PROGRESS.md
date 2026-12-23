@@ -108,6 +108,7 @@ Codex reviewed round 7 (cable car 4/3/3/2, otter 3/4/3/2, bakery 2/2/2/1). Done:
 Not done from the review: requested opening view / counted-hole checks, separate frame/pane colours and a 1×4×3 clear panel, check-specific suggestion chips.
 
 ## Session 8 (2026-12-22): round 8
+Work continues on the `alpha` branch (founder, 2026-12-22). The over-budget message now adds up to the price (`engine/generate.ts`).
 Live designs (all one assembly on the first try): signal box 51/50 → now 50 after repack, red panda 102, optician 54/55. Codex scores (recognisable/charm/detail/buildable): signal box 3/2/3/4, red panda 3/3/4/4, optician 2/2/4/4. Done:
 - `plan.view` ('three-quarter' | 'front' | 'side', in `src/engine/view.ts`): the designer picks the opening camera; the 3D viewer opens on it (Reset view too) and the must-see visibility check projects from the same direction. Studio shows a "3/4 view" / "Front view" toggle when the plan view isn't three-quarter.
 - `repackToCap`: over a hard piece cap, re-cuts plain courses into fewer larger parts (never owned pieces), keeping changes only if they add no assembly or single-stud joint.
@@ -127,7 +128,8 @@ Implements `redesign/IMPLEMENTATION_PROMPT.md` ("Order of work", 9 steps). To re
 - **Redesign finished (2026-12-22), on branch `redesign`, not pushed.** Checked at 1440x900 and 390x844: the whole path by mouse and by keyboard alone, every "Do not lose" feature, every problem state, an old save, and each screen beside the prototype. Not checked: a design from the real ChatGPT designer in the new screens (testing used the mock designer), and real phones. Review was a self-review.
 
 ## Session 8 (2026-12-22): founder's notes and a full ChatGPT review
+Work continues on the `alpha` branch (founder, 2026-12-22). The over-budget message now adds up to the price (`engine/generate.ts`).
 - **Stuck change:** a designer that hangs kept the loading screen for up to 5 minutes per request with no way out, and on Windows the timed-out Codex process kept running. Now: Stop on both waiting screens, a 3 minute limit (local model 5), and the whole process tree is ended. The founder's own hang was not reproduced (real changes took 41 s and 115 s); Codex logged dropped connections that afternoon.
 - **New screens:** "Making your changes" keeps the build on the bench; the shelf says "Being built now" or "Being changed now" with the moving logo.
 - **Review:** `node review/codex-app-review.mjs OUT BASE shots...` (code and screens, 2 Codex requests). Results in `docs/review/redesign/`. Fixed: a background design blanked the open build, renames were overwritten, reloads lost ideas and changes, half-typed changes were lost, steps left out panes and similar pieces, "missing" prices ignored owned bricks, buy-only quantities, designer credit after a restore, versions unreachable with a warning, models cut off by drawers, fee label.
-- **Not fixed, needs a decision or another system:** the budget message in `engine/generate.ts` leaves out part of the price; shelf pictures and counts do not follow later changes to My bricks; the designer's name is only in the Story, not beside the build; ending the process tree on macOS/Linux is not done.
+- **Not fixed, needs a decision or another system:** shelf pictures and counts do not follow later changes to My bricks; the designer's name is only in the Story, not beside the build; ending the process tree on macOS/Linux is not done.
