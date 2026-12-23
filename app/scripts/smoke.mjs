@@ -115,6 +115,79 @@ const noWebGL = async () => {
   await plain.close();
 };
 
+/** A change in progress has its own screen, the shelf says so, and it can always be stopped. */
+const changing = async () => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(p);
+  const main = () => p.locator('main >> visible=true').innerText();
+  const ask = async (id, text) => { await p.fill(id, text); await p.press(id, 'Enter'); };
+  const stops = async () => Number(await (await fetch('http://127.0.0.1:11999/')).text());
+  const stops0 = await stops();
+  const card = (n = 0) => p.locator('[data-testid=project]').nth(n);
+  await p.goto(BASE);
+  await ask('#idea', 'A small cottage, take your time');
+  await p.waitForSelector('[aria-label="Progress"]');
+  const first = await main();
+  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await card().waitFor();
+  const building = await card().innerText();
+  check('The shelf shows a build being designed', /Being built now/.test(building) && await card().locator('[data-testid=working] .k-mark').count() === 1, building.replace(/\n+/g, ' | '));
+  await axe('Shelf while designing', p);
+  await card().locator('button').click();
+  await p.waitForSelector('[data-testid=facts]', { timeout: 20000 });
+  await p.waitForTimeout(2200);
+  const before = await pieces(p);
+
+  await ask('#change', 'Make it taller, take your time');
+  await p.waitForSelector('[aria-label="Progress"]');
+  await p.waitForTimeout(700);
+  const second = await main();
+  await shot('16-changing', p);
+  check('A change has its own screen, with the build still in view', /Making your changes/.test(second) && !/Making your changes/.test(first) && await p.locator('.k-roomy > .k-stage').evaluate((e) => getComputedStyle(e).opacity) === '1');
+  await axe('Making changes', p);
+  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await card().locator('img').waitFor();
+  const editing = await card().innerText();
+  await shot('17-shelf-changing', p);
+  check('The shelf shows a build being changed', /Being changed now/.test(editing) && await card().locator('[data-testid=working] .k-mark').count() === 1, editing.replace(/\n+/g, ' | '));
+  await p.waitForSelector('[data-testid=working]', { state: 'detached', timeout: 20000 });
+  check('The shelf goes back to normal when the change is done', /2 versions/.test(await card().innerText()));
+  await card().locator('button').click();
+  await p.waitForSelector('[data-testid=facts]');
+  const after = await pieces(p);
+  check('The changed design replaces the old one', after > before, `${before} → ${after}`);
+
+  // a designer that never answers
+  await ask('#change', 'Make it blue, never answer');
+  await p.waitForSelector('[aria-label="Progress"]');
+  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await p.click('.k-nav a:has-text("Build") >> visible=true');
+  await p.click('button:has-text("Stop and keep my build")');
+  await p.waitForSelector('[data-testid=facts]', { timeout: 5000 });
+  await p.waitForTimeout(500);
+  check('A stuck change can be stopped and the build is untouched', await pieces(p) === after && await p.locator('#change').inputValue() === 'Make it blue, never answer');
+  check('Stopping also stops the designer', await stops() === stops0 + 1);
+  await ask('#change', 'Change the roof to red');
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('kitmi:v2')).projects[0].versions.length === 3, null, { timeout: 10000 });
+  check('The next change works after stopping one', await p.waitForSelector('[data-testid=facts]').then(() => true));
+
+  // another build stays usable to look at, and says why it cannot be changed yet
+  await p.click('.k-logo >> visible=true');
+  await ask('#idea', 'A second cottage, never answer');
+  await p.waitForSelector('[aria-label="Progress"]');
+  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await card(1).locator('button').click();
+  await p.waitForSelector('[data-testid=facts]');
+  check('While one build is designed, another says why it has to wait', /still working on “A second cottage/.test(await main()));
+  await p.click('.k-nav a:has-text("Shelf") >> visible=true');
+  await p.click('text=Rename or delete');
+  await p.click('[aria-label^="Delete A second"]');
+  await p.click('.k-modal button:has-text("Delete it")');
+  await p.waitForTimeout(500);
+  check('Deleting a build that is being designed stops the designer', await stops() === stops0 + 2 && await p.locator('[data-testid=project]').count() === 1);
+  await p.close();
+};
+
 const journey = async () => {
   await page.goto(BASE);
   await page.evaluate(() => localStorage.clear());
@@ -300,10 +373,11 @@ const journey = async () => {
 
 };
 
-// three separate browser sessions, so they can run at the same time
+// separate browser sessions, so they can run at the same time
 const part = (name, fn) => fn().catch((e) => check('Walkthrough completed without exceptions', false, `${name}: ${String(e).slice(0, 1500)}`));
 try {
-  await Promise.all([part('journey', journey), part('other sizes', otherSizes), part('no WebGL', noWebGL)]);
+  if (process.env.QA_ONLY === 'changing') await part('changing', changing); // while working on it; the full run is the check
+  else await Promise.all([part('journey', journey), part('other sizes', otherSizes), part('no WebGL', noWebGL), part('changing', changing)]);
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools|GPU stall|WebGL/i.test(e));
   const skipped = errors.filter((e) => !relevant.includes(e));

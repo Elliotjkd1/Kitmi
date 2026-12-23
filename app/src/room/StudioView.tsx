@@ -24,6 +24,7 @@ export interface StudioProps {
   done: boolean; onFinish: () => void; onNew: () => void;
   selected: Placement | null; onSelect: (uid: string | null) => void;
   edit: string; setEdit: (t: string) => void; onAsk: (text: string) => void;
+  waitFor: Project | null; onWatch: (id: string) => void; // another build the designer is busy with
   onApply: (i: DesignIntent, label: string) => void; onRestore: (i: DesignIntent) => void;
   planView: ViewName; view: ViewName; onReset: () => void; onOtherView: () => void;
 }
@@ -82,7 +83,7 @@ export default function StudioView(p: StudioProps) {
               {stop && !(narrow && drawer) && (
                 <>
                   <div className="k-note warn" style={{ marginTop: 14 }} role="status"><b>{stop.title}</b><br />{stop.text}</div>
-                  <div style={{ marginTop: 12 }}><Button tone="go" size="lg" onClick={() => p.onAsk(stop.request)}>{stop.action}</Button></div>
+                  <div style={{ marginTop: 12 }}><Button tone="go" size="lg" disabled={!!p.waitFor} onClick={() => p.onAsk(stop.request)}>{stop.action}</Button></div>
                 </>
               )}
             </>
@@ -107,9 +108,10 @@ export default function StudioView(p: StudioProps) {
       </div>
       {!drawer && (
         <div style={{ pointerEvents: 'auto', padding: '0 clamp(12px,3vw,40px) 18px' }}>
-          <Prompt id="change" label="What should change?" value={p.edit} onChange={p.setEdit} onSubmit={() => p.onAsk(p.edit)} action="Change it" tone="dark" style={{ maxWidth: 820, margin: '0 auto' }}
+          <Prompt id="change" label="What should change?" value={p.edit} onChange={p.setEdit} onSubmit={() => p.onAsk(p.edit)} action="Change it" tone="dark" busy={!!p.waitFor} style={{ maxWidth: 820, margin: '0 auto' }}
             placeholder={narrow ? 'Make it yellow' : 'What should change? Try “make it yellow with a red awning”'} />
-          <div className="k-row k-wrap k-hide-s" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>{IDEAS.map((t) => <button type="button" key={t} className="k-slot" onClick={() => p.onAsk(t)}>{t}</button>)}</div>
+          {p.waitFor ? <p role="status" className="k-sm" style={{ textAlign: 'center', marginTop: narrow ? 0 : 6, overflowWrap: 'anywhere' }}>Kitmi is still working on “{p.waitFor.name}”.{!narrow && ' You can change this one after that.'} <button type="button" className="k-link" style={{ color: 'var(--ink)', textDecorationColor: 'var(--peri-500)' }} onClick={() => p.onWatch(p.waitFor!.id)}>Watch it</button></p>
+          : <div className="k-row k-wrap k-hide-s" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>{IDEAS.map((t) => <button type="button" key={t} className="k-slot" onClick={() => p.onAsk(t)}>{t}</button>)}</div>}
         </div>
       )}
       <div className="k-lip" style={{ flex: 'none' }} />

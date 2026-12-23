@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { critique, preferRevision } from '../engine/designer';
 import { generateDesign, type DesignResult } from '../engine/generate';
 import { effectiveStock } from '../engine/inventory';
@@ -10,7 +10,17 @@ import { currentProject, latestIntent, uid, useStore, type ChatMessage } from '.
 
 /** What the designer is doing, in the person's words (labels in room/Making.tsx). */
 export type Phase = 'design' | 'build' | 'fix' | 'finish';
-export interface Work { projectId: string; request: string; phase: Phase; detail: string; started: number }
+export interface Work { projectId: string; request: string; phase: Phase; detail: string; started: number; change: boolean }
+
+// The one request in progress, shared with pages outside the room (the Shelf). Never saved: a reload ends it.
+let working: Work | null = null;
+let request: AbortController | null = null;
+const watchers = new Set<() => void>();
+const setWork = (w: Work | null) => { working = w; watchers.forEach((f) => f()); };
+const watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
+export const useWork = () => useSyncExternalStore(watch, () => working);
+/** Stop the designer. Nothing saved is touched. */
+export const stopWork = () => request?.abort();
 /** A request that ended without a design. `request` is kept so nothing has to be typed again. */
 export interface Stuck { projectId: string; kind: 'failed' | 'question' | 'none' | 'stopped'; request: string; reason: string }
 
@@ -41,12 +51,11 @@ export function useDesigner() {
   const project = currentProject(state);
   const intent = latestIntent(project);
   const [built, setBuilt] = useState<{ projectId: string; result: DesignResult } | null>(null);
-  const [work, setWork] = useState<Work | null>(null);
+  const work = useWork();
   const [stuck, setStuck] = useState<Stuck | null>(null);
   const [arrivals, setArrivals] = useState(0); // goes up when a new model should drop onto the bench
   const now = useRef({ state, project, intent });
   useEffect(() => { now.current = { state, project, intent }; });
-  const running = useRef(false);
 
   // rebuild whenever the design, inventory or pricing changes (skip if commit() just built this exact input)
   const lastGen = useRef<{ id: string; intent: DesignIntent; inv: unknown; pricing: unknown } | null>(null);
@@ -79,7 +88,7 @@ export function useDesigner() {
   }, [dispatch]);
 
   /** Change a setting on the open design. */
-  const apply = useCallback((next: DesignIntent, label: string) => { const p = now.current.project; if (p && !running.current) commit(p.id, next, label, [label]); }, [commit]);
+  const apply = useCallback((next: DesignIntent, label: string) => { const p = now.current.project; if (p && working?.projectId !== p.id) commit(p.id, next, label, [label]); }, [commit]);
   const restore = useCallback((next: DesignIntent) => { apply(next, 'Restored an earlier version.'); setArrivals((n) => n + 1); }, [apply]);
 
   /**
@@ -88,8 +97,8 @@ export function useDesigner() {
    */
   const send = useCallback(async (raw: string, { fresh = false, into, again = false }: { fresh?: boolean; into?: string; again?: boolean } = {}) => {
     const text = raw.trim();
-    if (!text || running.current) return;
-    running.current = true;
+    if (!text || request) return;
+    const ctl = request = new AbortController();
     const { state: s, project: open } = now.current;
     const reuse = into ? s.projects.find((p) => p.id === into && !p.versions.length) : undefined;
     const base = reuse ?? (fresh ? null : open);
@@ -106,7 +115,7 @@ export function useDesigner() {
       dispatch({ type: 'newProject', project: { id, name: name[0].toUpperCase() + name.slice(1), created: Date.now(), updated: Date.now(), versions: [], chat: [msg('user', text)] } });
     }
     const started = Date.now();
-    const at = (phase: Phase, detail = '') => setWork({ projectId: id, request: text, phase, detail, started });
+    const at = (phase: Phase, detail = '') => setWork({ projectId: id, request: text, phase, detail, started, change: !!current });
     const say = (m: ChatMessage) => dispatch({ type: 'appendChat', id, messages: [m] });
     const stop = (kind: Stuck['kind'], reason: string) => setStuck({ projectId: id, kind, request: text, reason });
     setStuck(null); at('design');
@@ -120,7 +129,7 @@ export function useDesigner() {
       const have = stock.size ? stock : null;
       const build = (i: DesignIntent) => generateDesign(i, now.current.state.inventory, now.current.state.pricing);
       // round 1: the designer writes a script; the engine builds and checks it
-      const first = await aiDesign(text, current, have, undefined, use.id);
+      const first = await aiDesign(text, current, have, undefined, use.id, ctl.signal);
       if (!first.intent) { say(msg('assistant', first.reply, { tone: 'warn' })); stop('question', first.reply); return; }
       at('build');
       await pause(30); // let the screen repaint before the engine runs
@@ -132,24 +141,29 @@ export function useDesigner() {
       if (problems.length) {
         at('fix', `The check found ${problems.length} thing${problems.length === 1 ? '' : 's'} to improve; the designer is reworking ${problems.length === 1 ? 'it' : 'them'}.`);
         try {
-          const second = await aiDesign(text, current, have, `Your script:\n${JSON.stringify(chosen.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}`, use.id);
+          const second = await aiDesign(text, current, have, `Your script:\n${JSON.stringify(chosen.script.ops)}\n\nProblems:\n- ${problems.join('\n- ')}`, use.id, ctl.signal);
           if (second.intent) {
             const two = build(second.intent);
             if (preferRevision(one, two)) { notes.push(`Revised once after the engine found: ${problems.join(' ')}`); chosen = second.intent; problems = critique(two); }
             else notes.push('A revision was tried but checked out worse, so the first version is shown.');
           }
-        } catch (e) { notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
+        } catch (e) { if (ctl.signal.aborted) throw e; notes.push(`Revision failed (${e instanceof Error ? e.message : 'error'}); showing the first version.`); }
         if (problems.length) notes.push(`Still open: ${problems.join(' ')}`);
       }
       at('finish');
       await pause(30);
+      ctl.signal.throwIfAborted();
       commit(id, chosen, text, notes, !current);
       setArrivals((n) => n + 1);
     } catch (e) {
+      if (ctl.signal.aborted) { // the person's own choice, so no error: a change goes back to the build, a new idea can be tried again
+        if (current) say(msg('assistant', 'Stopped. Your build was not changed.')); else stop('stopped', '');
+        return;
+      }
       const why = e instanceof Error ? e.message : 'unknown error';
       say(msg('assistant', `The AI designer failed: ${why}`, { tone: 'error' }));
       stop('failed', why);
-    } finally { running.current = false; setWork(null); }
+    } finally { request = null; setWork(null); }
   }, [dispatch, commit]);
 
   // a project that never got a design (a failure, a question, or the page closed mid-way) opens where it stopped

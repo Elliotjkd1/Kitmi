@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,7 +45,8 @@ export function readAiConfig(env: Env): AiConfig {
     provider, model, effort,
     ollamaUrl: (env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, ''),
     maxPerHour: Math.max(1, Number(env.KW_AI_MAX_CALLS_PER_HOUR) || 60),
-    timeoutMs: Math.max(30, Number(env.KW_AI_TIMEOUT_SECONDS) || 300) * 1000,
+    // a normal answer takes 30 to 80 s; a local model may need far longer
+    timeoutMs: Math.max(30, Number(env.KW_AI_TIMEOUT_SECONDS) || (provider === 'ollama' ? 300 : 180)) * 1000,
     anthropicKey: env.ANTHROPIC_API_KEY || undefined,
     openaiKey: env.OPENAI_API_KEY || undefined,
     ollamaNumCtx: Math.max(4096, Number(env.OLLAMA_NUM_CTX) || 16384),
@@ -67,25 +68,26 @@ export const providerLabelWithFallback = (c: AiConfig) =>
 export interface ModelResult { json: unknown; model: string; usage: { input: number; output: number } }
 type Schema = Record<string, unknown>;
 
-export async function callModel(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+/** `signal` stops the model as well (the person pressed Stop or closed the page), so it does not keep using the account. */
+export async function callModel(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
   try {
-    return await callOne(cfg, system, user, schema);
+    return await callOne(cfg, system, user, schema, signal);
   } catch (e) {
-    if (!cfg.fallback) throw e;
+    if (!cfg.fallback || signal?.aborted) throw e;
     const why = friendlyError(e).split('\n')[0].slice(0, 160);
-    const out = await callOne(cfg.fallback, system, user, schema).catch((e2: unknown) => {
+    const out = await callOne(cfg.fallback, system, user, schema, signal).catch((e2: unknown) => {
       throw new Error(`${providerLabel(cfg)} failed: ${why}. The free fallback failed too: ${friendlyError(e2)}`);
     });
     return { ...out, model: `${out.model} via Ollama (fallback: ${providerLabel(cfg)} failed: ${why})` };
   }
 }
 
-async function callOne(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+async function callOne(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
   switch (cfg.provider) {
-    case 'codex': return callCodex(cfg, system, user, schema);
-    case 'openai': return callOpenAI(cfg, system, user, schema);
-    case 'anthropic': return callAnthropic(cfg, system, user, schema);
-    case 'ollama': return callOllama(cfg, system, user, schema);
+    case 'codex': return callCodex(cfg, system, user, schema, signal);
+    case 'openai': return callOpenAI(cfg, system, user, schema, signal);
+    case 'anthropic': return callAnthropic(cfg, system, user, schema, signal);
+    case 'ollama': return callOllama(cfg, system, user, schema, signal);
     default: throw new Error('AI is not configured. See .env.example.');
   }
 }
@@ -96,7 +98,14 @@ const parse = (text: string) => {
 };
 
 // ---------------------------------------------------------------- Codex CLI (ChatGPT sign-in)
-function callCodex(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+/** On Windows the CLI runs inside a shell, and killing only the shell leaves the CLI working. */
+function killTree(child: ChildProcess) {
+  if (process.platform === 'win32' && child.pid) spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }).on('error', () => child.kill());
+  else child.kill();
+}
+
+function callCodex(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
+  if (signal?.aborted) return Promise.reject(new Error('Stopped.'));
   // Runs in an empty temp folder, read-only sandbox, nothing persisted: the agent only has to answer.
   const dir = mkdtempSync(join(tmpdir(), 'kitmi-codex-'));
   const schemaFile = join(dir, 'schema.json');
@@ -108,12 +117,14 @@ function callCodex(cfg: AiConfig, system: string, user: string, schema: Schema):
   return new Promise((resolve, reject) => {
     const child = spawn('codex', args, { shell: process.platform === 'win32', windowsHide: true });
     let err = '';
-    const timer = setTimeout(() => { child.kill(); reject(new Error(`Codex took longer than ${cfg.timeoutMs / 1000}s.`)); }, cfg.timeoutMs);
+    const timer = setTimeout(() => { killTree(child); reject(new Error(`Codex took longer than ${cfg.timeoutMs / 1000}s.`)); }, cfg.timeoutMs);
+    const stop = () => { clearTimeout(timer); killTree(child); reject(new Error('Stopped.')); };
+    signal?.addEventListener('abort', stop, { once: true });
     child.stderr.on('data', (d) => { err += d; if (err.length > 20000) err = err.slice(-20000); });
     child.stdout.resume();
     child.on('error', (e) => { clearTimeout(timer); reject(new Error(`Could not start Codex (${e.message}). Is the Codex CLI installed?`)); });
     child.on('close', (code) => {
-      clearTimeout(timer);
+      clearTimeout(timer); signal?.removeEventListener('abort', stop);
       try {
         const text = (() => { try { return readFileSync(outFile, 'utf8'); } catch { return ''; } })();
         if (!text.trim()) {
@@ -123,12 +134,13 @@ function callCodex(cfg: AiConfig, system: string, user: string, schema: Schema):
         resolve({ json: parse(text), model: cfg.model || 'Codex default', usage: { input: 0, output: 0 } });
       } catch (e) { reject(e); } finally { rmSync(dir, { recursive: true, force: true }); }
     });
+    child.stdin.on('error', () => {}); // stopped before it read the prompt; 'close' reports it
     child.stdin.end(prompt);
   });
 }
 
 // ---------------------------------------------------------------- OpenAI API (key)
-async function callOpenAI(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+async function callOpenAI(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
   if (!cfg.openaiKey) throw new Error('Set OPENAI_API_KEY in .env.local (from platform.openai.com).');
   const client = new OpenAI({ apiKey: cfg.openaiKey, timeout: cfg.timeoutMs });
   const res = await client.responses.create({
@@ -136,12 +148,12 @@ async function callOpenAI(cfg: AiConfig, system: string, user: string, schema: S
     instructions: system,
     input: user,
     text: { format: { type: 'json_schema', name: 'design', schema, strict: true } },
-  });
+  }, { signal });
   return { json: parse(res.output_text), model: res.model, usage: { input: res.usage?.input_tokens ?? 0, output: res.usage?.output_tokens ?? 0 } };
 }
 
 // ---------------------------------------------------------------- Claude
-async function callAnthropic(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+async function callAnthropic(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
   const client = new Anthropic({ ...(cfg.anthropicKey ? { apiKey: cfg.anthropicKey } : {}), timeout: cfg.timeoutMs });
   const stream = client.beta.messages.stream({
     model: cfg.model,
@@ -151,7 +163,7 @@ async function callAnthropic(cfg: AiConfig, system: string, user: string, schema
     output_config: { effort: cfg.effort, format: { type: 'json_schema', schema } },
     system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: user }],
-  });
+  }, { signal });
   const res = await stream.finalMessage();
   if (res.stop_reason === 'refusal') throw new Error('The model declined this request.');
   if (res.stop_reason === 'max_tokens') throw new Error('The model reply was cut off.');
@@ -160,13 +172,13 @@ async function callAnthropic(cfg: AiConfig, system: string, user: string, schema
 }
 
 // ---------------------------------------------------------------- Ollama (local open-source)
-async function callOllama(cfg: AiConfig, system: string, user: string, schema: Schema): Promise<ModelResult> {
+async function callOllama(cfg: AiConfig, system: string, user: string, schema: Schema, signal?: AbortSignal): Promise<ModelResult> {
   const r = await fetch(`${cfg.ollamaUrl}/api/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ model: cfg.model, stream: false, format: schema, options: { temperature: 0.4, num_ctx: cfg.ollamaNumCtx }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
-    signal: AbortSignal.timeout(cfg.timeoutMs),
-  }).catch(() => { throw new Error(`Could not reach Ollama at ${cfg.ollamaUrl}. Is it running?`); });
+    signal: AbortSignal.any([AbortSignal.timeout(cfg.timeoutMs), ...(signal ? [signal] : [])]),
+  }).catch((e: unknown) => { if (e instanceof Error && e.name === 'TimeoutError') throw new Error(`The local model took longer than ${cfg.timeoutMs / 1000}s.`); throw new Error(`Could not reach Ollama at ${cfg.ollamaUrl}. Is it running?`); });
   if (!r.ok) throw new Error(`Ollama returned ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const j = (await r.json()) as { message?: { content?: string }; prompt_eval_count?: number; eval_count?: number };
   return { json: parse(j.message?.content ?? ''), model: cfg.model, usage: { input: j.prompt_eval_count ?? 0, output: j.eval_count ?? 0 } };

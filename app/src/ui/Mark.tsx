@@ -1,4 +1,14 @@
+import { useEffect, useState } from 'react';
+
 export type MarkShape = 'k' | 'fox' | 'house' | 'bridge';
+
+const SHAPES: MarkShape[] = ['fox', 'house', 'bridge', 'k'];
+/** The mark at work: its four pieces keep making something else. One beat = 950 ms, the time it holds a shape. */
+export function BusyMark(props: { size?: number | string; on?: 'wall' | 'bench'; className?: string }) {
+  const [beat, setBeat] = useState(0);
+  useEffect(() => { const t = setInterval(() => setBeat((n) => n + 1), 950); return () => clearInterval(t); }, []);
+  return <Mark {...props} shape={beat ? SHAPES[(beat - 1) % 4] : 'k'} />;
+}
 
 /** The four-piece mark. `shape` picks what the pieces make; `on` picks colours for the wall or the bench. */
 export function Mark({ shape = 'k', size = 38, on = 'wall', className = '' }: { shape?: MarkShape; size?: number | string; on?: 'wall' | 'bench'; className?: string }) {

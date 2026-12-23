@@ -8,6 +8,7 @@ import { useAi } from '../lib/useAi';
 import { useNarrow } from '../lib/useMedia';
 import { PENDING_PROMPT_KEY } from '../lib/util';
 import { reducedMotion } from '../stage/stage';
+import { useStore } from '../state/store';
 import { useDesigner } from '../state/useDesigner';
 import { Stage, type StageHandle } from '../ui';
 import HomeBelow from './HomeBelow';
@@ -18,6 +19,7 @@ import StudioView, { type DrawerId } from './StudioView';
 const HOME = [{ cx: 0.72, cy: 0.46, fill: 0.72, hz: '58%' }, { cx: 0.5, cy: 0.57, fill: 0.9, hz: '61%' }];
 const HOME_TYPING = { cx: 0.5, cy: 0.515, fill: 0.72, hz: '61%' }; // phones: a long idea and its pieces need the bench
 const MAKING = [{ cx: 0.5, cy: 0.42, fill: 0.5, hz: '25%' }, { cx: 0.5, cy: 0.42, fill: 0.5, hz: '24%' }];
+const CHANGING = [{ cx: 0.5, cy: 0.36, fill: 0.46, hz: '43%' }, { cx: 0.5, cy: 0.35, fill: 0.62, hz: '42%' }];
 const STUDIO = [{ cx: 0.52, cy: 0.4, fill: 0.6, hz: '43%' }, { cx: 0.45, cy: 0.52, fill: 0.92, hz: '56%' }];
 const DRAWER = [{ cx: 0.5, cy: 0.295, fill: 0.43, hz: '34%' }, { cx: 0.42, cy: 0.29, fill: 0.5, hz: '31%' }];
 
@@ -28,6 +30,7 @@ const DRAWER = [{ cx: 0.5, cy: 0.295, fill: 0.43, hz: '34%' }, { cx: 0.42, cy: 0
 export default function Room({ page }: { page: Page }) {
   const home = page === 'home', studio = page === 'studio';
   const narrow = useNarrow(), n = narrow ? 1 : 0;
+  const { state, dispatch } = useStore();
   const d = useDesigner();
   const { project, result, work, stuck, intent } = d;
   const { model } = useAi();
@@ -58,6 +61,7 @@ export default function Room({ page }: { page: Page }) {
   if (openId !== project?.id) { setOpenId(project?.id); setDrawer(null); setStep(null); setDone(false); setEdit(''); }
 
   const making = studio && !!work && work.projectId === project?.id;
+  const changing = making && !!work?.change && !!result; // the build stays on the bench until the new one is ready
   const halted = studio && !making ? stuck : null;
   const shown = studio ? (making || halted ? null : result) : null;
   const placements = home || !result ? example.placements : result.placements;
@@ -68,7 +72,7 @@ export default function Room({ page }: { page: Page }) {
 
   const toStep = (s: number | null) => { setStep(s); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); setDrawer(s === null ? null : 'steps'); };
   const toDrawer = (x: DrawerId | null) => { if (x === 'steps') { toStep(at ?? 1); return; } setDrawer(x); setStep(null); setDone(false); setTurning(false); setPicked({ of: null, uid: null }); };
-  const ask = (t: string) => { if (!t.trim() || work) return; stage.current?.lift(480); toStep(null); setEdit(''); void d.send(t); };
+  const ask = (t: string) => { if (!t.trim() || work) return; toStep(null); setEdit(''); void d.send(t); };
   const finish = () => { setDrawer(null); setStep(null); setDone(true); setPicked({ of: null, uid: null }); stage.current?.assemble(600, () => setTurning(true)); };
 
   // the idea typed on Home arrives here; with nothing to show, the studio leads back Home
@@ -90,7 +94,8 @@ export default function Room({ page }: { page: Page }) {
     stage.current?.assemble(1700, () => { if (entry.startsWith('home')) setTurning(true); });
   }, [entry]);
 
-  const g = home ? (narrow && text.trim() ? HOME_TYPING : HOME[n]) : !shown ? MAKING[n] : drawer ? DRAWER[n] : STUDIO[n];
+  const g = home ? (narrow && text.trim() ? HOME_TYPING : HOME[n]) : changing ? CHANGING[n] : !shown ? MAKING[n] : drawer ? DRAWER[n] : STUDIO[n];
+  const onBench = home || !!shown || changing;
   const title = home ? example.intent.title : project?.name ?? '';
   const version = project?.versions[project.versions.length - 1]?.id;
   return (
@@ -98,17 +103,17 @@ export default function Room({ page }: { page: Page }) {
       <div className={`k-roomy ${home ? 'is-home' : ''}`} hidden={!home && !studio}>
         <div className="k-bench" style={{ top: g.hz }} />
         <Stage ref={stage} placements={placements} frame={g} view={view} resetSignal={resets} step={at} selected={selected?.uid ?? null} zoom={!!shown} onSelect={shown ? (uid) => setPicked({ of: placements, uid }) : undefined}
-          autoRotate={turning && (home || done)} spin={done && !home ? 0.35 : 0.18} onReady={(ok) => setFlat(!ok)} label={`${title}, a brick model. Drag to turn it.`} style={{ opacity: home || shown ? 1 : 0, pointerEvents: home || shown ? undefined : 'none' }} />
-        {flat && (home || shown) && <Still home={home ? idea.picture : undefined} version={home ? undefined : version} alt={title} style={{ position: 'absolute', left: `${g.cx * 100}%`, top: `${g.cy * 100}%`, transform: 'translate(-50%,-50%)', height: `${g.fill * (narrow ? 66 : 112)}%`, maxWidth: narrow ? '100%' : 'none', objectFit: 'contain' }} />}
+          autoRotate={turning && (home || done)} spin={done && !home ? 0.35 : 0.18} onReady={(ok) => setFlat(!ok)} label={`${title}, a brick model. Drag to turn it.`} style={{ opacity: onBench ? 1 : 0, pointerEvents: home || shown ? undefined : 'none' }} />
+        {flat && onBench && <Still home={home ? idea.picture : undefined} version={home ? undefined : version} alt={title} style={{ position: 'absolute', left: `${g.cx * 100}%`, top: `${g.cy * 100}%`, transform: 'translate(-50%,-50%)', height: `${g.fill * (narrow ? 66 : 112)}%`, maxWidth: narrow ? '100%' : 'none', objectFit: 'contain' }} />}
         <Header page={page} />
         {home && <HomeTop text={text} setText={setText} busy={!!work} narrow={narrow} promptRef={prompt} credit={`${title}, designed by ${IDEAS_DESIGNER}`}
           onIdea={() => pick(IDEAS[(IDEAS.indexOf(idea) + 1) % IDEAS.length])} onBuild={() => { sessionStorage.setItem(PENDING_PROMPT_KEY, text.trim()); go('studio'); }} />}
-        {making && work && <Making work={work} designer={model?.short ?? 'The designer'} narrow={narrow} />}
+        {making && work && <Making work={work} designer={model?.short ?? 'The designer'} narrow={narrow} onStop={() => { if (work.change) setEdit(work.request); }} />}
         {halted && project && <StuckScreen stuck={halted} hasBuild={!!project.versions.length} narrow={narrow} onDesigner={() => go('about')}
           onRetry={() => void d.send(halted.request, { into: project.id, again: true })}
           onBack={() => { if (project.versions.length) { setEdit(halted.request); d.dismiss(); } else { setText(halted.request); go(''); } }} />}
         {shown && project && intent && <StudioView result={shown} project={project} intent={intent} narrow={narrow} drawer={drawer} setDrawer={toDrawer} step={at} setStep={toStep} done={done} onFinish={finish} onNew={() => { setText(''); go(''); }}
-          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} onAsk={ask} onApply={d.apply} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
+          selected={selected} onSelect={(uid) => setPicked({ of: placements, uid })} edit={edit} setEdit={setEdit} onAsk={ask} waitFor={work ? state.projects.find((p) => p.id === work.projectId) ?? null : null} onWatch={(id) => dispatch({ type: 'open', id })} onApply={d.apply} onRestore={(i) => stage.current?.lift(420, () => d.restore(i))}
           planView={planView} view={view} onReset={() => setResets((x) => x + 1)} onOtherView={() => setCornerFor(view === 'three-quarter' ? null : placements)} />}
       </div>
       {home && <HomeBelow onPick={(i) => { pick(i); toTop(); }} onTop={toTop} />}

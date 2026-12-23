@@ -39,7 +39,10 @@ function answer(user) {
   return design();
 }
 
+let stopped = 0; // requests given up on before the answer (GET / tells QA)
 http.createServer((req, res) => {
+  if (req.method === 'GET') { res.end(String(stopped)); return; }
+  res.on('close', () => { if (!res.writableEnded) stopped++; });
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
@@ -47,6 +50,7 @@ http.createServer((req, res) => {
     const user = j.messages?.find((m) => m.role === 'user')?.content ?? '';
     res.setHeader('content-type', 'application/json');
     const out = JSON.stringify({ message: { content: JSON.stringify(answer(user)) }, prompt_eval_count: 1, eval_count: 1 });
-    setTimeout(() => res.end(out), Number(process.env.MOCK_DELAY_MS ?? 0)); // MOCK_DELAY_MS lets QA see the loading screen
+    const slow = /Customer request: .*\b(take your time|never answer)\b/i.exec(user)?.[1].toLowerCase(); // QA: a slow or stuck designer
+    setTimeout(() => res.end(out), slow === 'never answer' ? 600000 : slow ? 9000 : Number(process.env.MOCK_DELAY_MS ?? 0)); // MOCK_DELAY_MS lets QA see the loading screen
   });
 }).listen(11999, '127.0.0.1', () => console.log('mock designer on 11999'));

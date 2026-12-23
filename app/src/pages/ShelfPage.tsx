@@ -6,10 +6,12 @@ import { forgetPictures, versionPicture } from '../lib/pictures';
 import { go } from '../lib/route';
 import { money } from '../lib/util';
 import { latestIntent, useStore, type Project } from '../state/store';
-import { Button, Confirm, Mark, Tray } from '../ui';
+import { stopWork, useWork } from '../state/useDesigner';
+import { BusyMark, Button, Confirm, Mark, Tray } from '../ui';
 
 export default function ShelfPage() {
   const { state: { projects, orders }, dispatch } = useStore();
+  const work = useWork();
   const [tidy, setTidy] = useState(false);
   const [goner, setGoner] = useState<Project | null>(null);
   const side = 'clamp(14px,4vw,64px)';
@@ -30,9 +32,10 @@ export default function ShelfPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,400px),1fr))', gap: '48px 0', marginTop: 34 }}>
           {projects.map((p) => {
             const last = p.versions[p.versions.length - 1];
+            const doing = work?.projectId !== p.id ? null : work.change ? 'Being changed now' : 'Being built now';
             return (
               <div key={p.id} data-testid="project" style={{ display: 'flex', flexDirection: 'column' }}>
-                <button type="button" className="k-stand" aria-label={`Open ${p.name}`} style={{ padding: '0 24px', height: 300 }} onClick={() => { dispatch({ type: 'open', id: p.id }); go('studio'); }}><Snapshot project={p} /></button>
+                <button type="button" className="k-stand" aria-label={`Open ${p.name}${doing ? `, ${doing.toLowerCase()}` : ''}`} style={{ padding: '0 24px', height: 300 }} onClick={() => { dispatch({ type: 'open', id: p.id }); go('studio'); }}>{doing && !last ? <BusyMark size={150} className="k-onplank" /> : <Snapshot project={p} />}</button>
                 <div className="k-plank" />
                 <div style={{ padding: '14px 24px 0' }}>
                   {tidy ? (
@@ -41,7 +44,8 @@ export default function ShelfPage() {
                       onBlur={(e) => { const name = e.target.value.trim(); if (!name) e.target.value = p.name; else if (name !== p.name) dispatch({ type: 'updateProject', id: p.id, patch: { name } }); }} /></Tray>
                       <Button tone="bad" aria-label={`Delete ${p.name}`} onClick={() => setGoner(p)}>Delete</Button></div>
                   ) : (
-                    <><h2 className="k-h3" style={{ overflowWrap: 'anywhere' }}>{p.name}</h2><p className="k-sm k-mut" title={`Changed ${new Date(p.updated).toLocaleString()}`}>{last ? `${last.pieces ? `${last.pieces} pieces, ` : ''}${p.versions.length} ${p.versions.length === 1 ? 'version' : 'versions'}` : 'Not designed yet'}</p></>
+                    <div className="k-row k-wrap" style={{ alignItems: 'flex-start', gap: '10px 16px' }}><div className="k-grow" style={{ minWidth: 150 }}><h2 className="k-h3" style={{ overflowWrap: 'anywhere' }}>{p.name}</h2><p className="k-sm k-mut" title={`Changed ${new Date(p.updated).toLocaleString()}`}>{last ? `${last.pieces ? `${last.pieces} pieces, ` : ''}${p.versions.length} ${p.versions.length === 1 ? 'version' : 'versions'}` : doing ? 'Open it to watch' : 'Not designed yet'}</p></div>
+                      {doing && <span className="k-working" data-testid="working"><BusyMark size={30} />{doing}</span>}</div>
                   )}
                 </div>
               </div>);
@@ -59,7 +63,7 @@ export default function ShelfPage() {
           </div>
         </section>
       )}
-      {goner && <Confirm title={`Delete ${goner.name}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { forgetPictures(goner.versions.map((v) => v.id)); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
+      {goner && <Confirm title={`Delete ${goner.name}?`} text="The design and all its versions go away for good." action="Delete it" onNo={() => setGoner(null)} onYes={() => { if (work?.projectId === goner.id) stopWork(); forgetPictures(goner.versions.map((v) => v.id)); dispatch({ type: 'deleteProject', id: goner.id }); setGoner(null); }} />}
     </main>
   );
 }

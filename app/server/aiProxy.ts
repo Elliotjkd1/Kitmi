@@ -57,7 +57,9 @@ export function aiProxy(env: Env): Plugin {
         const message = typeof body.message === 'string' ? body.message.slice(0, 500_000) : '';
         if (!message.trim()) return send(res, 400, { error: 'Empty request.' });
         calls.push(now);
-        const out = await callModel(use, DESIGN_SYSTEM, message, DESIGN_SCHEMA as unknown as Record<string, unknown>);
+        const gone = new AbortController(); // the page stopped waiting: stop the model too
+        res.on('close', () => { if (!res.writableEnded) gone.abort(); });
+        const out = await callModel(use, DESIGN_SYSTEM, message, DESIGN_SCHEMA as unknown as Record<string, unknown>, gone.signal);
         return send(res, 200, { design: out.json, model: out.model, usage: out.usage, provider: use.provider });
       } catch (e) {
         return send(res, 502, { error: friendlyError(e) });

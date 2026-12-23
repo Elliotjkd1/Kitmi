@@ -24,9 +24,9 @@ export async function fetchAiStatus(): Promise<AiStatus | null> {
 
 export const aiLabel = (s: AiStatus) => s.label;
 
-export async function aiDesign(text: string, current: DesignIntent | null, stock: Stock | null, feedback?: string, provider?: string) {
+export async function aiDesign(text: string, current: DesignIntent | null, stock: Stock | null, feedback?: string, provider?: string, signal?: AbortSignal) {
   const message = buildDesignerMessage(text, current, stock, feedback);
-  const r = await fetch('/api/ai/design', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, provider }) });
+  const r = await fetch('/api/ai/design', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, provider }), signal });
   const j = (await r.json().catch(() => ({}))) as { design?: unknown; model?: string; error?: string };
   if (!r.ok || !j.design) throw new Error(j.error ?? `AI proxy returned ${r.status}`);
   return { ...responseToIntent(j.design, current), model: j.model ?? '' };
