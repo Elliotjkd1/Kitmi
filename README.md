@@ -17,8 +17,9 @@ There is also a standalone **business dashboard** (`business-dashboard/index.htm
 
 ## Honest limits (read first)
 
-- **Designs come from an AI model you connect; the app has no built-in designer.** With no model connected it says so and designs nothing. The model writes a script of shapes (walls, boxes, roofs, cylinders, cut-outs, paint); the deterministic engine builds it into real parts, removes anything floating, checks every stud connection, prices it, and sends problems back to the model for one revision. Quality depends on the model. The first real test (ChatGPT via Codex, "a 600 piece Tudor style home") gave a recognisable timber-framed house of 602 pieces in about a minute; it is still blocky and simpler than an expert's custom build.
+- **Designs come from an AI model you connect; the app has no built-in designer.** With no model connected it says so and designs nothing. The model writes a script of shapes (walls, boxes, roofs, cylinders, cut-outs, paint); the deterministic engine builds it into real parts, removes anything floating, checks every stud connection, prices it, and sends problems back to the model for up to two revisions. Quality depends on the model. The first real test (ChatGPT via Codex, "a 600 piece Tudor style home") gave a recognisable timber-framed house of 602 pieces in about a minute; it is still blocky and simpler than an expert's custom build.
 - **No design has been physically built and tested.** Stability is an estimate.
+- **Kitmi keeps no stock.** Bricks would go from a supplier to the customer, and the plan is a download. Which pieces exist comes from a dated record (Rebrickable's public data, 2026-12-22), not from a live stock check.
 - Prices come from a configurable cost model with sample part prices (about 7 cents of parts per piece). They are not live supplier quotes.
 - Sample brick collections are clearly labeled illustrative data, not official LEGO set inventories. Real inventories can be imported as CSV or BrickLink XML.
 - Everything is stored in your browser (localStorage). There are no accounts. The only network calls go from the local server to the AI provider you choose.
@@ -74,6 +75,8 @@ The designer is told that design quality comes before size: a smaller, well-prop
 - a picket fence;
 - 1×1 flowers, round plates, round tiles and round bricks;
 - a minifigure.
+
+It also has wedge plates, round corners, curved slopes, arches, cones and inverted slopes, and it can draw flat pictures (crests, signs) with real wedge plates along the edges. `quality.ts` sends a design back when it is too plain.
 
 It can also mix two colours (shingled roofs, weathered stone) and use masonry-profile bricks. The parts list includes every element, glass and doors included. The hand-authored Willowbank cottage in `examples/willowbank/` is the quality benchmark. It is a reference, not something Kitmi generated.
 

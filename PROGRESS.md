@@ -1,6 +1,6 @@
 # PROGRESS: authoritative recovery checkpoint
 
-**Last updated:** 2026-12-21 (session 4)
+**Last updated:** 2026-12-22 (session 9, at the end of this file)
 
 ## Current phase
 Session 3: the AI designer replaced the 16 templates and the rule-based parser (D14). Product renamed to Kitmi with a new logo (D15). The repo moved to `C:\Users\ellio\desktop\workspace\Kitmi` (remote github.com/Elliotjkd1/Kitmi; local commits only, nothing pushed unless the founder asks).
@@ -133,3 +133,12 @@ Work continues on the `alpha` branch (founder, 2026-12-22). The over-budget mess
 - **New screens:** "Making your changes" keeps the build on the bench; the shelf says "Being built now" or "Being changed now" with the moving logo.
 - **Review:** `node review/codex-app-review.mjs OUT BASE shots...` (code and screens, 2 Codex requests). Results in `docs/review/redesign/`. Fixed: a background design blanked the open build, renames were overwritten, reloads lost ideas and changes, half-typed changes were lost, steps left out panes and similar pieces, "missing" prices ignored owned bricks, buy-only quantities, designer credit after a restore, versions unreachable with a warning, models cut off by drawers, fee label.
 - **Not fixed, needs a decision or another system:** shelf pictures and counts do not follow later changes to My bricks; the designer's name is only in the Story, not beside the build; ending the process tree on macOS/Linux is not done.
+
+## Session 9 (2026-12-22): founder's review notes (7 items), on `alpha`
+1. **Shelf names:** a short name from the request until the design has its own title (`lib/names.ts`).
+2. **Design quality:** D18. Tested with a hand-drawn crest (`scripts/fixtures/emblem.json`) and the saved designs. **Not tested: a live ChatGPT design with the new prompt** (uses the founder's allowance; ask first).
+3. **Before and after:** a change waits on a compare screen until it is kept; "Undo last change" goes back one step.
+4. **Zoom** has a near and a far limit.
+5. **Drawers:** one height, no remount, Close and "Whole build"; piece pictures are drawn when idle. `node scripts/perf.mjs` measures it.
+6. **No stock:** D17.
+7. **Tweak:** colors change at once without the designer; Smaller, Bigger, More detail and Cheaper ask the designer; the budget says at once whether it fits; the piece slider and "Color swaps" are gone; the supplier choice moved to Get it.

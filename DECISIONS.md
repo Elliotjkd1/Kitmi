@@ -81,3 +81,18 @@ Each entry: decision · alternatives considered · why · consequence / revisit 
   - The count critique fires only when the customer gave a number and the result is more than 40% off. There is no "make it bigger" push.
   - A revision replaces the first result only when its weighted problem score is lower, or equal while adding detail parts. A tie in issue count no longer wins.
 - **Prices** for the new parts use the example's dated US Pick a Brick snapshot (2026-12-21) where known, otherwise estimates.
+
+## D17. No stock: bricks go straight from a supplier to the customer (2026-12-22, replaces the supplier part of D6)
+- **Decision (founder):** Kitmi holds no inventory. A supplier sends the bricks to the customer; the building plan is a separate download. The "genuine house stock" profile and the printed booklet cost are gone; saved prices that used them move to the new default.
+- **Default supplier: Wobrick (compatible bricks).** The only supplier found that says it sends a single custom kit to a customer. It quotes each order, takes about 4 to 6 weeks, and its bricks are not LEGO®. The alternatives stay selectable: LEGO® Pick a Brick (personal use, so the customer orders) and BrickLink/Brick Owl sellers (usually 3 or 4 parcels). **The founder should confirm this default.**
+- **Finding pieces:** `engine/sourcing.ts` has one adapter per supplier. The engine only builds with part/colour pairs that supplier can have; anything it cannot send goes back to the designer as a problem to fix. All adapters read a dated record (`live: false`); a live supplier feed would be another adapter behind the local proxy.
+- **The record:** `engine/parts-data.json`, made by `scripts/build-parts-data.mjs` from Rebrickable's public CSV files (downloaded 2026-12-22) and the 2026-12-21 Pick a Brick prices in `examples/willowbank`. It replaces the hand-made availability table. It says a piece was in a set in a given year, not that it is in stock. **Open:** Rebrickable's terms could not be read automatically; check https://rebrickable.com/terms/ before any commercial use.
+- **Not updated:** the business dashboard and business plan still use house-stock costs from 2026-12-20.
+
+## D18. The boxed-set standard (2026-12-22)
+- **Decision (founder):** every design should hold up next to an official set and use many different, fitting pieces.
+- **Understand first:** the plan now starts with what the customer means (mistakes in typing or dictation resolved), what the real subject looks like, and 4 to 8 landmarks that must be built and labelled.
+- **Shaped parts:** 30 more real parts (wedge plates, round corners, curves, slopes, inverted slopes, arches, cones, round bricks, grille) and 7 colours (Sand Green, Sand Blue and others). Outlines, handedness and studs were measured from the LDraw files.
+- **Flat pictures:** the `relief` op draws outlines; `relief.ts` fits wedge plates along slanted edges and `knit.ts` makes sure the layers hold together. Emblems open from above.
+- **Quality gate:** `quality.ts` measures variety, plain share, empty walls, lost outline and missing landmarks, and sends shortfalls back with a letter map of the build. At most two revisions (three designer calls; it was two).
+- **Limits:** emblems are original drawings inspired by the subject, not copies of official artwork, and registered company logos are declined. The gate measures craft, not likeness: only a person can say whether it looks like the thing.
